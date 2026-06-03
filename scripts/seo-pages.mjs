@@ -1,0 +1,86 @@
+// Post-build: write a static index.html per route with that route's title /
+// description / canonical / OG / Twitter / TechArticle baked in. Pure Node (no
+// headless browser), so it runs anywhere including Vercel's build. Social
+// scrapers and crawlers that don't run JS then get correct per-page metadata.
+import { readFileSync, writeFileSync, mkdirSync } from 'fs'
+import { join, dirname } from 'path'
+import { fileURLToPath } from 'url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const SITE = 'https://tensorlight.dev'
+const OG = `${SITE}/og.png`
+
+// Keep in sync with src/seo.ts
+const PAGES = {
+  '/anatomy': {
+    title: 'GPU Anatomy — Teardown of an AI Accelerator | TensorLight',
+    description:
+      'Tear down a datacenter GPU layer by layer in interactive 3D: the die, tensor cores, HBM memory stacks, the interposer, NVLink, and power & cooling.',
+  },
+  '/memory': {
+    title: 'HBM Explained — High-Bandwidth Memory for AI | TensorLight',
+    description:
+      'Why memory is the wall for AI. HBM2 to HBM4 generations, per-stack bandwidth, and the SK hynix / Micron / Samsung supply story behind every accelerator.',
+  },
+  '/lineup': {
+    title: 'NVIDIA vs AMD AI GPUs — A100, H100, H200, GB200, MI300X | TensorLight',
+    description:
+      'The datacenter GPU lineup compared spec for spec: NVIDIA A100, H100, H200, GB200 and Rubin versus AMD Instinct MI300X, MI325X, MI355X and MI400.',
+  },
+  '/ecosystem': {
+    title: 'The AI Silicon Ecosystem — Trends & Bottlenecks | TensorLight',
+    description:
+      'Who builds AI chips — NVIDIA, AMD, TSMC, Micron, SK hynix, Broadcom, Marvell, Credo and more — plus the trends and bottlenecks (HBM, CoWoS packaging, power).',
+  },
+  '/markets': {
+    title: 'AI Hardware Stocks — Live Trends | TensorLight',
+    description:
+      'Live stock trends for the public companies across the AI silicon stack: GPU designers, HBM memory makers, foundries, interconnect and IP — plus smaller names on the radar.',
+  },
+}
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+
+function variant(html, route, { title, description }) {
+  const url = SITE + route
+  const t = esc(title)
+  const d = esc(description)
+  let out = html
+    .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta name="twitter:image:alt" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/<meta property="og:type" content="website"/, '<meta property="og:type" content="article"')
+
+  // per-page TechArticle structured data
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title.split(' | ')[0],
+    description,
+    url,
+    inLanguage: 'en',
+    image: OG,
+    isPartOf: { '@type': 'WebSite', name: 'TensorLight', url: SITE + '/' },
+    publisher: { '@type': 'Organization', name: 'TensorLight', url: SITE + '/' },
+  }
+  out = out.replace('</head>', `  <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  </head>`)
+  return out
+}
+
+const index = readFileSync(join(ROOT, 'dist', 'index.html'), 'utf8')
+for (const [route, meta] of Object.entries(PAGES)) {
+  const dir = join(ROOT, 'dist', route.slice(1))
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, 'index.html'), variant(index, route, meta))
+  console.log('[seo-pages] wrote', route)
+}
+// generic SPA fallback for unknown routes
+writeFileSync(join(ROOT, 'dist', '404.html'), index)
+console.log('[seo-pages] done')
