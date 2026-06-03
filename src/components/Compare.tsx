@@ -1,0 +1,64 @@
+import { GPUS, COMPARE_ROWS } from '../data/gpus'
+import { Reveal } from './Reveal'
+
+export default function Compare() {
+  return (
+    <section id="compare" className="section">
+      <div className="section-head">
+        <Reveal>
+          <span className="eyebrow">05 — The matrix</span>
+        </Reveal>
+        <Reveal delay={0.05}>
+          <h2>Spec for spec.</h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <p>
+            Six accelerators, side by side. Note how the recent leaps are about <em>memory</em> and{' '}
+            <em>interconnect</em> as much as raw compute — the model got too big for the chip, so the
+            chip grew to meet it.
+          </p>
+        </Reveal>
+      </div>
+
+      <Reveal>
+        <div className="compare-wrap panel ticks">
+          <table className="compare">
+            <thead>
+              <tr>
+                <th className="compare__corner mono">METRIC</th>
+                {GPUS.map((g) => (
+                  <th key={g.id} className="compare__head">
+                    <span className="display compare__head-name" style={{ color: g.accent }}>
+                      {g.name}
+                    </span>
+                    <span className="mono compare__head-vendor">{g.vendor}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE_ROWS.map((row) => (
+                <tr key={row.label}>
+                  <td className="compare__metric mono">{row.label}</td>
+                  {GPUS.map((g) => (
+                    <td key={g.id} className="compare__cell">
+                      {g.specs[row.key]?.value ?? '—'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.1}>
+        <p className="compare__note mono">
+          * Figures are vendor peak specs for relative comparison. Tensor throughput is dense unless
+          marked sparse. GB200 figures are per B200 GPU. 2026 parts (Rubin, MI400) are
+          announced / projected, not final silicon.
+        </p>
+      </Reveal>
+    </section>
+  )
+}

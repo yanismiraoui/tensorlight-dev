@@ -1,0 +1,3 @@
+# Netlify SPA fallback — prerendered per-route files are served first;
+# unknown paths fall back to the app shell.
+/*    /index.html   200

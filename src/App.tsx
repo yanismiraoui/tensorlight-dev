@@ -1,0 +1,64 @@
+import { useEffect, useRef } from 'react'
+import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom'
+import Nav from './components/Nav'
+import Footer from './components/Footer'
+import Seo from './components/Seo'
+import { SharedCanvas } from './three/Scene'
+
+import Home from './pages/Home'
+import AnatomyPage from './pages/AnatomyPage'
+import MemoryPage from './pages/MemoryPage'
+import LineupPage from './pages/LineupPage'
+import EcosystemPage from './pages/EcosystemPage'
+import MarketsPage from './pages/MarketsPage'
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname])
+  return null
+}
+
+function RouteHead() {
+  const { pathname } = useLocation()
+  return <Seo path={pathname} />
+}
+
+function Layout() {
+  const root = useRef<HTMLElement | null>(null)
+  return (
+    <main ref={root}>
+      <div className="backdrop" />
+      <ScrollToTop />
+      <RouteHead />
+      <Nav />
+
+      <Outlet />
+      <Footer />
+
+      {/* one WebGL context for the whole app; each <View> scissors a region */}
+      <SharedCanvas eventSource={root} />
+
+      <div className="overlay-fx" />
+      <div className="vignette" />
+    </main>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="anatomy" element={<AnatomyPage />} />
+          <Route path="memory" element={<MemoryPage />} />
+          <Route path="lineup" element={<LineupPage />} />
+          <Route path="ecosystem" element={<EcosystemPage />} />
+          <Route path="markets" element={<MarketsPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
+}
