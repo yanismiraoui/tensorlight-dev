@@ -51,6 +51,12 @@ const yahoo = (sym: string, r: RangeDef) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${r.range}&interval=${r.interval}` +
   (r.intraday ? '&includePrePost=true' : '')
 
+// same-origin serverless proxy (Vercel function in prod, Vite proxy in dev)
+const apiUrl = (sym: string, r: RangeDef) =>
+  `/api/quote?symbol=${encodeURIComponent(sym)}&range=${r.range}&interval=${r.interval}` +
+  (r.intraday ? '&prepost=1' : '')
+
+// public CORS proxies, used only as a fallback if the same-origin route fails
 const PROXIES: ((url: string) => string)[] = [
   (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
@@ -162,18 +168,20 @@ function parseYahoo(sym: string, r: RangeDef, json: any): Quote | null {
 
 async function fetchLive(sym: string, r: RangeDef): Promise<Quote | null> {
   const target = yahoo(sym, r)
-  for (const proxy of PROXIES) {
+  // same-origin function first, then public proxies, then direct
+  const sources = [apiUrl(sym, r), ...PROXIES.map((p) => p(target))]
+  for (const src of sources) {
     try {
       const ctrl = new AbortController()
       const timer = setTimeout(() => ctrl.abort(), 7000)
-      const fetchRes = await fetch(proxy(target), { signal: ctrl.signal })
+      const fetchRes = await fetch(src, { signal: ctrl.signal })
       clearTimeout(timer)
       if (!fetchRes.ok) continue
       const json = await fetchRes.json()
       const q = parseYahoo(sym, r, json)
       if (q) return q
     } catch {
-      // try next proxy
+      // try next source
     }
   }
   return null
