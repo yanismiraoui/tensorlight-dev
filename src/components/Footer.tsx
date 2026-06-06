@@ -25,9 +25,6 @@ export default function Footer() {
 
           <nav className="footer__col" aria-label="About">
             <span className="footer__col-h mono">About</span>
-            <a className="footer__link" href={SITE.repo} target="_blank" rel="noopener noreferrer">
-              Source on GitHub ↗
-            </a>
             <a className="footer__link" href={SITE.authorUrl} target="_blank" rel="noopener noreferrer">
               Built by {SITE.author} ↗
             </a>

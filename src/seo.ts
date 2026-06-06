@@ -5,7 +5,6 @@ export const SITE = {
   url: 'https://tensorlight.dev',
   ogImage: 'https://tensorlight.dev/og.png',
   tagline: 'The Anatomy of the AI GPU',
-  repo: 'https://github.com/yanismiraoui/tensorlight-dev',
   author: 'Yanis Miraoui',
   authorUrl: 'https://github.com/yanismiraoui',
   /** When the specs/dataset were last reviewed — shown in the footer & sources. */
