@@ -212,10 +212,12 @@ export default function MemoryPage() {
         </div>
 
         <div className="parallel-grid">
-          <Reveal className="parallel-card panel ticks">
-            <div className="parallel-card__head" style={{ ['--c' as string]: 'var(--cyan)' }}>
-              <span className="parallel-card__name display">Prefill</span>
-              <span className="mono parallel-card__tag">Compute-bound</span>
+          <Reveal className="parallel-card panel ticks" style={{ ['--c' as string]: 'var(--cyan)' }}>
+            <div className="parallel-card__head">
+              <span className="parallel-card__titles">
+                <span className="parallel-card__name display">Prefill</span>
+                <span className="mono parallel-card__tag">Compute-bound</span>
+              </span>
             </div>
             <p className="parallel-card__blurb">
               <Gloss>
@@ -224,10 +226,12 @@ export default function MemoryPage() {
               </Gloss>
             </p>
           </Reveal>
-          <Reveal delay={0.05} className="parallel-card panel ticks">
-            <div className="parallel-card__head" style={{ ['--c' as string]: 'var(--magenta)' }}>
-              <span className="parallel-card__name display">Decode</span>
-              <span className="mono parallel-card__tag">Memory-bound</span>
+          <Reveal delay={0.05} className="parallel-card panel ticks" style={{ ['--c' as string]: 'var(--magenta)' }}>
+            <div className="parallel-card__head">
+              <span className="parallel-card__titles">
+                <span className="parallel-card__name display">Decode</span>
+                <span className="mono parallel-card__tag">Memory-bound</span>
+              </span>
             </div>
             <p className="parallel-card__blurb">
               <Gloss>

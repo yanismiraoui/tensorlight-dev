@@ -65,27 +65,32 @@ export default function ScalingPage() {
 
         <div className="parallel-grid">
           {PARALLELISM.map((p, i) => (
-            <Reveal key={p.id} delay={0.04 * i} className="parallel-card panel ticks">
-              <div className="parallel-card__head" style={{ ['--c' as string]: p.accent }}>
-                <span className="parallel-card__name display">{p.name}</span>
-                <span className="mono parallel-card__tag">{p.tag}</span>
+            <Reveal key={p.id} delay={0.04 * i} className="parallel-card panel ticks" style={{ ['--c' as string]: p.accent }}>
+              <div className="parallel-card__head">
+                <span className="parallel-card__idx mono">{String(i + 1).padStart(2, '0')}</span>
+                <span className="parallel-card__titles">
+                  <span className="parallel-card__name display">{p.name}</span>
+                  <span className="mono parallel-card__tag">{p.tag}</span>
+                </span>
               </div>
               <p className="parallel-card__blurb">
                 <Gloss>{p.blurb}</Gloss>
               </p>
               <dl className="parallel-card__rows">
                 <div className="parallel-card__row">
-                  <dt className="mono">Splits</dt>
-                  <dd>{p.splits}</dd>
+                  <dt className="mono">⊟ Splits</dt>
+                  <dd>
+                    <Gloss>{p.splits}</Gloss>
+                  </dd>
                 </div>
                 <div className="parallel-card__row">
-                  <dt className="mono">Communicates</dt>
+                  <dt className="mono">⇄ Communicates</dt>
                   <dd>
                     <Gloss>{p.communicates}</Gloss>
                   </dd>
                 </div>
                 <div className="parallel-card__row">
-                  <dt className="mono">When</dt>
+                  <dt className="mono">◷ When</dt>
                   <dd>{p.when}</dd>
                 </div>
               </dl>
