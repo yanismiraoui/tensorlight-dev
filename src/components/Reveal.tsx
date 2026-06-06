@@ -1,7 +1,7 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import type { ReactNode } from 'react'
 
-/** Staggered fade-up reveal on scroll-into-view. */
+/** Staggered fade-up reveal on scroll-into-view. Respects prefers-reduced-motion. */
 export function Reveal({
   children,
   delay = 0,
@@ -13,6 +13,10 @@ export function Reveal({
   y?: number
   className?: string
 }) {
+  const reduce = useReducedMotion()
+  if (reduce) {
+    return <div className={className}>{children}</div>
+  }
   return (
     <motion.div
       className={className}

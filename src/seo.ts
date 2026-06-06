@@ -5,6 +5,11 @@ export const SITE = {
   url: 'https://tensorlight.dev',
   ogImage: 'https://tensorlight.dev/og.png',
   tagline: 'The Anatomy of the AI GPU',
+  repo: 'https://github.com/yanismiraoui/tensorlight-dev',
+  author: 'Yanis Miraoui',
+  authorUrl: 'https://github.com/yanismiraoui',
+  /** When the specs/dataset were last reviewed — shown in the footer & sources. */
+  dataAsOf: 'June 2026',
 }
 
 export interface PageMeta {
@@ -46,4 +51,13 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   },
 }
 
-export const pageMeta = (path: string): PageMeta => PAGE_SEO[path] ?? PAGE_SEO['/']
+export const NOT_FOUND_META: PageMeta = {
+  title: 'Page not found (404) | TensorLight',
+  description: 'That page is off the map. Head back to the AI GPU field guide.',
+}
+
+/** True for routes we actually serve — unknown paths render the 404 + noindex. */
+export const isKnownPath = (path: string): boolean => path in PAGE_SEO
+
+export const pageMeta = (path: string): PageMeta =>
+  PAGE_SEO[path] ?? (isKnownPath(path) ? PAGE_SEO['/'] : NOT_FOUND_META)

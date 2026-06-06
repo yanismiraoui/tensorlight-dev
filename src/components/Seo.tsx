@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { SITE, pageMeta } from '../seo'
+import { SITE, pageMeta, isKnownPath } from '../seo'
 
 function upsertMeta(selector: string, attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(selector)
@@ -25,11 +25,14 @@ function upsertLink(rel: string, href: string) {
 export default function Seo({ path }: { path: string }) {
   useEffect(() => {
     const meta = pageMeta(path)
+    const known = isKnownPath(path)
     const url = SITE.url + (path === '/' ? '/' : path)
 
     document.title = meta.title
     upsertMeta('meta[name="description"]', 'name', 'description', meta.description)
     upsertLink('canonical', url)
+    // keep unknown / 404 routes out of the index
+    upsertMeta('meta[name="robots"]', 'name', 'robots', known ? 'index,follow' : 'noindex,follow')
 
     upsertMeta('meta[property="og:title"]', 'property', 'og:title', meta.title)
     upsertMeta('meta[property="og:description"]', 'property', 'og:description', meta.description)

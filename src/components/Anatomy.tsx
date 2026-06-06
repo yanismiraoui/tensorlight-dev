@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useReducedMotion } from 'framer-motion'
 import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import GpuModel from '../three/GpuModel'
 import { Stage } from '../three/Scene'
@@ -7,8 +9,21 @@ import { Reveal } from './Reveal'
 import DeepDive from './DeepDive'
 
 export default function Anatomy() {
+  const reduce = useReducedMotion()
   const [explode, setExplode] = useState(0.35)
-  const [open, setOpen] = useState<Part | null>(null)
+  // the open deep-dive lives in the URL (?part=hbm) so it's deep-linkable
+  const [params, setParams] = useSearchParams()
+  const open = PARTS.find((p) => p.id === params.get('part')) ?? null
+  const setOpen = (p: Part | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (p) next.set('part', p.id)
+        else next.delete('part')
+        return next
+      },
+      { replace: true },
+    )
 
   return (
     <section id="anatomy" className="section anatomy">
@@ -18,13 +33,13 @@ export default function Anatomy() {
           <View className="anatomy__view">
             <PerspectiveCamera makeDefault position={[3.0, 2.3, 5.0]} fov={40} />
             <Stage accent="#a855ff" sparkles={false} />
-            <GpuModel accent="#a855ff" exploded={explode} spin={0.18} />
+            <GpuModel accent="#a855ff" exploded={explode} spin={reduce ? 0 : 0.18} />
             <OrbitControls
               makeDefault
               target={[0, 0.3, 0]}
               enableZoom={false}
               enablePan={false}
-              autoRotate={explode < 0.05}
+              autoRotate={!reduce && explode < 0.05}
               autoRotateSpeed={0.6}
               minPolarAngle={Math.PI / 5}
               maxPolarAngle={Math.PI / 1.8}

@@ -2,6 +2,8 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
+import { Gloss } from '../components/Gloss'
+import Sources from '../components/Sources'
 import { SEGMENTS, TRENDS, BOTTLENECKS } from '../data/ecosystem'
 
 export default function EcosystemPage() {
@@ -39,7 +41,9 @@ export default function EcosystemPage() {
                       {c.ticker && <span className="chip mono">{c.ticker}</span>}
                       <span className="mono eco-co__role">{c.role}</span>
                     </div>
-                    <p className="eco-co__blurb">{c.blurb}</p>
+                    <p className="eco-co__blurb">
+                      <Gloss>{c.blurb}</Gloss>
+                    </p>
                   </div>
                 ))}
               </div>
@@ -68,7 +72,9 @@ export default function EcosystemPage() {
             <Reveal key={t.title} delay={0.04 * i} className="trend-card panel ticks">
               <span className="mono trend-card__n">{String(i + 1).padStart(2, '0')}</span>
               <h3 className="trend-card__title">{t.title}</h3>
-              <p className="trend-card__blurb">{t.blurb}</p>
+              <p className="trend-card__blurb">
+                <Gloss>{t.blurb}</Gloss>
+              </p>
             </Reveal>
           ))}
         </div>
@@ -108,11 +114,22 @@ export default function EcosystemPage() {
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                 />
               </div>
-              <p className="bottleneck__blurb">{b.blurb}</p>
+              <p className="bottleneck__blurb">
+                <Gloss>{b.blurb}</Gloss>
+              </p>
             </Reveal>
           ))}
         </div>
       </section>
+
+      <Sources
+        note="Company roles and the trends/bottlenecks here are an editorial read of the AI-silicon landscape, current as of June 2026. Bottleneck severity scores are our own qualitative ranking (0–100), not a measured metric."
+        items={[
+          { label: 'NVIDIA, AMD, TSMC, SK hynix, Micron & Samsung investor materials and product briefings' },
+          { label: 'TrendForce / SemiAnalysis reporting on HBM & CoWoS capacity' },
+          { label: 'Company filings for tickers shown (SEC EDGAR)', href: 'https://www.sec.gov/edgar' },
+        ]}
+      />
     </>
   )
 }

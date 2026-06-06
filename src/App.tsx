@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
+import PageNav from './components/PageNav'
 import Seo from './components/Seo'
 import { SharedCanvas } from './three/Scene'
 
@@ -11,6 +14,7 @@ import MemoryPage from './pages/MemoryPage'
 import LineupPage from './pages/LineupPage'
 import EcosystemPage from './pages/EcosystemPage'
 import MarketsPage from './pages/MarketsPage'
+import NotFound from './pages/NotFound'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -35,6 +39,7 @@ function Layout() {
       <Nav />
 
       <Outlet />
+      <PageNav />
       <Footer />
 
       {/* one WebGL context for the whole app; each <View> scissors a region */}
@@ -42,6 +47,8 @@ function Layout() {
 
       <div className="overlay-fx" />
       <div className="vignette" />
+      <Analytics />
+      <SpeedInsights />
     </main>
   )
 }
@@ -57,6 +64,7 @@ export default function App() {
           <Route path="lineup" element={<LineupPage />} />
           <Route path="ecosystem" element={<EcosystemPage />} />
           <Route path="markets" element={<MarketsPage />} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -1,14 +1,16 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Edges } from '@react-three/drei'
+import { useReducedMotion } from 'framer-motion'
 import * as THREE from 'three'
 
 /** A stylized HBM stack: DRAM dies stacked on a base logic die, threaded by TSVs. */
 export default function HbmStack({ accent = '#ff2d9b', layers = 8 }: { accent?: string; layers?: number }) {
   const g = useRef<THREE.Group>(null)
   const color = new THREE.Color(accent)
+  const reduce = useReducedMotion()
   useFrame((_, dt) => {
-    if (g.current) g.current.rotation.y += dt * 0.3
+    if (g.current && !reduce) g.current.rotation.y += dt * 0.3
   })
 
   const gap = 0.34

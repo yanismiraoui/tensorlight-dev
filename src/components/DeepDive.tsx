@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import type { Part } from '../data/gpus'
+import { Gloss } from './Gloss'
 
 export default function DeepDive({ part, onClose }: { part: Part | null; onClose: () => void }) {
   return (
@@ -40,7 +41,9 @@ export default function DeepDive({ part, onClose }: { part: Part | null; onClose
 
             <div className="drawer__body">
               {part.deep.map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}>
+                  <Gloss>{p}</Gloss>
+                </p>
               ))}
             </div>
 

@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
+import Sources from '../components/Sources'
 import { Stage } from '../three/Scene'
 import HbmStack from '../three/HbmStack'
 import { HBM_GENS, HBM_MAKERS, HBM_FACTS, HBM_LAYERS, WALL } from '../data/hbm'
@@ -187,6 +188,15 @@ export default function MemoryPage() {
           ))}
         </div>
       </section>
+
+      <Sources
+        note="HBM generation figures are per-stack peak numbers from the JEDEC specifications and maker datasheets; real-world bandwidth depends on the number of stacks per GPU. Current as of June 2026."
+        items={[
+          { label: 'JEDEC HBM3 / HBM3E / HBM4 standards', href: 'https://www.jedec.org/standards-documents/docs/jesd238a' },
+          { label: 'SK hynix, Micron & Samsung HBM product briefs' },
+          { label: 'NVIDIA H200 & AMD MI325X memory specifications' },
+        ]}
+      />
     </>
   )
 }

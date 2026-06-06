@@ -1,10 +1,12 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { View, PerspectiveCamera, Float, OrbitControls } from '@react-three/drei'
 import GpuModel from '../three/GpuModel'
 import { Stage } from '../three/Scene'
 import { BY_VENDOR, GPU_FORM, type Vendor } from '../data/gpus'
 import { Reveal } from './Reveal'
+import { Gloss } from './Gloss'
 
 const META: Record<Vendor, { num: string; blurb: string; line: string }> = {
   NVIDIA: {
@@ -22,11 +24,40 @@ const META: Record<Vendor, { num: string; blurb: string; line: string }> = {
 }
 
 export default function VendorShowcase({ vendor }: { vendor: Vendor }) {
+  const reduce = useReducedMotion()
   const gpus = BY_VENDOR[vendor]
-  const [idx, setIdx] = useState(0)
-  const gpu = gpus[idx]
   const meta = META[vendor]
   const id = vendor.toLowerCase()
+
+  // selected model is deep-linkable via ?gpu=<id>; the matching vendor wins,
+  // the other section falls back to its own local selection.
+  const [params, setParams] = useSearchParams()
+  const paramIdx = gpus.findIndex((g) => g.id === params.get('gpu'))
+  const [localIdx, setLocalIdx] = useState(0)
+  const idx = paramIdx >= 0 ? paramIdx : localIdx
+  const gpu = gpus[idx]
+
+  const select = (i: number) => {
+    setLocalIdx(i)
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('gpu', gpus[i].id)
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  // land on the right card when arriving via a shared ?gpu= link
+  const scrolled = useRef(false)
+  useEffect(() => {
+    if (!scrolled.current && paramIdx >= 0) {
+      scrolled.current = true
+      const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250)
+      return () => clearTimeout(t)
+    }
+  }, [paramIdx, id])
 
   return (
     <section id={id} className="section vendor">
@@ -53,7 +84,7 @@ export default function VendorShowcase({ vendor }: { vendor: Vendor }) {
           <button
             key={g.id}
             className={`vendor__tab ${i === idx ? 'vendor__tab--active' : ''}`}
-            onClick={() => setIdx(i)}
+            onClick={() => select(i)}
             style={{ ['--c' as string]: g.accent }}
           >
             <span className="vendor__tab-name display">{g.name}</span>
@@ -68,8 +99,8 @@ export default function VendorShowcase({ vendor }: { vendor: Vendor }) {
           <View className="vendor__view">
             <PerspectiveCamera makeDefault position={[0, 0.6, 6.2]} fov={40} />
             <Stage accent={gpu.accent} />
-            <Float speed={1.3} rotationIntensity={0.3} floatIntensity={0.45}>
-              <GpuModel key={gpu.id} accent={gpu.accent} spin={0.35} form={GPU_FORM[gpu.id] ?? 'sxm'} />
+            <Float speed={reduce ? 0 : 1.3} rotationIntensity={reduce ? 0 : 0.3} floatIntensity={reduce ? 0 : 0.45}>
+              <GpuModel key={gpu.id} accent={gpu.accent} spin={reduce ? 0 : 0.35} form={GPU_FORM[gpu.id] ?? 'sxm'} />
             </Float>
             <OrbitControls
               makeDefault
@@ -111,7 +142,9 @@ export default function VendorShowcase({ vendor }: { vendor: Vendor }) {
               ))}
             </div>
 
-            <p className="vendor__blurb">{gpu.blurb}</p>
+            <p className="vendor__blurb">
+              <Gloss>{gpu.blurb}</Gloss>
+            </p>
 
             <div className="vendor__bars">
               {gpu.specs

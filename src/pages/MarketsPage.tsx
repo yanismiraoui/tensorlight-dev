@@ -1,7 +1,9 @@
 import { useEffect, useState, useCallback } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import StockDetail from '../components/StockDetail'
+import Sources from '../components/Sources'
 import { TICKERS, WATCH, ALL_TICKERS } from '../data/stocks'
 import { getQuotesFor, getExtQuotes, bustCache, isIntraday, RANGES, type Quote, type RangeKey } from '../lib/stocks'
 
@@ -67,7 +69,20 @@ export default function MarketsPage() {
   const [range, setRange] = useState<RangeKey>('1Y')
   const [quotes, setQuotes] = useState<Record<string, Quote>>({})
   const [loading, setLoading] = useState(true)
-  const [open, setOpen] = useState<string | null>(null)
+  // the open ticker modal is deep-linkable via ?ticker=NVDA
+  const [params, setParams] = useSearchParams()
+  const ticker = params.get('ticker')
+  const open = ticker && ALL_SYMBOLS.includes(ticker) ? ticker : null
+  const setOpen = (sym: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (sym) next.set('ticker', sym)
+        else next.delete('ticker')
+        return next
+      },
+      { replace: true },
+    )
 
   const load = useCallback(async (r: RangeKey) => {
     setLoading(true)
@@ -195,6 +210,13 @@ export default function MarketsPage() {
           })}
         </div>
       </section>
+
+      <Sources
+        note="Quotes and history are fetched live from Yahoo Finance (via a same-origin proxy), cached briefly in your browser, and fall back to a bundled snapshot when the network is blocked. Data may be delayed. For information only — not investment advice."
+        items={[
+          { label: 'Yahoo Finance', href: 'https://finance.yahoo.com' },
+        ]}
+      />
 
       <StockDetail symbol={open} initialRange={range} onClose={() => setOpen(null)} />
     </>

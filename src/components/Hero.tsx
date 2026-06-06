@@ -1,9 +1,10 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { View, Float, Grid, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import GpuModel from '../three/GpuModel'
 import { Stage } from '../three/Scene'
 
 export default function Hero() {
+  const reduce = useReducedMotion()
   return (
     <header id="top" className="hero">
       {/* full-bleed 3D view behind the headline */}
@@ -11,7 +12,7 @@ export default function Hero() {
         <PerspectiveCamera makeDefault position={[1.6, 2.1, 6.4]} fov={42} />
         <Stage accent="#00e5ff" />
         <group position={[1.5, 0.5, 0]}>
-          <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.5}>
+          <Float speed={reduce ? 0 : 1.4} rotationIntensity={reduce ? 0 : 0.25} floatIntensity={reduce ? 0 : 0.5}>
             <GpuModel accent="#00e5ff" spin={0} />
           </Float>
         </group>
@@ -20,7 +21,7 @@ export default function Hero() {
           target={[1.5, 0.5, 0]}
           enableZoom={false}
           enablePan={false}
-          autoRotate
+          autoRotate={!reduce}
           autoRotateSpeed={0.8}
           minPolarAngle={Math.PI / 3.4}
           maxPolarAngle={Math.PI / 1.9}

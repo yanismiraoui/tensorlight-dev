@@ -1,11 +1,13 @@
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Float } from '@react-three/drei'
+import { useReducedMotion } from 'framer-motion'
 import * as THREE from 'three'
 import GpuModel from '../three/GpuModel'
 import { Stage } from '../three/Scene'
 import { Reveal } from './Reveal'
 
 export default function SplatShowcase() {
+  const reduce = useReducedMotion()
   return (
     <section id="scan" className="section">
       <div className="splat">
@@ -36,10 +38,10 @@ export default function SplatShowcase() {
             gl={{ alpha: true, antialias: true, toneMapping: THREE.NoToneMapping }}
           >
             <Stage accent="#ff2d9b" sparkles />
-            <Float speed={1.3} rotationIntensity={0.3} floatIntensity={0.5}>
+            <Float speed={reduce ? 0 : 1.3} rotationIntensity={reduce ? 0 : 0.3} floatIntensity={reduce ? 0 : 0.5}>
               <GpuModel accent="#ff2d9b" spin={0} />
             </Float>
-            <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.7} />
+            <OrbitControls enableZoom={false} enablePan={false} autoRotate={!reduce} autoRotateSpeed={0.7} />
           </Canvas>
           <span className="splat__hint mono">drag to orbit · real-time WebGL</span>
         </div>

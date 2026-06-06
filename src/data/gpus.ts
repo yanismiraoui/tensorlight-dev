@@ -37,7 +37,8 @@ export interface Gpu {
 
 // Normalisation references so bars are comparable across the lineup
 // (sized for the 2026 generation so newer parts don't peg the bar).
-const MAX = {
+// Exported so the timeline can recover absolute values from the bar fractions.
+export const MAX = {
   memory: 432, // GB
   bandwidth: 19.6, // TB/s
   fp16: 5, // PFLOPS dense
