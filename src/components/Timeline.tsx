@@ -90,10 +90,15 @@ export default function Timeline() {
 
   const activeVendors = VENDOR_ORDER.filter((v) => pts.some((p) => p.a.vendor === v))
   const yearTicks = Array.from(new Set(years)).sort((a, b) => a - b)
-  const lo = Math.floor(ly(minV))
-  const hi = Math.ceil(ly(maxV))
-  const yTicks: number[] = []
-  for (let e = lo; e <= hi; e++) yTicks.push(Math.pow(10, e))
+  // Gridlines: the actual min/max plus any power-of-ten strictly inside the
+  // range (and not crowding an endpoint), so no tick ever renders off-plot.
+  const lyMin = ly(minV)
+  const lyMax = ly(maxV)
+  const powers: number[] = []
+  for (let e = Math.ceil(lyMin); e <= Math.floor(lyMax); e++) {
+    if (e - lyMin > 0.12 && lyMax - e > 0.12) powers.push(Math.pow(10, e))
+  }
+  const yTicks = Array.from(new Set([minV, ...powers, maxV])).sort((a, b) => a - b)
   const showValues = pts.length <= 12
 
   return (

@@ -211,12 +211,7 @@ export default function MarketsPage() {
         </div>
       </section>
 
-      <Sources
-        note="Quotes and history are fetched live from Yahoo Finance (via a same-origin proxy), cached briefly in your browser, and fall back to a bundled snapshot when the network is blocked. Data may be delayed. For information only — not investment advice."
-        items={[
-          { label: 'Yahoo Finance', href: 'https://finance.yahoo.com' },
-        ]}
-      />
+      <Sources items={[{ label: 'Market data: Yahoo Finance', href: 'https://finance.yahoo.com' }]} />
 
       <StockDetail symbol={open} initialRange={range} onClose={() => setOpen(null)} />
     </>
