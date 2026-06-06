@@ -3,6 +3,7 @@ import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import Sources from '../components/Sources'
+import { Gloss } from '../components/Gloss'
 import { Stage } from '../three/Scene'
 import HbmStack from '../three/HbmStack'
 import { HBM_GENS, HBM_MAKERS, HBM_FACTS, HBM_LAYERS, WALL } from '../data/hbm'
@@ -189,12 +190,65 @@ export default function MemoryPage() {
         </div>
       </section>
 
+      {/* why inference is memory-bound */}
+      <section className="section">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">The wall in practice</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2>Why generation is memory-bound.</h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p>
+              <Gloss>
+                The roofline model says a kernel is capped by either compute or memory bandwidth,
+                depending on its arithmetic intensity — the FLOPs it does per byte it reads. LLM
+                inference splits cleanly along that line: the two phases live on opposite sides of the
+                roofline.
+              </Gloss>
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="parallel-grid">
+          <Reveal className="parallel-card panel ticks">
+            <div className="parallel-card__head" style={{ ['--c' as string]: 'var(--cyan)' }}>
+              <span className="parallel-card__name display">Prefill</span>
+              <span className="mono parallel-card__tag">Compute-bound</span>
+            </div>
+            <p className="parallel-card__blurb">
+              <Gloss>
+                Reading the prompt, the model crunches every token in parallel — lots of math per byte
+                of weights loaded, so the Tensor Cores are the limit. This phase builds the KV cache.
+              </Gloss>
+            </p>
+          </Reveal>
+          <Reveal delay={0.05} className="parallel-card panel ticks">
+            <div className="parallel-card__head" style={{ ['--c' as string]: 'var(--magenta)' }}>
+              <span className="parallel-card__name display">Decode</span>
+              <span className="mono parallel-card__tag">Memory-bound</span>
+            </div>
+            <p className="parallel-card__blurb">
+              <Gloss>
+                Generating one token at a time, the GPU must stream the entire model’s weights and the
+                growing KV cache from HBM for each single token — almost no reuse, so bandwidth, not
+                FLOPs, sets the speed. This is why the H200’s extra bandwidth matters more than its
+                (identical) compute, and why FlashAttention’s whole trick is avoiding HBM traffic.
+              </Gloss>
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
       <Sources
         note="HBM generation figures are per-stack peak numbers from the JEDEC specifications and maker datasheets; real-world bandwidth depends on the number of stacks per GPU. Current as of June 2026."
         items={[
           { label: 'JEDEC HBM3 / HBM3E / HBM4 standards', href: 'https://www.jedec.org/standards-documents/docs/jesd238a' },
           { label: 'SK hynix, Micron & Samsung HBM product briefs' },
           { label: 'NVIDIA H200 & AMD MI325X memory specifications' },
+          { label: 'Dao et al. — FlashAttention: IO-aware exact attention (2022)', href: 'https://arxiv.org/abs/2205.14135' },
+          { label: 'Yuan et al. — LLM Inference Unveiled: a roofline analysis (2024)', href: 'https://arxiv.org/abs/2402.16363' },
         ]}
       />
     </>

@@ -124,6 +124,127 @@ export const GLOSSARY: GlossaryEntry[] = [
     aliases: ['Multi-Instance GPU'],
     def: 'Multi-Instance GPU — NVIDIA partitioning that splits one physical GPU into several isolated instances, each with its own memory and compute slice.',
   },
+  {
+    id: 'data-parallel',
+    term: 'data parallelism',
+    aliases: ['data-parallel', 'data parallel'],
+    def: 'Replicate the whole model on each GPU, feed each a different slice of the batch, then average the gradients with an all-reduce every step.',
+  },
+  {
+    id: 'tensor-parallel',
+    term: 'tensor parallelism',
+    aliases: ['tensor-parallel', 'tensor parallel'],
+    def: 'Split each layer’s weight matrices across several GPUs so one layer’s matmul runs in parallel. Chatty — needs the fast NVLink links, so it stays inside a node.',
+  },
+  {
+    id: 'pipeline-parallel',
+    term: 'pipeline parallelism',
+    aliases: ['pipeline-parallel', 'pipeline parallel'],
+    def: 'Assign different layers to different GPUs like an assembly line; micro-batches flow stage to stage. The idle start/end gap is the pipeline “bubble”.',
+  },
+  {
+    id: 'expert-parallel',
+    term: 'expert parallelism',
+    aliases: ['expert-parallel', 'expert parallel'],
+    def: 'Place a Mixture-of-Experts layer’s experts on different GPUs; an all-to-all routes each token to its chosen experts and back.',
+  },
+  {
+    id: 'moe',
+    term: 'Mixture-of-Experts',
+    aliases: ['Mixture of Experts', 'MoE'],
+    def: 'A model with many expert sub-networks and a router that fires only a few per token — so total parameters balloon while compute per token stays roughly flat.',
+  },
+  {
+    id: 'all-reduce',
+    term: 'all-reduce',
+    aliases: ['AllReduce', 'reduce-scatter', 'all-gather'],
+    def: 'A collective that sums a value (e.g. gradients) across all GPUs and hands the result back to every one. Done as a ring (reduce-scatter then all-gather) so each GPU moves only a fraction of the data.',
+  },
+  {
+    id: 'nccl',
+    term: 'NCCL',
+    def: 'NVIDIA Collective Communications Library — the GPU-to-GPU routines (all-reduce, all-gather, broadcast…) that make multi-GPU training go, over NVLink and InfiniBand/RoCE.',
+  },
+  {
+    id: 'nvswitch',
+    term: 'NVSwitch',
+    def: 'NVIDIA’s switch chip for NVLink — it wires many GPUs into one all-to-all fabric, turning a rack (e.g. 72 GPUs in GB200 NVL72) into a single memory domain.',
+  },
+  {
+    id: 'infiniband',
+    term: 'InfiniBand',
+    def: 'A low-latency RDMA datacenter network long favoured for AI clusters; the scale-out fabric that links nodes, competing with RoCE/Ethernet.',
+  },
+  {
+    id: 'roce',
+    term: 'RoCE',
+    def: 'RDMA over Converged Ethernet — running remote-direct-memory-access networking on Ethernet, the open alternative to InfiniBand for GPU clusters.',
+  },
+  {
+    id: 'scaling-laws',
+    term: 'scaling laws',
+    aliases: ['scaling law'],
+    def: 'Empirical power-law relationships predicting how model loss falls as parameters, data and compute grow — the basis for sizing frontier training runs.',
+  },
+  {
+    id: 'chinchilla',
+    term: 'Chinchilla',
+    def: 'DeepMind’s 2022 result showing most LLMs were undertrained: for a fixed compute budget, params and tokens should scale together — roughly 20 tokens per parameter.',
+  },
+  {
+    id: 'mfu',
+    term: 'Model FLOPs Utilization',
+    aliases: ['MFU'],
+    def: 'The fraction of a cluster’s peak FLOPs a real training run actually sustains after communication, pipeline bubbles and memory stalls. 40–50% is considered good.',
+  },
+  {
+    id: 'zero',
+    term: 'ZeRO',
+    def: 'Zero Redundancy Optimizer (DeepSpeed) — shards optimizer state, gradients and parameters across data-parallel GPUs to remove the memory wasted by replicating them.',
+  },
+  {
+    id: 'roofline',
+    term: 'roofline',
+    def: 'A performance model that plots attainable FLOPs against arithmetic intensity: below a threshold you’re capped by memory bandwidth, above it by raw compute.',
+  },
+  {
+    id: 'arithmetic-intensity',
+    term: 'arithmetic intensity',
+    def: 'FLOPs performed per byte moved from memory. Low intensity = memory-bound; high intensity = compute-bound.',
+  },
+  {
+    id: 'memory-bound',
+    term: 'memory-bound',
+    aliases: ['memory bound', 'compute-bound', 'compute bound', 'bandwidth-bound'],
+    def: 'A kernel is memory-bound when it waits on data movement (bandwidth), and compute-bound when it waits on the arithmetic units. LLM decode is memory-bound; prefill is compute-bound.',
+  },
+  {
+    id: 'kv-cache',
+    term: 'KV cache',
+    aliases: ['KV-cache'],
+    def: 'The stored keys and values from earlier tokens that let an LLM avoid recomputing attention each step. It grows with sequence length × batch and must be streamed from HBM every token.',
+  },
+  {
+    id: 'prefill',
+    term: 'prefill',
+    def: 'The inference phase that processes the whole prompt in parallel and builds the KV cache — compute-bound, since many tokens are crunched at once.',
+  },
+  {
+    id: 'decode',
+    term: 'decode',
+    def: 'The inference phase that generates one token at a time — memory-bandwidth-bound, since the full weights and KV cache are streamed for each single token.',
+  },
+  {
+    id: 'flashattention',
+    term: 'FlashAttention',
+    def: 'An IO-aware attention algorithm that tiles the computation into SRAM and recomputes intermediates instead of writing them to HBM — far less memory traffic, much faster long-context attention.',
+  },
+  {
+    id: 'microscaling',
+    term: 'microscaling',
+    aliases: ['MXFP', 'NVFP4', 'MXFP8'],
+    def: 'Low-precision formats that attach a shared scale to each small block (e.g. 32 values), taming outliers so FP8/FP4 stay accurate. Standardised by the Open Compute Project (OCP).',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(

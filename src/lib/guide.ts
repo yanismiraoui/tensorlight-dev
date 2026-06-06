@@ -14,6 +14,7 @@ export const GUIDE: GuideStep[] = [
   { path: '/anatomy', label: 'Anatomy', short: 'Tear an accelerator apart, layer by layer' },
   { path: '/memory', label: 'HBM', short: 'High-bandwidth memory and the memory wall' },
   { path: '/lineup', label: 'Lineup', short: 'The NVIDIA & AMD datacenter GPUs, compared' },
+  { path: '/scaling', label: 'Scaling', short: 'How thousands of GPUs train one model' },
   { path: '/ecosystem', label: 'Ecosystem', short: 'Who builds the stack, and what limits it' },
   { path: '/markets', label: 'Markets', short: 'The public companies behind the build-out' },
 ]

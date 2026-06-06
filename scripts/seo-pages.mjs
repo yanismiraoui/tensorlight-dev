@@ -27,6 +27,11 @@ const PAGES = {
     description:
       'The datacenter GPU lineup compared spec for spec: NVIDIA A100, H100, H200, GB200 and Rubin versus AMD Instinct MI300X, MI325X, MI355X and MI400.',
   },
+  '/scaling': {
+    title: 'Training at Scale — Parallelism, Networking & Scaling Laws | TensorLight',
+    description:
+      'How thousands of GPUs train one model: data, tensor, pipeline and expert parallelism, all-reduce collectives, NVLink vs InfiniBand fabrics, the Chinchilla scaling laws, and Model FLOPs Utilization.',
+  },
   '/ecosystem': {
     title: 'The AI Silicon Ecosystem — Trends & Bottlenecks | TensorLight',
     description:

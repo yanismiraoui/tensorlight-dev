@@ -1561,3 +1561,99 @@
   .timeline__group { grid-template-columns: 1fr; gap: 0.25rem; }
   .timeline__group-label { padding-top: 0; }
 }
+
+/* =========================================================================
+   v5 — scaling page: parallelism, fabrics, compute estimator, MFU
+   ========================================================================= */
+
+/* shared card grid (used by /scaling parallelism + /memory inference cards) */
+.parallel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+  gap: 1rem;
+}
+.parallel-card { display: flex; flex-direction: column; padding: 1.3rem 1.4rem; }
+.parallel-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid var(--panel-line);
+}
+.parallel-card__name { font-size: 1.15rem; font-weight: 700; color: var(--c, var(--cyan)); }
+.parallel-card__tag { font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+.parallel-card__blurb { font-size: 0.86rem; color: var(--ink-dim); line-height: 1.6; margin-bottom: 0.9rem; }
+.parallel-card__rows { display: flex; flex-direction: column; gap: 0.6rem; margin-top: auto; }
+.parallel-card__row { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.6rem; }
+.parallel-card__row dt { font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c, var(--cyan)); padding-top: 0.15rem; }
+.parallel-card__row dd { font-size: 0.8rem; color: var(--ink-dim); line-height: 1.5; }
+
+/* two-fabric comparison */
+.fabric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fabric-card { padding: 1.4rem 1.5rem; }
+.fabric-card__head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+}
+.fabric-card__name { font-size: 1.3rem; font-weight: 700; color: var(--c, var(--cyan)); }
+.fabric-card__scope { font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+.fabric-card__bw { font-size: 1.5rem; font-weight: 700; margin: 0.8rem 0 0.2rem; letter-spacing: 0.01em; }
+.fabric-card__tech { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--ink-dim); margin-bottom: 0.8rem; }
+.fabric-card__role { font-size: 0.86rem; color: var(--ink-dim); line-height: 1.6; }
+@media (max-width: 640px) { .fabric-grid { grid-template-columns: 1fr; } }
+
+/* compute estimator */
+.estimator { padding: 1.6rem 1.6rem 1.2rem; }
+.estimator__controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 2rem; margin-bottom: 1.6rem; }
+.estimator__field { display: flex; flex-direction: column; gap: 0.6rem; }
+.estimator__field-head { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); display: flex; justify-content: space-between; }
+.estimator__field-head strong { color: var(--cyan); font-size: 0.95rem; letter-spacing: 0; }
+.estimator input[type='range'] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  outline: none; cursor: pointer;
+}
+.estimator input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 10px var(--cyan); border: 2px solid var(--cyan);
+}
+.estimator input[type='range']::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--cyan);
+  background: #fff; box-shadow: 0 0 10px var(--cyan);
+}
+.estimator__readout { border-top: 1px solid var(--panel-line); padding-top: 1.3rem; }
+.estimator__big { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1.2rem; }
+.estimator__big-v { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700; color: var(--cyan); text-shadow: 0 0 18px rgba(0, 229, 255, 0.4); letter-spacing: 0.01em; }
+.estimator__big-k { font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+.estimator__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.2rem; }
+.estimator__stat { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.8rem 0.9rem; border: 1px solid var(--panel-line); background: rgba(12, 8, 32, 0.4); }
+.estimator__stat-v { font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+.estimator__stat-k { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.estimator__verdict { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; padding: 0.8rem 1rem; border-left: 2px solid var(--cyan); background: rgba(0, 229, 255, 0.05); }
+.estimator__verdict--down { border-left-color: var(--magenta); background: rgba(255, 45, 155, 0.06); }
+.estimator__verdict-tag { font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+.estimator__verdict--down .estimator__verdict-tag { color: var(--magenta); }
+.estimator__verdict-note { font-size: 0.82rem; color: var(--ink-dim); }
+.estimator__verdict-note strong { color: var(--ink); }
+.estimator__foot { font-size: 0.62rem; letter-spacing: 0.03em; color: var(--ink-faint); margin-top: 1rem; line-height: 1.5; }
+@media (max-width: 620px) {
+  .estimator__controls { grid-template-columns: 1fr; }
+  .estimator__grid { grid-template-columns: 1fr; }
+}
+
+/* MFU bar */
+.mfu-bar { padding: 1.6rem 1.6rem 1.2rem; }
+.mfu-bar__track { position: relative; height: 46px; border: 1px solid var(--panel-line); background: rgba(12, 8, 32, 0.5); overflow: hidden; }
+.mfu-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.35), rgba(0, 229, 255, 0.12));
+  border-right: 2px solid var(--cyan);
+  box-shadow: inset 0 0 30px rgba(0, 229, 255, 0.2);
+  display: flex; align-items: center; padding-left: 0.9rem;
+}
+.mfu-bar__label { font-size: 0.7rem; letter-spacing: 0.1em; color: #fff; white-space: nowrap; }
+.mfu-bar__scale { display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint); text-transform: uppercase; }

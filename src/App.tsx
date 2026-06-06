@@ -12,6 +12,7 @@ import Home from './pages/Home'
 import AnatomyPage from './pages/AnatomyPage'
 import MemoryPage from './pages/MemoryPage'
 import LineupPage from './pages/LineupPage'
+import ScalingPage from './pages/ScalingPage'
 import EcosystemPage from './pages/EcosystemPage'
 import MarketsPage from './pages/MarketsPage'
 import NotFound from './pages/NotFound'
@@ -62,6 +63,7 @@ export default function App() {
           <Route path="anatomy" element={<AnatomyPage />} />
           <Route path="memory" element={<MemoryPage />} />
           <Route path="lineup" element={<LineupPage />} />
+          <Route path="scaling" element={<ScalingPage />} />
           <Route path="ecosystem" element={<EcosystemPage />} />
           <Route path="markets" element={<MarketsPage />} />
           <Route path="*" element={<NotFound />} />
