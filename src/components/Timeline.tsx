@@ -1,115 +1,100 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { GPUS, MAX, type Gpu, type Vendor } from '../data/gpus'
+import {
+  ACCELERATORS,
+  VENDOR_ORDER,
+  VENDOR_COLOR,
+  type Accelerator,
+  type AccelVendor,
+} from '../data/accelerators'
 import { Reveal } from './Reveal'
 
-// Each metric knows how to find its spec row and turn the normalised bar back
-// into an absolute number (bar = value / MAX[key]).
 interface Metric {
   key: string
   label: string
   unit: string
-  max: number
-  match: (specLabel: string) => boolean
-  /** value in the metric's display unit */
-  scale: number
+  get: (a: Accelerator) => number | null
   fmt: (v: number) => string
 }
 
 const METRICS: Metric[] = [
   {
     key: 'compute',
-    label: 'Compute (FP16)',
-    unit: 'TFLOPS',
-    max: MAX.fp16,
-    scale: 1000, // PFLOPS → TFLOPS
-    match: (l) => l.startsWith('FP16'),
+    label: 'Compute · FP16/BF16',
+    unit: 'TFLOPS (dense)',
+    get: (a) => a.compute,
     fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} PF` : `${Math.round(v)} TF`),
   },
-  {
-    key: 'memory',
-    label: 'Memory',
-    unit: 'GB',
-    max: MAX.memory,
-    scale: 1,
-    match: (l) => l === 'Memory',
-    fmt: (v) => `${Math.round(v)} GB`,
-  },
+  { key: 'memory', label: 'Memory', unit: 'GB', get: (a) => a.memory, fmt: (v) => `${Math.round(v)} GB` },
   {
     key: 'bandwidth',
     label: 'Bandwidth',
     unit: 'TB/s',
-    max: MAX.bandwidth,
-    scale: 1,
-    match: (l) => l === 'Bandwidth',
-    fmt: (v) => `${v.toFixed(1)} TB/s`,
+    get: (a) => a.bandwidth,
+    fmt: (v) => `${v >= 10 ? Math.round(v) : v.toFixed(1)} TB/s`,
   },
   {
     key: 'transistors',
     label: 'Transistors',
-    unit: 'B',
-    max: MAX.transistors,
-    scale: 1,
-    match: (l) => l === 'Transistors',
+    unit: 'billions',
+    get: (a) => a.transistors,
     fmt: (v) => `${Math.round(v)} B`,
   },
 ]
 
-const VENDOR_COLOR: Record<Vendor, string> = { NVIDIA: '#76b900', AMD: '#ed1c24' }
-
-function valueFor(gpu: Gpu, metric: Metric): number | null {
-  const spec = gpu.specs.find((s) => metric.match(s.label))
-  if (!spec || spec.bar === undefined) return null
-  return spec.bar * metric.max * metric.scale
-}
+const FEATURED = new Set(ACCELERATORS.filter((a) => a.featured).map((a) => a.id))
 
 const W = 960
-const H = 460
-const PAD = { top: 36, right: 28, bottom: 44, left: 56 }
+const H = 470
+const PAD = { top: 38, right: 30, bottom: 46, left: 60 }
 const PLOT_W = W - PAD.left - PAD.right
 const PLOT_H = H - PAD.top - PAD.bottom
 
 export default function Timeline() {
   const reduce = useReducedMotion()
   const [mi, setMi] = useState(0)
+  const [visible, setVisible] = useState<Set<string>>(() => new Set(FEATURED))
   const metric = METRICS[mi]
 
-  // points: { gpu, year, value }
-  const pts = GPUS.map((g) => ({ gpu: g, year: parseInt(g.year, 10), value: valueFor(g, metric) })).filter(
-    (p): p is { gpu: Gpu; year: number; value: number } => p.value !== null && p.value > 0,
-  )
+  const toggle = (id: string) =>
+    setVisible((prev) => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
+  const setAll = (ids: string[]) => setVisible(new Set(ids))
 
-  const years = pts.map((p) => p.year)
-  const minYear = Math.min(...years)
-  const maxYear = Math.max(...years)
+  // visible points that have a value for the active metric
+  const pts = ACCELERATORS.filter((a) => visible.has(a.id))
+    .map((a) => ({ a, value: metric.get(a) }))
+    .filter((p): p is { a: Accelerator; value: number } => p.value != null && p.value > 0)
+
+  const enough = pts.length >= 1
+  const years = pts.map((p) => p.a.year)
+  const minYear = enough ? Math.min(...years) : 2016
+  const maxYear = enough ? Math.max(...years) : 2026
   const vals = pts.map((p) => p.value)
-  const minV = Math.min(...vals)
-  const maxV = Math.max(...vals)
+  const minV = enough ? Math.min(...vals) : 1
+  const maxV = enough ? Math.max(...vals) : 10
 
   const x = (year: number) =>
     PAD.left + (maxYear === minYear ? PLOT_W / 2 : ((year - minYear) / (maxYear - minYear)) * PLOT_W)
-  // log scale on y so 312 TF → 4500 TF stays readable
   const ly = (v: number) => Math.log10(v)
-  const y = (v: number) =>
-    PAD.top + (1 - (ly(v) - ly(minV)) / (ly(maxV) - ly(minV) || 1)) * PLOT_H
+  const y = (v: number) => PAD.top + (1 - (ly(v) - ly(minV)) / (ly(maxV) - ly(minV) || 1)) * PLOT_H
 
-  // de-overlap labels that share a year+value neighbourhood by nudging vertically
-  const byVendor = (v: Vendor) =>
-    pts
-      .filter((p) => p.gpu.vendor === v)
-      .sort((a, b) => a.year - b.year || a.value - b.value)
+  const lineFor = (v: AccelVendor) => {
+    const vp = pts.filter((p) => p.a.vendor === v).sort((a, b) => a.a.year - b.a.year || a.value - b.value)
+    if (vp.length < 2) return null
+    return vp.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.a.year).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
+  }
 
-  const line = (v: Vendor) =>
-    byVendor(v)
-      .map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p.year).toFixed(1)},${y(p.value).toFixed(1)}`)
-      .join(' ')
-
+  const activeVendors = VENDOR_ORDER.filter((v) => pts.some((p) => p.a.vendor === v))
   const yearTicks = Array.from(new Set(years)).sort((a, b) => a - b)
-  // log gridlines at powers spanning the data
   const lo = Math.floor(ly(minV))
   const hi = Math.ceil(ly(maxV))
   const yTicks: number[] = []
   for (let e = lo; e <= hi; e++) yTicks.push(Math.pow(10, e))
+  const showValues = pts.length <= 12
 
   return (
     <section id="scaling" className="section timeline">
@@ -124,10 +109,10 @@ export default function Timeline() {
         </Reveal>
         <Reveal delay={0.1}>
           <p>
-            Each datacenter generation has roughly stacked another order of magnitude onto the last.
-            Plotted on a log axis, six years of NVIDIA and AMD silicon trace two near-straight lines —
-            the visual signature of exponential growth. Switch the metric to see where the gains came
-            from.
+            A decade of AI accelerators on a log axis — NVIDIA, AMD, Google TPUs, Intel Gaudi and AWS
+            Trainium. Each generation has stacked on roughly another order of magnitude, so progress
+            traces near-straight lines. Switch the metric, and toggle chips on or off to build your
+            own comparison.
           </p>
         </Reveal>
       </div>
@@ -147,78 +132,124 @@ export default function Timeline() {
       </Reveal>
 
       <Reveal delay={0.12}>
+        <div className="timeline__picker panel ticks">
+          <div className="timeline__picker-head">
+            <span className="mono timeline__picker-label">Show accelerators · {visible.size} selected</span>
+            <div className="timeline__picker-actions">
+              <button className="timeline__pickbtn mono" onClick={() => setAll([...FEATURED])}>Main</button>
+              <button className="timeline__pickbtn mono" onClick={() => setAll(ACCELERATORS.map((a) => a.id))}>All</button>
+              <button className="timeline__pickbtn mono" onClick={() => setAll([])}>None</button>
+            </div>
+          </div>
+          <div className="timeline__groups">
+            {VENDOR_ORDER.map((v) => (
+              <div className="timeline__group" key={v}>
+                <span className="timeline__group-label mono" style={{ color: VENDOR_COLOR[v] }}>
+                  {v}
+                </span>
+                <div className="timeline__chips">
+                  {ACCELERATORS.filter((a) => a.vendor === v).map((a) => {
+                    const on = visible.has(a.id)
+                    return (
+                      <button
+                        key={a.id}
+                        className={`timeline__chip mono ${on ? 'timeline__chip--active' : ''} ${a.projected ? 'timeline__chip--projected' : ''}`}
+                        style={on ? { borderColor: VENDOR_COLOR[v], boxShadow: `0 0 10px ${VENDOR_COLOR[v]}44` } : undefined}
+                        onClick={() => toggle(a.id)}
+                        aria-pressed={on}
+                      >
+                        <span className="timeline__chip-dot" style={{ background: on ? VENDOR_COLOR[v] : 'transparent', borderColor: VENDOR_COLOR[v] }} />
+                        {a.name}
+                        {a.projected && <span className="timeline__chip-star">*</span>}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.14}>
         <div className="timeline__chart panel ticks">
           <div className="timeline__legend mono">
-            <span className="timeline__legend-item">
-              <span className="timeline__swatch" style={{ background: VENDOR_COLOR.NVIDIA }} /> NVIDIA
-            </span>
-            <span className="timeline__legend-item">
-              <span className="timeline__swatch" style={{ background: VENDOR_COLOR.AMD }} /> AMD
-            </span>
+            {activeVendors.map((v) => (
+              <span className="timeline__legend-item" key={v}>
+                <span className="timeline__swatch" style={{ background: VENDOR_COLOR[v] }} /> {v}
+              </span>
+            ))}
             <span className="timeline__legend-axis">log scale · {metric.unit}</span>
           </div>
 
-          <svg viewBox={`0 0 ${W} ${H}`} className="timeline__svg" role="img"
-            aria-label={`${metric.label} of datacenter GPUs from ${minYear} to ${maxYear}, log scale`}>
-            {/* y gridlines + labels */}
-            {yTicks.map((t) => (
-              <g key={`y${t}`}>
-                <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="timeline__grid" />
-                <text x={PAD.left - 10} y={y(t) + 4} className="timeline__axislabel" textAnchor="end">
-                  {metric.fmt(t)}
+          {!enough ? (
+            <p className="timeline__empty mono">Select at least one accelerator to plot.</p>
+          ) : (
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              className="timeline__svg"
+              role="img"
+              aria-label={`${metric.label} of AI accelerators from ${minYear} to ${maxYear}, log scale`}
+            >
+              {yTicks.map((t) => (
+                <g key={`y${t}`}>
+                  <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="timeline__grid" />
+                  <text x={PAD.left - 10} y={y(t) + 4} className="timeline__axislabel" textAnchor="end">
+                    {metric.fmt(t)}
+                  </text>
+                </g>
+              ))}
+              {yearTicks.map((yr) => (
+                <text key={`x${yr}`} x={x(yr)} y={H - PAD.bottom + 26} className="timeline__axislabel" textAnchor="middle">
+                  {yr}
                 </text>
-              </g>
-            ))}
-            {/* x ticks (years) */}
-            {yearTicks.map((yr) => (
-              <text key={`x${yr}`} x={x(yr)} y={H - PAD.bottom + 24} className="timeline__axislabel" textAnchor="middle">
-                {yr}
-              </text>
-            ))}
+              ))}
 
-            {/* vendor trend lines */}
-            {(['NVIDIA', 'AMD'] as Vendor[]).map((v) => (
-              <motion.path
-                key={v}
-                d={line(v)}
-                fill="none"
-                stroke={VENDOR_COLOR[v]}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                style={{ filter: `drop-shadow(0 0 5px ${VENDOR_COLOR[v]})` }}
-                initial={reduce ? false : { pathLength: 0, opacity: 0 }}
-                whileInView={reduce ? undefined : { pathLength: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.1, ease: 'easeInOut' }}
-              />
-            ))}
+              {activeVendors.map((v) => {
+                const d = lineFor(v)
+                return d ? (
+                  <motion.path
+                    key={v}
+                    d={d}
+                    fill="none"
+                    stroke={VENDOR_COLOR[v]}
+                    strokeWidth={2}
+                    strokeLinejoin="round"
+                    style={{ filter: `drop-shadow(0 0 5px ${VENDOR_COLOR[v]})` }}
+                    initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+                    animate={reduce ? undefined : { pathLength: 1, opacity: 1 }}
+                    transition={{ duration: 1, ease: 'easeInOut' }}
+                  />
+                ) : null
+              })}
 
-            {/* points + labels */}
-            {pts.map((p, i) => (
-              <motion.g
-                key={p.gpu.id}
-                initial={reduce ? false : { opacity: 0 }}
-                whileInView={reduce ? undefined : { opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 + i * 0.04, duration: 0.4 }}
-              >
-                <circle cx={x(p.year)} cy={y(p.value)} r={5} fill={p.gpu.accent}
-                  style={{ filter: `drop-shadow(0 0 6px ${p.gpu.accent})` }} />
-                <text
-                  x={x(p.year)}
-                  y={y(p.value) - 12}
-                  className="timeline__point-label"
-                  textAnchor="middle"
-                  fill={p.gpu.accent}
-                >
-                  {p.gpu.name}
-                </text>
-                <text x={x(p.year)} y={y(p.value) + 20} className="timeline__point-val" textAnchor="middle">
-                  {metric.fmt(p.value)}
-                </text>
-              </motion.g>
-            ))}
-          </svg>
+              {pts.map((p, i) => {
+                const c = VENDOR_COLOR[p.a.vendor]
+                return (
+                  <motion.g
+                    key={p.a.id}
+                    initial={reduce ? false : { opacity: 0 }}
+                    animate={reduce ? undefined : { opacity: 1 }}
+                    transition={{ delay: 0.25 + i * 0.03, duration: 0.35 }}
+                  >
+                    <title>{`${p.a.name} · ${p.a.vendor} · ${p.a.year} — ${metric.fmt(p.value)}${p.a.note ? `\n${p.a.note}` : ''}`}</title>
+                    <circle cx={x(p.a.year)} cy={y(p.value)} r={5} fill={c} style={{ filter: `drop-shadow(0 0 6px ${c})` }} />
+                    <text x={x(p.a.year)} y={y(p.value) - 11} className="timeline__point-label" textAnchor="middle" fill={c}>
+                      {p.a.name}
+                    </text>
+                    {showValues && (
+                      <text x={x(p.a.year)} y={y(p.value) + 19} className="timeline__point-val" textAnchor="middle">
+                        {metric.fmt(p.value)}
+                      </text>
+                    )}
+                  </motion.g>
+                )
+              })}
+            </svg>
+          )}
+          <p className="timeline__foot mono">
+            Peak dense FP16/BF16 throughput; memory &amp; bandwidth per accelerator. <span className="timeline__chip-star">*</span> projected / announced. Transistor counts undisclosed for TPUs, Gaudi &amp; Trainium.
+          </p>
         </div>
       </Reveal>
     </section>

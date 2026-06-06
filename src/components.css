@@ -1489,3 +1489,75 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- timeline: accelerator picker + footnote (v4) ----------------------- */
+.timeline__picker { padding: 1.1rem 1.2rem; margin-bottom: 1rem; }
+.timeline__picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.timeline__picker-label {
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.timeline__picker-actions { display: flex; gap: 0.4rem; }
+.timeline__pickbtn {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--panel-line);
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.timeline__pickbtn:hover { color: #fff; border-color: var(--cyan); }
+.timeline__groups { display: flex; flex-direction: column; gap: 0.7rem; }
+.timeline__group { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.6rem; align-items: start; }
+.timeline__group-label {
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: 0.35rem;
+}
+.timeline__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.timeline__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  padding: 0.32rem 0.6rem;
+  border: 1px solid var(--panel-line);
+  background: rgba(12, 8, 32, 0.4);
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+.timeline__chip:hover { color: var(--ink); }
+.timeline__chip--active { color: #fff; background: rgba(12, 8, 32, 0.8); }
+.timeline__chip--projected { border-style: dashed; }
+.timeline__chip-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1px solid; flex: none;
+  transition: background 0.18s var(--ease);
+}
+.timeline__chip-star { color: var(--amber); font-weight: 700; }
+.timeline__empty { color: var(--ink-faint); text-align: center; padding: 3rem 0; letter-spacing: 0.1em; }
+.timeline__foot {
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  margin-top: 0.6rem;
+  line-height: 1.5;
+}
+@media (max-width: 560px) {
+  .timeline__group { grid-template-columns: 1fr; gap: 0.25rem; }
+  .timeline__group-label { padding-top: 0; }
+}
