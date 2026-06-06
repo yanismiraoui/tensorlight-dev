@@ -29,6 +29,17 @@ const RANGE_BY_KEY: Record<RangeKey, RangeDef> = Object.fromEntries(
   RANGES.map((r) => [r.key, r]),
 ) as Record<RangeKey, RangeDef>
 
+/** Intraday ranges already include an extended-hours `ext` quote in their own
+ *  series; longer ranges need a separate `getExtQuotes` call to show after-hours. */
+export const isIntraday = (key: RangeKey) => RANGE_BY_KEY[key].intraday
+
+/** Extended-hours (after-hours / pre-market) quote, relative to the regular close. */
+export interface ExtQuote {
+  price: number
+  pct: number
+  label: 'After hours' | 'Pre-market'
+}
+
 export interface Quote {
   symbol: string
   price: number
@@ -40,7 +51,7 @@ export interface Quote {
   lo: number
   range: RangeKey
   /** Extended-hours quote (after-hours / pre-market), when available. */
-  ext?: { price: number; pct: number; label: 'After hours' | 'Pre-market' }
+  ext?: ExtQuote
   source: 'live' | 'cache' | 'fallback'
   asOf: number
 }
@@ -208,6 +219,19 @@ export async function getQuotesFor(symbols: string[], rangeKey: RangeKey = '1Y')
 /** Resolve all core tickers at a range concurrently; never rejects. */
 export async function getAllQuotes(rangeKey: RangeKey = '1Y'): Promise<Quote[]> {
   return getQuotesFor(TICKERS.map((t) => t.symbol), rangeKey)
+}
+
+/**
+ * Current extended-hours (pre/post-market) quote per symbol, independent of the
+ * chart range. After-hours is "now" data, so it lives on a 1D intraday request —
+ * this lets the AH/PRE badge show on any range, not just the intraday tabs.
+ * Reuses the cached 1D quotes; symbols with no extended session are omitted.
+ */
+export async function getExtQuotes(symbols: string[]): Promise<Record<string, ExtQuote>> {
+  const quotes = await getQuotesFor(symbols, '1D')
+  const out: Record<string, ExtQuote> = {}
+  for (const q of quotes) if (q.ext) out[q.symbol] = q.ext
+  return out
 }
 
 /** Drop cached entries for a range so the next fetch is fresh. */

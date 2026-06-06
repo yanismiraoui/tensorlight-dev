@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import Chart from './Chart'
 import { ALL_TICKERS } from '../data/stocks'
-import { RANGES, getQuote, type Quote, type RangeKey } from '../lib/stocks'
+import { RANGES, getQuote, getExtQuotes, isIntraday, type Quote, type RangeKey } from '../lib/stocks'
 
 const META = Object.fromEntries(ALL_TICKERS.map((t) => [t.symbol, t]))
 
@@ -29,9 +29,15 @@ export default function StockDetail({
     let alive = true
     setLoading(true)
     getQuote(symbol, range).then((q) => {
-      if (alive) {
-        setQuote(q)
-        setLoading(false)
+      if (!alive) return
+      setQuote(q)
+      setLoading(false)
+      // Longer ranges don't carry an `ext` quote — pull after-hours separately
+      // so the badge shows regardless of the selected range.
+      if (!isIntraday(range) && !q.ext) {
+        getExtQuotes([symbol]).then((ext) => {
+          if (alive && ext[symbol]) setQuote((prev) => (prev ? { ...prev, ext: ext[symbol] } : prev))
+        })
       }
     })
     return () => {

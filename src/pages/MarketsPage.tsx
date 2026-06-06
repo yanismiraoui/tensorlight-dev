@@ -3,7 +3,7 @@ import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import StockDetail from '../components/StockDetail'
 import { TICKERS, WATCH, ALL_TICKERS } from '../data/stocks'
-import { getQuotesFor, bustCache, RANGES, type Quote, type RangeKey } from '../lib/stocks'
+import { getQuotesFor, getExtQuotes, bustCache, isIntraday, RANGES, type Quote, type RangeKey } from '../lib/stocks'
 
 const ALL_SYMBOLS = ALL_TICKERS.map((t) => t.symbol)
 const META = Object.fromEntries(ALL_TICKERS.map((t) => [t.symbol, t]))
@@ -74,6 +74,17 @@ export default function MarketsPage() {
     const all = await getQuotesFor(ALL_SYMBOLS, r)
     setQuotes(Object.fromEntries(all.map((q) => [q.symbol, q])))
     setLoading(false)
+    // Intraday ranges already carry an `ext` quote from their own series. For
+    // longer ranges, pull the current after-hours/pre-market quote separately so
+    // the AH/PRE badge still shows — merged in after the range view is up.
+    if (!isIntraday(r)) {
+      const ext = await getExtQuotes(ALL_SYMBOLS)
+      setQuotes((prev) => {
+        const next = { ...prev }
+        for (const [sym, e] of Object.entries(ext)) if (next[sym]) next[sym] = { ...next[sym], ext: e }
+        return next
+      })
+    }
   }, [])
 
   useEffect(() => {
