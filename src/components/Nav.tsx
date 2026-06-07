@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/memory', label: 'HBM' },
   { to: '/lineup', label: 'Lineup' },
   { to: '/scaling', label: 'Scaling' },
+  { to: '/inference', label: 'Inference' },
   { to: '/ecosystem', label: 'Ecosystem' },
   { to: '/markets', label: 'Markets' },
 ]

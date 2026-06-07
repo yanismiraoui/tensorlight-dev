@@ -63,16 +63,33 @@
   background: rgba(0, 229, 255, 0.08);
 }
 @media (max-width: 680px) {
+  .nav {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
   .nav__brand-sub {
     display: none;
   }
+  /* links drop to a full-width row under the brand and wrap — never overflow */
   .nav__links {
-    gap: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.2rem;
+    justify-content: flex-start;
   }
   .nav__link {
-    padding: 0.4rem 0.5rem;
+    padding: 0.35rem 0.45rem;
     font-size: 0.62rem;
   }
+}
+
+/* glossary tooltips are absolutely positioned and can sit past the viewport
+   edge; clip horizontal overflow at the page root so they never create a
+   horizontal scrollbar (the fixed WebGL canvas is unaffected). */
+main {
+  overflow-x: clip;
 }
 
 /* ---- HERO --------------------------------------------------------------- */
@@ -1694,3 +1711,39 @@
 }
 .mfu-bar__label { font-size: 0.7rem; letter-spacing: 0.1em; color: #fff; white-space: nowrap; }
 .mfu-bar__scale { display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--ink-faint); text-transform: uppercase; }
+
+/* ---- inference: memory-fit bar (v6) ------------------------------------- */
+.fit-bar { margin-bottom: 1.2rem; }
+.fit-bar__track {
+  position: relative;
+  display: flex;
+  height: 40px;
+  border: 1px solid var(--panel-line);
+  background: rgba(12, 8, 32, 0.5);
+  overflow: hidden;
+}
+.fit-bar__seg { height: 100%; transition: width 0.35s var(--ease); }
+.fit-bar__seg--w { background: linear-gradient(90deg, rgba(0, 229, 255, 0.55), rgba(0, 229, 255, 0.28)); }
+.fit-bar__seg--kv { background: linear-gradient(90deg, rgba(255, 45, 155, 0.55), rgba(255, 45, 155, 0.28)); }
+.fit-bar__divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed rgba(234, 252, 255, 0.5);
+  pointer-events: none;
+}
+.fit-bar__legend {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+}
+.fit-bar__legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.fit-bar__key { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+.fit-bar__key--w { background: var(--cyan); }
+.fit-bar__key--kv { background: var(--magenta); }
+.fit-bar__cap { color: var(--ink-faint); margin-left: auto; }

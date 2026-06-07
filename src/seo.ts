@@ -43,6 +43,11 @@ export const PAGE_SEO: Record<string, PageMeta> = {
     description:
       'How thousands of GPUs train one model: data, tensor, pipeline and expert parallelism, all-reduce collectives, NVLink vs InfiniBand fabrics, the Chinchilla scaling laws, and Model FLOPs Utilization.',
   },
+  '/inference': {
+    title: 'LLM Inference — Serving, KV Cache & GPU Memory | TensorLight',
+    description:
+      'How LLMs are served at scale: latency vs throughput, the KV cache and GPU-memory math, and the techniques that make it cheap — continuous batching, PagedAttention/vLLM, speculative decoding, quantization, GQA and disaggregated serving.',
+  },
   '/ecosystem': {
     title: 'The AI Silicon Ecosystem — Trends & Bottlenecks | TensorLight',
     description:

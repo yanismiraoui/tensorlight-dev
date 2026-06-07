@@ -245,6 +245,52 @@ export const GLOSSARY: GlossaryEntry[] = [
     aliases: ['MXFP', 'NVFP4', 'MXFP8'],
     def: 'Low-precision formats that attach a shared scale to each small block (e.g. 32 values), taming outliers so FP8/FP4 stay accurate. Standardised by the Open Compute Project (OCP).',
   },
+  {
+    id: 'continuous-batching',
+    term: 'continuous batching',
+    def: 'Serving the batch as a rolling pool of slots — a finished request is instantly replaced and new prefills ride alongside ongoing decodes — instead of waiting for a fixed batch. The biggest single throughput lever.',
+  },
+  {
+    id: 'pagedattention',
+    term: 'PagedAttention',
+    aliases: ['vLLM'],
+    def: 'vLLM’s scheme that stores the KV cache in fixed-size blocks (like OS virtual-memory pages) that can sit anywhere and be shared — cutting KV waste from 60–80% to under 4% and lifting throughput 2–4×.',
+  },
+  {
+    id: 'speculative-decoding',
+    term: 'speculative decoding',
+    def: 'A small draft model proposes several tokens; the large target model verifies them in one parallel pass and keeps those it agrees with — 2–3× faster decode with identical output.',
+  },
+  {
+    id: 'quantization',
+    term: 'quantization',
+    aliases: ['quantized', 'AWQ', 'GPTQ'],
+    def: 'Storing weights (and often the KV cache) in fewer bits — FP8 or 4-bit (AWQ, GPTQ). Cuts memory ~2–4× and speeds the bandwidth-bound decode, with little accuracy loss when done carefully.',
+  },
+  {
+    id: 'gqa',
+    term: 'GQA',
+    aliases: ['Grouped-Query Attention', 'grouped-query attention', 'MQA', 'Multi-Query Attention'],
+    def: 'Grouped-Query Attention — groups of query heads share one set of key/value heads, shrinking the KV cache (the limit on batch size and context) many-fold with little quality loss. MQA is the extreme, one KV head.',
+  },
+  {
+    id: 'ttft',
+    term: 'TTFT',
+    aliases: ['time to first token'],
+    def: 'Time To First Token — how long before generation starts, set by the compute-bound prefill of the whole prompt.',
+  },
+  {
+    id: 'tpot',
+    term: 'TPOT',
+    aliases: ['time per output token'],
+    def: 'Time Per Output Token — the gap between streamed tokens after the first, set by memory-bound decode.',
+  },
+  {
+    id: 'disaggregated',
+    term: 'disaggregated serving',
+    aliases: ['disaggregated', 'prefill/decode disaggregation'],
+    def: 'Running prefill and decode on separate GPU pools (Splitwise, DistServe) and streaming the KV cache between them, so the two phases scale independently and stop interfering.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(
