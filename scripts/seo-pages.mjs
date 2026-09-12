@@ -30,22 +30,22 @@ const PAGES = {
   '/scaling': {
     title: 'Training at Scale — Parallelism, Networking & Scaling Laws | TensorLight',
     description:
-      'How thousands of GPUs train one model: data, tensor, pipeline and expert parallelism, all-reduce collectives, NVLink vs InfiniBand fabrics, the Chinchilla scaling laws, and Model FLOPs Utilization.',
+      'How thousands of GPUs train one model: data, tensor, pipeline and expert parallelism, NVLink vs InfiniBand fabrics, Chinchilla scaling laws and MFU.',
   },
   '/inference': {
     title: 'LLM Inference — Serving, KV Cache & GPU Memory | TensorLight',
     description:
-      'How LLMs are served at scale: latency vs throughput, the KV cache and GPU-memory math, and the techniques that make it cheap — continuous batching, PagedAttention/vLLM, speculative decoding, quantization, GQA and disaggregated serving.',
+      'How LLMs are served at scale: latency vs throughput, KV-cache memory math, continuous batching, PagedAttention, speculative decoding and quantization.',
   },
   '/ecosystem': {
     title: 'The AI Silicon Ecosystem — Trends & Bottlenecks | TensorLight',
     description:
-      'Who builds AI chips — NVIDIA, AMD, TSMC, Micron, SK hynix, Broadcom, Marvell, Credo and more — plus the trends and bottlenecks (HBM, CoWoS packaging, power).',
+      'Who builds AI chips — NVIDIA, AMD, TSMC, Micron, SK hynix, Broadcom, Marvell and more — plus the bottlenecks: HBM, CoWoS packaging, power and interconnect.',
   },
   '/markets': {
     title: 'AI Hardware Stocks — Live Trends | TensorLight',
     description:
-      'Live stock trends for the public companies across the AI silicon stack: GPU designers, HBM memory makers, foundries, interconnect and IP — plus smaller names on the radar.',
+      'Live stock trends across the AI silicon stack: GPU designers, HBM memory makers, foundries, interconnect and IP, plus smaller names on the radar.',
   },
 }
 
@@ -57,16 +57,20 @@ function variant(html, route, { title, description }) {
   const d = esc(description)
   let out = html
     .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${d}$2`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
     .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${t}$2`)
-    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${d}$2`)
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
     .replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${t}$2`)
     .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${t}$2`)
-    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${d}$2`)
     .replace(/(<meta name="twitter:image:alt" content=")[^"]*(")/, `$1${t}$2`)
     .replace(/<meta property="og:type" content="website"/, '<meta property="og:type" content="article"')
+    // static pre-render shell inside #root (replaced by React on mount) so
+    // non-JS crawlers see a real per-page <h1>
+    .replace(/(<h1 class="prerender__title">)[^<]*(<\/h1>)/, `$1${esc(title.split(' | ')[0])}$2`)
+    .replace(/(<p class="prerender__lede">)[^<]*(<\/p>)/, `$1${d}$2`)
 
   // per-page TechArticle structured data
   const ld = {

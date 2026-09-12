@@ -9,7 +9,7 @@
     <title>TensorLight — The Anatomy of the AI GPU</title>
     <meta
       name="description"
-      content="An interactive 3D field guide to the GPUs behind modern AI — how they work, what they're built of, the NVIDIA & AMD datacenter lineup, the HBM memory wall, the ecosystem, and live markets."
+      content="An interactive 3D field guide to the GPUs behind modern AI: how they work, the NVIDIA & AMD datacenter lineup, the HBM memory wall, and live markets."
     />
     <link rel="canonical" href="https://tensorlight.dev/" />
 
@@ -45,6 +45,36 @@
       rel="stylesheet"
     />
 
+    <style>
+      /* Static pre-render shell: visible until React mounts, then replaced. */
+      .prerender {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 clamp(20px, 6vw, 96px);
+        background: #05010f;
+        color: #eafcff;
+        font-family: 'Sora', system-ui, sans-serif;
+      }
+      .prerender__title {
+        margin: 0 0 16px;
+        font-family: 'Chakra Petch', 'Sora', system-ui, sans-serif;
+        font-weight: 700;
+        font-size: clamp(32px, 6vw, 72px);
+        line-height: 1;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .prerender__lede {
+        margin: 0;
+        max-width: 60ch;
+        color: #9fb0d0;
+        font-size: clamp(15px, 1.4vw, 18px);
+        line-height: 1.6;
+      }
+    </style>
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -52,14 +82,19 @@
         "name": "TensorLight",
         "alternateName": "TensorLight — The Anatomy of the AI GPU",
         "url": "https://tensorlight.dev/",
-        "description": "An interactive 3D field guide to the GPUs behind modern AI — anatomy, the NVIDIA & AMD datacenter lineup, HBM, the ecosystem, and live markets.",
+        "description": "An interactive 3D field guide to the GPUs behind modern AI: how they work, the NVIDIA & AMD datacenter lineup, the HBM memory wall, and live markets.",
         "inLanguage": "en",
         "keywords": "GPU, AI accelerator, NVIDIA, AMD, H100, H200, GB200, Rubin, MI300X, MI400, HBM, tensor cores, datacenter, LLM"
       }
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="prerender">
+        <h1 class="prerender__title">TensorLight — The Anatomy of the AI GPU</h1>
+        <p class="prerender__lede">An interactive 3D field guide to the GPUs behind modern AI: how they work, the NVIDIA & AMD datacenter lineup, the HBM memory wall, and live markets.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

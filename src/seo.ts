@@ -21,7 +21,7 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/': {
     title: 'TensorLight — The Anatomy of the AI GPU',
     description:
-      "An interactive 3D field guide to the GPUs behind modern AI — how they work, what they're built of, the NVIDIA & AMD datacenter lineup, the HBM memory wall, the ecosystem, and live markets.",
+      "An interactive 3D field guide to the GPUs behind modern AI: how they work, the NVIDIA & AMD datacenter lineup, the HBM memory wall, and live markets.",
   },
   '/anatomy': {
     title: 'GPU Anatomy — Teardown of an AI Accelerator | TensorLight',
@@ -41,22 +41,22 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/scaling': {
     title: 'Training at Scale — Parallelism, Networking & Scaling Laws | TensorLight',
     description:
-      'How thousands of GPUs train one model: data, tensor, pipeline and expert parallelism, all-reduce collectives, NVLink vs InfiniBand fabrics, the Chinchilla scaling laws, and Model FLOPs Utilization.',
+      'How thousands of GPUs train one model: data, tensor, pipeline and expert parallelism, NVLink vs InfiniBand fabrics, Chinchilla scaling laws and MFU.',
   },
   '/inference': {
     title: 'LLM Inference — Serving, KV Cache & GPU Memory | TensorLight',
     description:
-      'How LLMs are served at scale: latency vs throughput, the KV cache and GPU-memory math, and the techniques that make it cheap — continuous batching, PagedAttention/vLLM, speculative decoding, quantization, GQA and disaggregated serving.',
+      'How LLMs are served at scale: latency vs throughput, KV-cache memory math, continuous batching, PagedAttention, speculative decoding and quantization.',
   },
   '/ecosystem': {
     title: 'The AI Silicon Ecosystem — Trends & Bottlenecks | TensorLight',
     description:
-      'Who builds AI chips — NVIDIA, AMD, TSMC, Micron, SK hynix, Broadcom, Marvell, Credo and more — plus the trends and bottlenecks (HBM, CoWoS packaging, power, interconnect).',
+      'Who builds AI chips — NVIDIA, AMD, TSMC, Micron, SK hynix, Broadcom, Marvell and more — plus the bottlenecks: HBM, CoWoS packaging, power and interconnect.',
   },
   '/markets': {
     title: 'AI Hardware Stocks — Live Trends | TensorLight',
     description:
-      'Live stock trends for the public companies across the AI silicon stack: GPU designers, HBM memory makers, foundries, interconnect and IP — plus smaller names on the radar.',
+      'Live stock trends across the AI silicon stack: GPU designers, HBM memory makers, foundries, interconnect and IP, plus smaller names on the radar.',
   },
 }
 
