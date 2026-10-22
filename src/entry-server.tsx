@@ -1,0 +1,48 @@
+// Build-time render of each route's content, for scripts/prerender.mjs. The 3D
+// canvas, analytics and scroll effects only make sense in a browser, so the
+// layout here is the page content alone; the client replaces it on load.
+import { renderToString } from 'react-dom/server'
+import { StaticRouter } from 'react-router-dom/server'
+import { Routes, Route, Outlet } from 'react-router-dom'
+import Nav from './components/Nav'
+import Footer from './components/Footer'
+import PageNav from './components/PageNav'
+import Home from './pages/Home'
+import AnatomyPage from './pages/AnatomyPage'
+import MemoryPage from './pages/MemoryPage'
+import LineupPage from './pages/LineupPage'
+import ScalingPage from './pages/ScalingPage'
+import InferencePage from './pages/InferencePage'
+import EcosystemPage from './pages/EcosystemPage'
+import MarketsPage from './pages/MarketsPage'
+
+function Layout() {
+  return (
+    <main>
+      <div className="backdrop" />
+      <Nav />
+      <Outlet />
+      <PageNav />
+      <Footer />
+    </main>
+  )
+}
+
+export function render(path: string): string {
+  return renderToString(
+    <StaticRouter location={path}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="anatomy" element={<AnatomyPage />} />
+          <Route path="memory" element={<MemoryPage />} />
+          <Route path="lineup" element={<LineupPage />} />
+          <Route path="scaling" element={<ScalingPage />} />
+          <Route path="inference" element={<InferencePage />} />
+          <Route path="ecosystem" element={<EcosystemPage />} />
+          <Route path="markets" element={<MarketsPage />} />
+        </Route>
+      </Routes>
+    </StaticRouter>,
+  )
+}
