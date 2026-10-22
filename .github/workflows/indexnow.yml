@@ -1,0 +1,26 @@
+name: IndexNow
+
+# Vercel reports each deployment back to GitHub. When a production deployment
+# succeeds, tell IndexNow (Bing and others) to re-crawl the sitemap URLs.
+on:
+  deployment_status:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Submit sitemap URLs to IndexNow
+        run: node scripts/indexnow.mjs
