@@ -7,6 +7,7 @@ import Footer from './components/Footer'
 import PageNav from './components/PageNav'
 import Seo from './components/Seo'
 import { SharedCanvas } from './three/Scene'
+import CanvasBoundary from './components/CanvasBoundary'
 
 import Home from './pages/Home'
 import AnatomyPage from './pages/AnatomyPage'
@@ -45,7 +46,9 @@ function Layout() {
       <Footer />
 
       {/* one WebGL context for the whole app; each <View> scissors a region */}
-      <SharedCanvas eventSource={root} />
+      <CanvasBoundary>
+        <SharedCanvas eventSource={root} />
+      </CanvasBoundary>
 
       <div className="overlay-fx" />
       <div className="vignette" />

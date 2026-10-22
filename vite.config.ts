@@ -34,17 +34,21 @@ function devQuoteApi(): PluginOption {
 }
 
 // https://vitejs.dev/config/
-export default defineConfig({
+// The SSR build (scripts/prerender.mjs) leaves dependencies external, so the
+// vendor chunks only apply to the client build.
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), devQuoteApi()],
   build: {
     target: 'es2020',
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-          r3f: ['@react-three/fiber', '@react-three/drei'],
+    rollupOptions: isSsrBuild
+      ? {}
+      : {
+          output: {
+            manualChunks: {
+              three: ['three'],
+              r3f: ['@react-three/fiber', '@react-three/drei'],
+            },
+          },
         },
-      },
-    },
   },
-})
+}))
