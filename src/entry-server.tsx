@@ -2,8 +2,9 @@
 // canvas, analytics and scroll effects only make sense in a browser, so the
 // layout here is the page content alone; the client replaces it on load.
 import { renderToString } from 'react-dom/server'
-import { StaticRouter } from 'react-router-dom/server'
-import { Routes, Route, Outlet } from 'react-router-dom'
+// react-router 7 dropped the 'react-router-dom/server' subpath; StaticRouter
+// is on the package's main entry now.
+import { StaticRouter, Routes, Route, Outlet } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import PageNav from './components/PageNav'
