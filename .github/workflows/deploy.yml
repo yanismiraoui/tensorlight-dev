@@ -5,6 +5,11 @@ name: Deploy to Cloudflare
 #   tensorlight-www-redirect -> www.tensorlight.dev/*  (wrangler.www.jsonc)
 # Then pings IndexNow so search engines re-crawl.
 #
+# Runs on the self-hosted runner on the Hetzner box (hetzner-tensorlight),
+# so it works even when GitHub-hosted minutes are unavailable. The box is
+# shared and short on disk, so node_modules and build output are deleted
+# after every run; only the npm cache persists.
+#
 # Needs one repository secret, CLOUDFLARE_API_TOKEN, with the
 # "Edit Cloudflare Workers" template permissions for this account and the
 # tensorlight.dev zone. Without it the job is skipped instead of failing.
@@ -22,8 +27,8 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 20
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
@@ -56,3 +61,6 @@ jobs:
       - name: Submit sitemap URLs to IndexNow
         if: steps.creds.outputs.skip != 'true'
         run: node scripts/indexnow.mjs
+      - name: Free disk on the shared runner
+        if: always()
+        run: rm -rf node_modules dist dist-ssr .wrangler
