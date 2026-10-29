@@ -1,8 +1,14 @@
 // Cloudflare Worker for tensorlight.dev.
 //
 // Static files (the Vite build in dist/, including one prerendered HTML file
-// per route) are served by Workers static assets without invoking this script.
-// wrangler.jsonc routes only /api/* here via `run_worker_first`.
+// per route) are served by Workers static assets. `run_worker_first` in
+// wrangler.jsonc sends /api/* and HTML page requests through this script;
+// fingerprinted /assets/* and the root static files never invoke it.
+//
+// HTML pages pass through here so the Cloudflare Web Analytics beacon can be
+// added. Automatic injection doesn't reach Worker-served pages, so the
+// site is set to manual snippet mode and this Worker reproduces the previous
+// "exclude visitors in the EU" behaviour using request.cf.isEUCountry.
 //
 // /api/quote is a same-origin proxy for Yahoo Finance chart data. Browsers
 // can't call Yahoo directly (CORS), so the Worker fetches it and returns the
@@ -60,6 +66,21 @@ async function quote(request, ctx) {
   }
 }
 
+function withAnalytics(request, response, env) {
+  const token = env.WEB_ANALYTICS_TOKEN
+  if (!token) return response
+  if (!(response.headers.get('content-type') || '').includes('text/html')) return response
+  if (env.ANALYTICS_EXCLUDE_EU !== 'false' && request.cf?.isEUCountry === '1') return response
+  const tag = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>`
+  return new HTMLRewriter()
+    .on('body', {
+      element(el) {
+        el.append(tag, { html: true })
+      },
+    })
+    .transform(response)
+}
+
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url)
@@ -68,6 +89,6 @@ export default {
       return quote(request, ctx)
     }
     if (pathname.startsWith('/api/')) return json({ error: 'not found' }, 404)
-    return env.ASSETS.fetch(request)
+    return withAnalytics(request, await env.ASSETS.fetch(request), env)
   },
 }

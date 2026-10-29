@@ -18,7 +18,23 @@
     "html_handling": "drop-trailing-slash",
     // unknown paths get dist/404.html with a real 404 status
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    // the API, plus HTML pages so the Worker can add the analytics beacon;
+    // fingerprinted assets and root static files skip the script entirely
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/favicon.svg",
+      "!/og.png",
+      "!/robots.txt",
+      "!/sitemap.xml",
+      "!/c552808d21be066592e25d7b0aee5923.txt"
+    ]
+  },
+  "vars": {
+    // Cloudflare Web Analytics site token (public; it ships in every page)
+    "WEB_ANALYTICS_TOKEN": "c00e9a9053274516972df49036660670",
+    // match the earlier dashboard setting: no beacon for visitors in the EU
+    "ANALYTICS_EXCLUDE_EU": "true"
   },
   "observability": { "enabled": true }
 }
