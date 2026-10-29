@@ -6,6 +6,7 @@ import Sources from '../components/Sources'
 import { Gloss } from '../components/Gloss'
 import { Stage } from '../three/Scene'
 import HbmStack from '../three/HbmStack'
+import Roofline, { RidgeBars } from '../components/Roofline'
 import { HBM_GENS, HBM_MAKERS, HBM_FACTS, HBM_LAYERS, WALL } from '../data/hbm'
 
 const MAX_BW = 2.0 // HBM4 per-stack TB/s, used to scale bars
@@ -159,6 +160,16 @@ export default function MemoryPage() {
         <Reveal>
           <p className="compare__note mono">* Order-of-magnitude, P100 (2016) → 2026 flagships. Compute counts the newest low-precision formats (FP8/FP4), which inflate the multiple — the point is the gap, not the exact figures.</p>
         </Reveal>
+        <Reveal delay={0.05}>
+          <p className="ridge__lede">
+            <Gloss>
+              The same gap fits in a single number per chip: peak FLOPs divided by bandwidth. It is how many
+              operations a kernel must perform on every byte it pulls from HBM before the cores, rather than
+              memory, become the limit. A P100 needed about 29. An H100 needs about 295.
+            </Gloss>
+          </p>
+          <RidgeBars />
+        </Reveal>
       </section>
 
       {/* makers */}
@@ -203,12 +214,32 @@ export default function MemoryPage() {
             <p>
               <Gloss>
                 The roofline model says a kernel is capped by either compute or memory bandwidth,
-                depending on its arithmetic intensity — the FLOPs it does per byte it reads. LLM
-                inference splits cleanly along that line: the two phases live on opposite sides of the
-                roofline.
+                depending on its arithmetic intensity — the FLOPs it does per byte it reads. Below the
+                ridge, throughput rises in a straight line with intensity because the chip is waiting on
+                memory. Past it, the line goes flat at peak compute. LLM inference splits cleanly along that
+                line: the two phases live on opposite sides of the roof.
               </Gloss>
             </p>
           </Reveal>
+        </div>
+
+        <Reveal delay={0.12}>
+          <Roofline />
+        </Reveal>
+
+        <div className="notice">
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--magenta)' }}>
+            <span className="notice__k mono">Try this</span>
+            <p>Drag the decode batch from 1 to 512 on the H100. Throughput climbs almost linearly with users, for free, until the dot hits the ridge.</p>
+          </div>
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--cyan)' }}>
+            <span className="notice__k mono">Then this</span>
+            <p>Switch from H100 to H200. The peak is identical, but the steeper slope lifts every memory-bound point. That is the whole case for HBM3e.</p>
+          </div>
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--violet)' }}>
+            <span className="notice__k mono">Why it matters</span>
+            <p>A single user chatting with a 70B model keeps well under 1% of an H100’s math busy. Serving economics is mostly the art of sharing each weight read across more tokens.</p>
+          </div>
         </div>
 
         <div className="parallel-grid">

@@ -2,6 +2,9 @@ import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import { Gloss } from '../components/Gloss'
 import ComputeEstimator from '../components/ComputeEstimator'
+import ParallelismPlanner from '../components/ParallelismPlanner'
+import PipelineBubble from '../components/PipelineBubble'
+import RingAllReduce from '../components/RingAllReduce'
 import Sources from '../components/Sources'
 import { PARALLELISM, FABRICS } from '../data/scaling'
 
@@ -99,6 +102,72 @@ export default function ScalingPage() {
         </div>
       </section>
 
+      {/* planner */}
+      <section className="section">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">Put it together</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2>
+              Plan a <span className="neon" style={{ color: 'var(--violet)' }}>3D</span> layout.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p>
+              <Gloss>
+                Training a model takes far more memory than serving it. Adam keeps a 32-bit master copy of every
+                weight plus two running averages, so each parameter costs about 16 bytes before a single activation is
+                stored. A 70B model needs over a terabyte. Pick the degrees below and watch where that terabyte lands:
+                tensor and pipeline parallelism cut what each GPU holds, data parallelism multiplies it, and ZeRO claws
+                the copies back.
+              </Gloss>
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={0.12}>
+          <ParallelismPlanner />
+        </Reveal>
+        <div className="notice">
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--magenta)' }}>
+            <span className="notice__k mono">Try this</span>
+            <p>Pick Llama 3.1 70B with everything at 1. One GPU would need over a terabyte. Now raise tensor parallelism to 8 and pipeline to 4.</p>
+          </div>
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--cyan)' }}>
+            <span className="notice__k mono">Then this</span>
+            <p>Raise data parallelism with ZeRO off. Memory per GPU does not move, because every replica is a full copy. Turn on ZeRO-3 and it falls with every replica you add.</p>
+          </div>
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--violet)' }}>
+            <span className="notice__k mono">In practice</span>
+            <p>Meta trained Llama 3.1 405B with tensor parallelism 8 inside each server, pipeline 16 across servers, and data parallelism over the rest of 16,384 H100s.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* pipeline bubble */}
+      <section className="section">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">The cost of an assembly line</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2>Mind the bubble.</h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p>
+              <Gloss>
+                Pipeline parallelism hands each GPU a block of layers, so a batch has to flow through them in order.
+                Splitting the batch into micro-batches lets stages work at the same time, but the line still has to fill
+                up and drain every step. Those diagonal gaps are GPUs that are powered, paid for and doing nothing.
+              </Gloss>
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={0.12}>
+          <PipelineBubble />
+        </Reveal>
+      </section>
+
       {/* interconnect */}
       <section className="section">
         <div className="section-head">
@@ -122,7 +191,11 @@ export default function ScalingPage() {
           </Reveal>
         </div>
 
-        <div className="fabric-grid">
+        <Reveal delay={0.12}>
+          <RingAllReduce />
+        </Reveal>
+
+        <div className="fabric-grid" style={{ marginTop: '1rem' }}>
           {FABRICS.map((f, i) => (
             <Reveal key={f.id} delay={0.05 * i} className="fabric-card panel ticks">
               <div className="fabric-card__head" style={{ ['--c' as string]: f.accent }}>

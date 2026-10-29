@@ -2,6 +2,7 @@ import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import { Gloss } from '../components/Gloss'
 import MemoryFit from '../components/MemoryFit'
+import BatchingSim from '../components/BatchingSim'
 import Sources from '../components/Sources'
 import { TECHNIQUES } from '../data/inference'
 
@@ -57,6 +58,48 @@ export default function InferencePage() {
               </p>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* batching economics */}
+      <section className="section">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">Why batching wins</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2>
+              The <span className="neon" style={{ color: 'var(--lime)' }}>free lunch</span>, and where it ends.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p>
+              <Gloss>
+                Generating one token means streaming every weight of the model out of HBM. If one user is waiting,
+                that whole read buys one token. If 64 users are waiting, the same read buys 64 tokens, and each user
+                barely notices. That is why a serving cluster’s economics live on the curve below: moving right gives
+                each user a faster reply, moving up gives the operator more tokens per GPU, and you cannot have both.
+                The curve bends once every user’s KV cache, which nobody shares, starts to outweigh the weights.
+              </Gloss>
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={0.12}>
+          <BatchingSim />
+        </Reveal>
+        <div className="notice">
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--magenta)' }}>
+            <span className="notice__k mono">Try this</span>
+            <p>Slide concurrent users from 1 upward on Llama 3.1 70B. Per-GPU output climbs by orders of magnitude while each user’s speed falls only a little at first.</p>
+          </div>
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--cyan)' }}>
+            <span className="notice__k mono">Then this</span>
+            <p>Push the context to 128k. The KV cache now dominates every step, the curve collapses, and memory fills with a handful of users. Long context is expensive for this reason.</p>
+          </div>
+          <div className="notice__item" style={{ ['--c' as string]: 'var(--violet)' }}>
+            <span className="notice__k mono">Compare</span>
+            <p>Pick GPT-3 175B. Without grouped-query attention its KV cache is about 14× larger per token than Llama 3.1 70B’s, and the batch it can hold shrinks to match.</p>
+          </div>
         </div>
       </section>
 

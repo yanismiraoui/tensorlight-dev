@@ -291,6 +291,46 @@ export const GLOSSARY: GlossaryEntry[] = [
     aliases: ['disaggregated', 'prefill/decode disaggregation'],
     def: 'Running prefill and decode on separate GPU pools (Splitwise, DistServe) and streaming the KV cache between them, so the two phases scale independently and stop interfering.',
   },
+  {
+    id: 'ridge',
+    term: 'ridge point',
+    aliases: ['the ridge', 'ridge'],
+    def: 'Where a roofline bends: peak FLOPs divided by memory bandwidth. Kernels doing fewer FLOPs per byte than this wait on memory; kernels doing more are limited by compute.',
+  },
+  {
+    id: 'bubble',
+    term: 'pipeline bubble',
+    aliases: ['bubble'],
+    def: 'Idle time in pipeline-parallel training while the pipeline fills at the start of a step and drains at the end. Roughly (stages − 1) ÷ (micro-batches + stages − 1) of each step.',
+  },
+  {
+    id: 'microbatch',
+    term: 'micro-batch',
+    aliases: ['micro-batches', 'microbatch', 'microbatches'],
+    def: 'A slice of the training batch sent through the pipeline on its own, so different stages can work on different slices at the same time.',
+  },
+  {
+    id: 'reduce-scatter',
+    term: 'reduce-scatter',
+    def: 'First half of a ring all-reduce: each GPU ends up owning one slice of the data, summed across every GPU.',
+  },
+  {
+    id: 'all-gather',
+    term: 'all-gather',
+    def: 'Second half of a ring all-reduce, also used alone by ZeRO-3/FSDP: every GPU’s slice is copied to every other GPU until all hold the full tensor.',
+  },
+  {
+    id: 'adam',
+    term: 'Adam',
+    aliases: ['Adam optimizer', 'AdamW'],
+    def: 'The standard optimizer for LLM training. It keeps two running averages per parameter (momentum and variance), usually in FP32, which is why optimizer state dominates training memory.',
+  },
+  {
+    id: 'tile',
+    term: 'tile',
+    aliases: ['tiles', 'tiling'],
+    def: 'A block of the output matrix computed by one group of threads. Loading inputs once into on-chip memory and reusing them across the tile is what lets a kernel do many FLOPs per byte read from HBM.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(
