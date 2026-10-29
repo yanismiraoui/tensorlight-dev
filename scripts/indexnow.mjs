@@ -1,7 +1,6 @@
 // Submit this site's sitemap URLs to IndexNow (Bing, Yandex, Seznam, Naver...).
 //
-// Usage: node scripts/indexnow.mjs [--dry-run] [--vercel-prod]
-//        --vercel-prod  do nothing unless this is a Vercel production build
+// Usage: node scripts/indexnow.mjs [--dry-run]
 // Env:   INDEXNOW_SITE  origin to read the sitemap from (default below)
 //        INDEXNOW_WAIT  seconds to wait for the key file to go live (default 120)
 //
@@ -62,7 +61,6 @@ async function keyIsLive() {
 }
 
 async function main() {
-  if (process.argv.includes("--vercel-prod") && process.env.VERCEL_ENV !== "production") return;
   if (!KEY) throw new Error(`no IndexNow key file in ${PUBLIC_DIR}`);
   const host = new URL(SITE).host;
   const urls = [...new Set(await sitemapUrls(`${SITE}/sitemap.xml`))].filter(

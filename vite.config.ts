@@ -1,10 +1,10 @@
 import { defineConfig, type PluginOption } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Dev-only middleware that mirrors the /api/quote Vercel function, so live
+// Dev-only middleware that mirrors the /api/quote Worker route, so live
 // market data works under `vite dev` too (no CORS). Registered as a global
-// middleware (before Vite's transform), matching by URL prefix so it isn't
-// shadowed by the api/quote.js source file.
+// middleware (before Vite's transform), matching by URL prefix. Use
+// `npm run preview:cf` to run the real Worker locally instead.
 function devQuoteApi(): PluginOption {
   return {
     name: 'dev-quote-api',

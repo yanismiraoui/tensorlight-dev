@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Redirects www.tensorlight.dev/* to the apex domain (301).
+  "name": "tensorlight-www-redirect",
+  "main": "worker/www-redirect.js",
+  "account_id": "83be305ad95ccf4b7a1100c15c490846",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "www.tensorlight.dev/*", "zone_name": "tensorlight.dev" }]
+}

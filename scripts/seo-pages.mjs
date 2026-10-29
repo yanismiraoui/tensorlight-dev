@@ -1,6 +1,6 @@
 // Post-build: write a static index.html per route with that route's title /
 // description / canonical / OG / Twitter / TechArticle baked in. Pure Node (no
-// headless browser), so it runs anywhere including Vercel's build. Social
+// headless browser), so it runs anywhere including CI. Social
 // scrapers and crawlers that don't run JS then get correct per-page metadata.
 import { readFileSync, writeFileSync, mkdirSync } from 'fs'
 import { join, dirname } from 'path'

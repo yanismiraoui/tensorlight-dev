@@ -62,7 +62,7 @@ const yahoo = (sym: string, r: RangeDef) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${r.range}&interval=${r.interval}` +
   (r.intraday ? '&includePrePost=true' : '')
 
-// same-origin serverless proxy (Vercel function in prod, Vite proxy in dev)
+// same-origin proxy (Cloudflare Worker in prod, Vite middleware in dev)
 const apiUrl = (sym: string, r: RangeDef) =>
   `/api/quote?symbol=${encodeURIComponent(sym)}&range=${r.range}&interval=${r.interval}` +
   (r.intraday ? '&prepost=1' : '')

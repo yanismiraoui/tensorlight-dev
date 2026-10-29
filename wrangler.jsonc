@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // tensorlight.dev on Cloudflare Workers. The Vite build in dist/ is served as
+  // static assets; only /api/* runs the Worker script (worker/index.js).
+  "name": "tensorlight",
+  "main": "worker/index.js",
+  "account_id": "83be305ad95ccf4b7a1100c15c490846",
+  "compatibility_date": "2026-10-01",
+  // Served on the apex domain. DNS for the zone is proxied by Cloudflare, so
+  // this route takes the traffic without any DNS record change.
+  "routes": [{ "pattern": "tensorlight.dev/*", "zone_name": "tensorlight.dev" }],
+  "workers_dev": false,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /memory serves dist/memory/index.html; /memory/ redirects to /memory
+    "html_handling": "drop-trailing-slash",
+    // unknown paths get dist/404.html with a real 404 status
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}

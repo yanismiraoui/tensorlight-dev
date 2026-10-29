@@ -1,0 +1,58 @@
+name: Deploy to Cloudflare
+
+# Builds the site and deploys both Workers on every push to main:
+#   tensorlight              -> tensorlight.dev/*      (wrangler.jsonc)
+#   tensorlight-www-redirect -> www.tensorlight.dev/*  (wrangler.www.jsonc)
+# Then pings IndexNow so search engines re-crawl.
+#
+# Needs one repository secret, CLOUDFLARE_API_TOKEN, with the
+# "Edit Cloudflare Workers" template permissions for this account and the
+# tensorlight.dev zone. Without it the job is skipped instead of failing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check for Cloudflare credentials
+        id: creds
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN is not set; skipping deploy."
+          fi
+      - uses: actions/checkout@v7
+        if: steps.creds.outputs.skip != 'true'
+      - uses: actions/setup-node@v7
+        if: steps.creds.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.creds.outputs.skip != 'true'
+        run: npm ci
+      - name: Build
+        if: steps.creds.outputs.skip != 'true'
+        run: npm run build
+      - name: Deploy site Worker
+        if: steps.creds.outputs.skip != 'true'
+        run: npx wrangler deploy
+      - name: Deploy www redirect Worker
+        if: steps.creds.outputs.skip != 'true'
+        run: npx wrangler deploy -c wrangler.www.jsonc
+      - name: Submit sitemap URLs to IndexNow
+        if: steps.creds.outputs.skip != 'true'
+        run: node scripts/indexnow.mjs
