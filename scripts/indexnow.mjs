@@ -11,8 +11,9 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const PUBLIC_DIR = new URL("../public/", import.meta.url).pathname;
+const PUBLIC_DIR = fileURLToPath(new URL("../public/", import.meta.url));
 const KEY = readdirSync(PUBLIC_DIR)
   .filter((f) => /^[0-9a-f]{32}\.txt$/.test(f))
   .map((f) => f.slice(0, -4))
