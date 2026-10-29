@@ -33,8 +33,8 @@
   "vars": {
     // Cloudflare Web Analytics site token (public; it ships in every page)
     "WEB_ANALYTICS_TOKEN": "c00e9a9053274516972df49036660670",
-    // match the earlier dashboard setting: no beacon for visitors in the EU
-    "ANALYTICS_EXCLUDE_EU": "true"
+    // "true" skips the beacon for visitors in the EU; measure everyone for now
+    "ANALYTICS_EXCLUDE_EU": "false"
   },
   "observability": { "enabled": true }
 }

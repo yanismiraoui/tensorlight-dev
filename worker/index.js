@@ -7,8 +7,8 @@
 //
 // HTML pages pass through here so the Cloudflare Web Analytics beacon can be
 // added. Automatic injection doesn't reach Worker-served pages, so the
-// site is set to manual snippet mode and this Worker reproduces the previous
-// "exclude visitors in the EU" behaviour using request.cf.isEUCountry.
+// site is set to manual snippet mode. Setting ANALYTICS_EXCLUDE_EU to "true"
+// skips the beacon for EU visitors, using request.cf.isEUCountry.
 //
 // /api/quote is a same-origin proxy for Yahoo Finance chart data. Browsers
 // can't call Yahoo directly (CORS), so the Worker fetches it and returns the
