@@ -23,8 +23,13 @@ const PRECS = [
   { id: 'fp8', label: 'FP8', bytes: 1, flopMult: 2 },
 ]
 
+// Largest group we model. Past 8 GPUs a real deployment adds pipeline stages or
+// a rack-scale NVLink domain; the first-order model treats them as one pool.
+const MAX_GROUP = 64
+
 interface Setup {
-  n: number // GPUs in the tensor-parallel group
+  n: number // GPUs in the group
+  nWeights: number // GPUs the weights alone would need
   weightsB: number // bytes
   kvTok: number // bytes per cached token
   bw: number // bytes/s aggregate effective
@@ -33,15 +38,22 @@ interface Setup {
   bmax: number
 }
 
+const capacity = (n: number, gpu: Accelerator) => MEM_USABLE * n * gpu.memory * 1e9
+
 function setup(model: ModelSpec, gpu: Accelerator, prec: (typeof PRECS)[number], ctx: number): Setup | null {
   const weightsB = model.params * 1e9 * prec.bytes
-  let n = 1
-  while (n <= 16 && weightsB > 0.65 * n * gpu.memory * 1e9) n *= 2
-  if (n > 16) return null
   const kvTok = 2 * model.layers * model.kvHeads * model.headDim * prec.bytes
-  const bmax = Math.floor((MEM_USABLE * n * gpu.memory * 1e9 - weightsB) / (ctx * kvTok))
+  // smallest power-of-two group that holds the weights with headroom...
+  let n = 1
+  while (n <= MAX_GROUP && weightsB > 0.65 * n * gpu.memory * 1e9) n *= 2
+  if (n > MAX_GROUP) return null
+  const nWeights = n
+  // ...grown until at least one full-length conversation's KV cache fits beside them
+  while (n < MAX_GROUP && capacity(n, gpu) - weightsB < ctx * kvTok) n *= 2
+  const bmax = Math.floor((capacity(n, gpu) - weightsB) / (ctx * kvTok))
   return {
     n,
+    nWeights,
     weightsB,
     kvTok,
     bw: n * gpu.bandwidth * 1e12 * ETA_BW,
@@ -78,7 +90,7 @@ export default function BatchingSim() {
   const [modelId, setModelId] = useState('llama70b')
   const [gpuId, setGpuId] = useState('h100')
   const [precId, setPrecId] = useState('fp8')
-  const [ctx, setCtx] = useState(4096)
+  const [ctxPick, setCtx] = useState(4096)
   const [batchPos, setBatchPos] = useState(560) // log-slider position over 1..bmax
   const [price, setPrice] = useState<number | null>(null)
   const [hover, setHover] = useState<{ b: number; x: number; y: number } | null>(null)
@@ -89,6 +101,9 @@ export default function BatchingSim() {
   const gpu = GPUS.find((g) => g.id === gpuId) ?? GPUS[0]
   const accent = VENDOR_COLOR[gpu.vendor]
   const rate = price ?? DEFAULT_PRICE[gpu.id]
+  // a conversation can't be longer than the model's context window
+  const ctxMin = Math.min(512, model.maxContext)
+  const ctx = Math.min(ctxPick, model.maxContext)
 
   const setups = GPUS.map((g) => ({ g, s: setup(model, g, prec, ctx) }))
   const sel = setups.find((d) => d.g.id === gpu.id)?.s ?? null
@@ -225,13 +240,14 @@ export default function BatchingSim() {
             <span className="viz__head-label">
               Tokens in context per user <strong>{fmtCompact(ctx)}</strong>
             </span>
+            <span className="viz__head-meta">model max {fmtCompact(model.maxContext)}</span>
           </span>
           <input
             type="range"
             min={0}
             max={1000}
-            value={logSlider.toPos(ctx, 512, 131072)}
-            onChange={(e) => setCtx(Math.round(logSlider.toVal(+e.target.value, 512, 131072) / 256) * 256)}
+            value={logSlider.toPos(ctx, ctxMin, model.maxContext)}
+            onChange={(e) => setCtx(Math.min(model.maxContext, Math.round(logSlider.toVal(+e.target.value, ctxMin, model.maxContext) / 256) * 256))}
             aria-label="Tokens in context per user"
           />
         </label>
@@ -242,8 +258,8 @@ export default function BatchingSim() {
           <span className="estimator__verdict-tag mono">Won’t serve</span>
           <span className="estimator__verdict-note">
             {sel
-              ? `The weights fit on ${sel.n} × ${gpu.name}, but not even one ${fmtCompact(ctx)}-token conversation’s KV cache fits beside them. Shorten the context or use FP8.`
-              : `${model.name} in ${prec.label} needs more than 16 × ${gpu.name}. Try FP8 or a larger-memory GPU.`}
+              ? `Even ${sel.n} × ${gpu.name} can’t hold the weights plus one ${fmtCompact(ctx)}-token conversation’s KV cache. Shorten the context${prec.id === 'fp8' ? '' : ' or use FP8'}.`
+              : `${model.name} in ${prec.label} needs more than ${MAX_GROUP} × ${gpu.name}.${prec.id === 'fp8' ? '' : ' Try FP8.'}`}
           </span>
         </div>
       ) : (
@@ -356,7 +372,9 @@ export default function BatchingSim() {
               <span className="viz__stat-k mono">Each GPU produces</span>
               <span className="viz__stat-v">{fmtCompact(r!.perGpu)} tok/s</span>
               <span className="viz__stat-note">
-                {sel!.n} GPU{sel!.n > 1 ? 's' : ''} in the group · {Math.round(r!.kvShare * 100)}% of bytes read are KV cache
+                {sel!.n} GPU{sel!.n > 1 ? 's' : ''} in the group
+                {sel!.n > sel!.nWeights ? ` (the weights need ${sel!.nWeights}; the rest hold KV cache)` : ''} ·{' '}
+                {Math.round(r!.kvShare * 100)}% of bytes read are KV cache
               </span>
             </div>
             <div className="viz__stat" style={{ ['--c' as string]: 'var(--lime)' }}>
@@ -384,7 +402,8 @@ export default function BatchingSim() {
 
       <p className="estimator__foot mono">
         First-order model: step time = max(bytes read ÷ bandwidth, FLOPs ÷ compute) at {ETA_BW * 100}% of peak bandwidth and {ETA_C * 100}% of
-        peak compute. The group is the smallest power-of-two tensor-parallel set whose memory holds the weights with headroom. Prices are
+        peak compute. The group is the smallest power-of-two set of GPUs whose memory holds the weights with headroom plus at least one
+        full-length conversation. Prices are
         illustrative on-demand rates; drag to use your own. Ignores prefill, attention FLOPs and communication.
       </p>
     </div>

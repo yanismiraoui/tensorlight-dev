@@ -1,0 +1,86 @@
+/* ---- /models: what runs where ------------------------------------------ */
+.fit { display: flex; flex-direction: column; gap: 1.3rem; }
+
+.fit__model { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 1.2rem 2rem; align-items: start; }
+.fit__select {
+  width: 100%; padding: 0.65rem 0.75rem; font-size: 0.82rem;
+  color: var(--ink); background: rgba(12, 8, 32, 0.85);
+  border: 1px solid var(--panel-line); border-radius: 0;
+}
+.fit__select:focus-visible, .fit__sort select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.fit__select optgroup { color: var(--ink-faint); }
+.fit__select option { color: var(--ink); background: var(--bg-2); }
+
+.fit__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem 1.4rem; }
+.fit__facts dt { font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.2rem; }
+.fit__facts dd { font-size: 0.84rem; color: var(--ink); line-height: 1.45; }
+.fit__dim { color: var(--ink-faint); }
+.fit__link { color: var(--cyan); text-decoration: none; font-size: 0.78rem; white-space: nowrap; }
+.fit__link:hover { text-decoration: underline; }
+
+.fit__knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 2rem; }
+.fit__knobs .estimator__field { display: flex; flex-direction: column; gap: 0.55rem; }
+.fit__hint { font-size: 0.74rem; color: var(--ink-faint); line-height: 1.5; }
+
+.fit__summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+
+.fit__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.fit__sort { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.66rem; letter-spacing: 0.08em; color: var(--ink-faint); text-transform: uppercase; }
+.fit__sort select {
+  padding: 0.4rem 0.5rem; font-family: var(--font-mono); font-size: 0.74rem; text-transform: none;
+  color: var(--ink); background: rgba(12, 8, 32, 0.85); border: 1px solid var(--panel-line);
+}
+
+.fit__frontier { fill: none; stroke: var(--ink-dim); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.7; }
+.fit__pt { cursor: default; }
+.fit__pt:focus-visible { outline: none; }
+.fit__pt:focus-visible circle:last-of-type { stroke: var(--cyan); }
+
+.fit__tablewrap { overflow-x: auto; margin: 0 -0.4rem; padding: 0 0.4rem; }
+.fit__table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 0.84rem; }
+.fit__table th, .fit__table td { padding: 0.7rem 0.75rem; text-align: left; border-bottom: 1px solid var(--panel-line); vertical-align: top; }
+.fit__table thead th { font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); font-weight: 400; white-space: nowrap; }
+.fit__table tbody th { font-weight: 500; color: var(--ink); }
+.fit__table td { color: var(--ink-dim); }
+.fit__table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fit__table td.num strong { color: var(--ink); font-weight: 600; }
+.fit__table tbody tr:hover, .fit__table tbody tr.is-hover { background: rgba(0, 229, 255, 0.05); }
+.fit__dev { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.fit__dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.fit__sub { display: block; font-size: 0.66rem; color: var(--ink-faint); margin-top: 0.2rem; letter-spacing: 0.02em; font-weight: 300; }
+.fit__mem { display: flex; width: 120px; height: 6px; background: rgba(159, 176, 208, 0.12); border-radius: 3px; overflow: hidden; gap: 2px; }
+.fit__mem-w { background: var(--cyan); border-radius: 3px 0 0 3px; }
+.fit__mem-kv { background: var(--magenta); }
+.fit__divider td { font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--magenta); padding-top: 1.2rem; }
+.fit__no th { color: var(--ink-dim); font-weight: 400; }
+.fit__why { font-size: 0.78rem; color: var(--ink-faint); }
+
+/* catalog of models under the calculator */
+.catalog { overflow-x: auto; }
+.catalog table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 0.82rem; }
+.catalog th, .catalog td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--panel-line); text-align: left; vertical-align: top; }
+.catalog thead th { font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); font-weight: 400; white-space: nowrap; }
+.catalog td { color: var(--ink-dim); }
+.catalog .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.catalog__name { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
+.catalog__name:hover { color: var(--cyan); }
+.catalog__name:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.catalog__dev { display: block; font-size: 0.66rem; color: var(--ink-faint); }
+
+/* how-it-works formula cards */
+.howfit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.howfit__card { padding: 1.2rem 1.3rem; }
+.howfit__card h3 { font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 0.5rem; }
+.howfit__card p { font-size: 0.86rem; color: var(--ink-dim); line-height: 1.6; }
+.howfit__eq { display: block; margin: 0.7rem 0; padding: 0.6rem 0.7rem; font-size: 0.74rem; color: var(--cyan); background: rgba(0, 229, 255, 0.05); border-left: 2px solid var(--cyan); line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .fit__model { grid-template-columns: 1fr; }
+  .fit__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .howfit { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .fit__knobs, .fit__summary { grid-template-columns: 1fr; }
+  .fit__facts { grid-template-columns: 1fr; }
+}
+.fit .seg__btn--on { border-color: var(--cyan); color: #fff; box-shadow: inset 0 -2px 0 var(--cyan); }

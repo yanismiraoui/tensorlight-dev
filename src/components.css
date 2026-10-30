@@ -62,6 +62,25 @@
   color: var(--cyan);
   background: rgba(0, 229, 255, 0.08);
 }
+@media (max-width: 1240px) {
+  .nav__brand-sub {
+    display: none;
+  }
+  .nav__links {
+    gap: 0.15rem;
+  }
+  .nav__link {
+    padding: 0.45rem 0.6rem;
+    letter-spacing: 0.14em;
+  }
+}
+@media (max-width: 1000px) {
+  .nav__link {
+    padding: 0.4rem 0.45rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+  }
+}
 @media (max-width: 680px) {
   .nav {
     flex-wrap: wrap;
@@ -72,15 +91,25 @@
   .nav__brand-sub {
     display: none;
   }
-  /* links drop to a full-width row under the brand and wrap — never overflow */
+  /* links drop to one full-width row under the brand that scrolls sideways,
+     so the fixed nav stays two lines tall however many pages there are */
   .nav__links {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 0.1rem 0.2rem;
-    justify-content: flex-start;
+    width: calc(100% + 2 * clamp(1.25rem, 5vw, 3rem));
+    margin: 0 calc(-1 * clamp(1.25rem, 5vw, 3rem));
+    padding: 0 clamp(1.25rem, 5vw, 3rem);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0.2rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1rem, #000 calc(100% - 1.5rem), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 1rem, #000 calc(100% - 1.5rem), transparent 100%);
+  }
+  .nav__links::-webkit-scrollbar {
+    display: none;
   }
   .nav__link {
-    padding: 0.35rem 0.45rem;
+    flex: none;
+    padding: 0.35rem 0.5rem;
     font-size: 0.62rem;
   }
 }

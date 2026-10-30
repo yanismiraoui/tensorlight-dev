@@ -53,3 +53,60 @@ export function fmtGB(gb: number): string {
 export function clamp(v: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, v))
 }
+
+export interface LabelSpot {
+  x: number
+  y: number
+  anchor: 'start' | 'end'
+}
+
+/**
+ * Greedy point-label placement: try right-above, right-below, left-above and
+ * left-below each point, in order of priority, and drop a label (null) when
+ * every spot would overlap a placed label, a point, or the plot edge. Text
+ * width is estimated from the character count.
+ */
+export function placeLabels(
+  items: { x: number; y: number; text: string }[],
+  box: { x0: number; y0: number; x1: number; y1: number },
+  charW = 6.4,
+  h = 12,
+  /** other marks labels must not cover; defaults to the labelled points */
+  obstacles: { x: number; y: number }[] = items,
+): (LabelSpot | null)[] {
+  const placed: { x0: number; y0: number; x1: number; y1: number }[] = []
+  const hit = (a: { x0: number; y0: number; x1: number; y1: number }) =>
+    placed.some((b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0) ||
+    obstacles.some((p) => p.x > a.x0 - 5 && p.x < a.x1 + 5 && p.y > a.y0 - 5 && p.y < a.y1 + 5) ||
+    a.x0 < box.x0 || a.x1 > box.x1 || a.y0 < box.y0 || a.y1 > box.y1
+  return items.map((p) => {
+    const w = p.text.length * charW
+    const tries: [number, number, 'start' | 'end'][] = [
+      [p.x + 9, p.y - 8, 'start'],
+      [p.x + 9, p.y + 16, 'start'],
+      [p.x - 9, p.y - 8, 'end'],
+      [p.x - 9, p.y + 16, 'end'],
+    ]
+    for (const [tx, ty, anchor] of tries) {
+      const r = anchor === 'start' ? { x0: tx, x1: tx + w, y0: ty - h + 2, y1: ty + 2 } : { x0: tx - w, x1: tx, y0: ty - h + 2, y1: ty + 2 }
+      if (!hit(r)) {
+        placed.push(r)
+        return { x: tx, y: ty, anchor }
+      }
+    }
+    return null
+  })
+}
+
+/** log-axis ticks: powers of ten, plus 2× and 5× steps when the range is under three decades */
+export function logTicks(lo: number, hi: number): number[] {
+  const tens = decades(lo, hi)
+  if (Math.log10(hi / lo) >= 3) return tens
+  const out: number[] = []
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+    for (const m of [1, 2, 5]) {
+      const v = m * 10 ** e
+      if (v >= lo && v <= hi) out.push(v)
+    }
+  return out
+}

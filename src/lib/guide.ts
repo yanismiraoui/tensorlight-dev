@@ -16,6 +16,8 @@ export const GUIDE: GuideStep[] = [
   { path: '/lineup', label: 'Lineup', short: 'The NVIDIA & AMD datacenter GPUs, compared' },
   { path: '/scaling', label: 'Scaling', short: 'How thousands of GPUs train one model' },
   { path: '/inference', label: 'Inference', short: 'Serving the model: KV cache, memory & cost' },
+  { path: '/silicon', label: 'Silicon', short: 'TPUs, Trainium, Jalapeño, desk-side boxes and what they cost' },
+  { path: '/models', label: 'Models', short: 'Which open models fit on which chips, and how fast' },
   { path: '/ecosystem', label: 'Ecosystem', short: 'Who builds the stack, and what limits it' },
   { path: '/markets', label: 'Markets', short: 'The public companies behind the build-out' },
 ]

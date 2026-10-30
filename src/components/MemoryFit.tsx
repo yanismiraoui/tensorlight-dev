@@ -4,7 +4,10 @@ import { ACCELERATORS, VENDOR_COLOR, type Accelerator } from '../data/accelerato
 
 const FIT_GPUS = FIT_GPU_IDS.map((id) => ACCELERATORS.find((a) => a.id === id)).filter(Boolean) as Accelerator[]
 
-const C = { min: 2048, max: 1048576 } // context tokens
+const CTX_MIN = 512 // context tokens; the max is the model's own context window
+// Fraction of each GPU's memory the model can use; the rest goes to activations,
+// the runtime and fragmentation.
+const USABLE = 0.9
 const B = { min: 1, max: 256 } // concurrent sequences
 const toVal = (s: number, r: { min: number; max: number }) => Math.round(r.min * Math.pow(r.max / r.min, s / 1000))
 const toSlider = (v: number, r: { min: number; max: number }) => (1000 * Math.log(v / r.min)) / Math.log(r.max / r.min)
@@ -15,20 +18,26 @@ const fmtCtx = (t: number) => (t >= 1e6 ? `${(t / 1e6).toFixed(1)}M` : t >= 1000
 export default function MemoryFit() {
   const [modelId, setModelId] = useState('llama70b')
   const [precId, setPrecId] = useState('fp16')
-  const [ctx, setCtx] = useState(8192)
+  const [ctxPick, setCtx] = useState(8192)
   const [batch, setBatch] = useState(8)
   const [gpuId, setGpuId] = useState('h100')
 
   const model = MODELS.find((m) => m.id === modelId) ?? MODELS[1]
   const prec = PRECISIONS.find((p) => p.id === precId) ?? PRECISIONS[0]
   const gpu = FIT_GPUS.find((g) => g.id === gpuId) ?? FIT_GPUS[1]
+  const C = { min: Math.min(CTX_MIN, model.maxContext), max: model.maxContext }
+  const ctx = Math.min(ctxPick, model.maxContext)
 
   const weightsGB = (model.params * 1e9 * prec.bytes) / 1e9
   const kvPerTokenBytes = 2 * model.layers * model.kvHeads * model.headDim * prec.bytes
   const kvGB = (kvPerTokenBytes * ctx * batch) / 1e9
   const totalGB = weightsGB + kvGB
-  const gpusNeeded = Math.max(1, Math.ceil(totalGB / gpu.memory))
+  // memory alone needs this many GPUs...
+  const gpusRaw = Math.max(1, Math.ceil(totalGB / (gpu.memory * USABLE)))
+  // ...but real groups come in powers of two up to one 8-GPU server, then whole servers
+  const gpusNeeded = gpusRaw <= 8 ? 2 ** Math.ceil(Math.log2(gpusRaw)) : Math.ceil(gpusRaw / 8) * 8
   const capacityGB = gpusNeeded * gpu.memory
+  const kvHeavy = kvGB > weightsGB
 
   const wPct = (weightsGB / capacityGB) * 100
   const kvPct = (kvGB / capacityGB) * 100
@@ -72,8 +81,18 @@ export default function MemoryFit() {
         <label className="estimator__field">
           <span className="estimator__field-head mono">
             Context length <strong>{fmtCtx(ctx)} tok</strong>
+            <span className="viz__head-meta">model max {fmtCtx(model.maxContext)}</span>
           </span>
-          <input type="range" min={0} max={1000} step={1} value={toSlider(ctx, C)} onChange={(e) => setCtx(toVal(+e.target.value, C))} aria-label="Context length" />
+          <input
+            type="range"
+            min={0}
+            max={1000}
+            step={1}
+            value={C.max > C.min ? toSlider(ctx, C) : 1000}
+            disabled={C.max <= C.min}
+            onChange={(e) => setCtx(Math.min(model.maxContext, toVal(+e.target.value, C)))}
+            aria-label="Context length"
+          />
         </label>
         <label className="estimator__field">
           <span className="estimator__field-head mono">
@@ -127,21 +146,27 @@ export default function MemoryFit() {
           </div>
         </div>
 
-        <div className={`estimator__verdict ${totalGB > gpu.memory ? '' : 'estimator__verdict--up'}`}>
+        <div className={`estimator__verdict ${gpusNeeded > 1 ? '' : 'estimator__verdict--up'}`}>
           <span className="estimator__verdict-tag mono">
             {gpusNeeded} × {gpu.name}
           </span>
           <span className="estimator__verdict-note">
-            {gpusNeeded === 1 ? 'Fits on a single GPU.' : `Needs ${gpusNeeded} GPUs just to hold the model + cache.`}{' '}
-            {model.note}
+            {gpusNeeded === 1
+              ? 'Fits on a single GPU.'
+              : `The memory alone needs ${gpusRaw} GPU${gpusRaw > 1 ? 's' : ''}; ${
+                  gpusNeeded === gpusRaw ? 'that’s' : `rounded up to ${gpusNeeded}, since`
+                } groups come in powers of two up to one 8-GPU server, then whole servers.`}{' '}
+            {kvHeavy
+              ? `Here the KV cache is ${Math.round(kvGB / weightsGB)}× the weights: ${batch} conversation${batch > 1 ? 's' : ''} of ${fmtCtx(ctx)} tokens is what fills the GPUs, not the model.`
+              : model.note}
           </span>
         </div>
       </div>
 
       <p className="estimator__foot mono">
         Weights = params × {prec.bytes} B. KV cache = 2 · layers · kv-heads · head-dim · {prec.bytes} B · context · sequences
-        ({model.attn}: {model.layers}L · {model.kvHeads} KV-heads · {model.headDim} dim){model.active ? ` · ${model.active}B active of ${model.params}B` : ''}. Excludes
-        activation &amp; runtime overhead.
+        ({model.attn}: {model.layers}L · {model.kvHeads} KV-heads · {model.headDim} dim){model.active ? ` · ${model.active}B active of ${model.params}B` : ''}. GPU
+        count assumes {USABLE * 100}% of each GPU’s memory is usable; the rest covers activations and runtime overhead.
       </p>
     </div>
   )

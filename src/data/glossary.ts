@@ -331,6 +331,40 @@ export const GLOSSARY: GlossaryEntry[] = [
     aliases: ['tiles', 'tiling'],
     def: 'A block of the output matrix computed by one group of threads. Loading inputs once into on-chip memory and reusing them across the tile is what lets a kernel do many FLOPs per byte read from HBM.',
   },
+  {
+    id: 'chunked-prefill',
+    term: 'chunked prefill',
+    aliases: ['chunked prefills'],
+    def: 'Splitting a long prompt into fixed-size slices and processing one slice per step alongside other users’ decodes, so a big prompt never pauses everyone else’s token stream.',
+  },
+  {
+    id: 'prefix-caching',
+    term: 'prefix caching',
+    aliases: ['prompt caching', 'RadixAttention'],
+    def: 'Keeping the KV cache of prompts already processed, so requests that start with the same tokens (a system prompt, a document, earlier chat turns) skip recomputing them.',
+  },
+  {
+    id: 'mla',
+    term: 'multi-head latent attention',
+    aliases: ['MLA'],
+    def: 'DeepSeek’s attention design that caches one small compressed vector per token instead of full keys and values, shrinking the KV cache far below GQA.',
+  },
+  {
+    id: 'all-to-all',
+    term: 'all-to-all',
+    def: 'A collective where every GPU sends a different slice of data to every other GPU. Mixture-of-experts layers use two per layer: one to dispatch tokens to their experts, one to bring results back.',
+  },
+  {
+    id: 'goodput',
+    term: 'goodput',
+    def: 'Throughput counting only requests that met their latency targets. A server can post high tokens per second while most users wait too long; goodput catches that.',
+  },
+  {
+    id: 'structured-decoding',
+    term: 'structured decoding',
+    aliases: ['constrained decoding', 'structured output', 'structured outputs'],
+    def: 'Masking out, at every step, the tokens that would break a required format such as a JSON schema, so the output is valid by construction.',
+  },
 ]
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(

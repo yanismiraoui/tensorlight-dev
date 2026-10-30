@@ -6,6 +6,8 @@
   <url><loc>https://tensorlight.dev/lineup</loc><priority>0.9</priority></url>
   <url><loc>https://tensorlight.dev/scaling</loc><priority>0.8</priority></url>
   <url><loc>https://tensorlight.dev/inference</loc><priority>0.8</priority></url>
+  <url><loc>https://tensorlight.dev/silicon</loc><priority>0.9</priority></url>
+  <url><loc>https://tensorlight.dev/models</loc><priority>0.9</priority></url>
   <url><loc>https://tensorlight.dev/ecosystem</loc><priority>0.8</priority></url>
   <url><loc>https://tensorlight.dev/markets</loc><priority>0.7</priority></url>
 </urlset>

@@ -4,7 +4,7 @@ import { Gloss } from '../components/Gloss'
 import MemoryFit from '../components/MemoryFit'
 import BatchingSim from '../components/BatchingSim'
 import Sources from '../components/Sources'
-import { TECHNIQUES } from '../data/inference'
+import ServingPlaybook from '../components/ServingPlaybook'
 
 const METRICS = [
   { k: 'TTFT', name: 'Time to first token', note: 'How long until the first word appears — set by the compute-bound prefill of your whole prompt.', accent: 'var(--cyan)' },
@@ -132,57 +132,26 @@ export default function InferencePage() {
       </section>
 
       {/* techniques */}
-      <section className="section">
-        <div className="section-head">
-          <Reveal>
-            <span className="eyebrow">Going faster &amp; cheaper</span>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <h2>The serving playbook.</h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p>
-              <Gloss>
-                A handful of techniques do most of the work of turning a model that technically runs
-                into one that’s economical to serve at scale. Most attack the same enemy: wasted memory
-                and the bandwidth-bound decode step.
-              </Gloss>
-            </p>
-          </Reveal>
-        </div>
-
-        <div className="parallel-grid">
-          {TECHNIQUES.map((t, i) => (
-            <Reveal key={t.id} delay={0.04 * i} className="parallel-card panel ticks" style={{ ['--c' as string]: t.accent }}>
-              <div className="parallel-card__head">
-                <span className="parallel-card__idx mono">{String(i + 1).padStart(2, '0')}</span>
-                <span className="parallel-card__titles">
-                  <span className="parallel-card__name display">{t.name}</span>
-                  <span className="mono parallel-card__tag">{t.tag}</span>
-                </span>
-              </div>
-              <p className="parallel-card__blurb">
-                <Gloss>{t.blurb}</Gloss>
-              </p>
-              <dl className="parallel-card__rows">
-                <div className="parallel-card__row">
-                  <dt className="mono">◆ Payoff</dt>
-                  <dd>{t.gain}</dd>
-                </div>
-              </dl>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <ServingPlaybook />
 
       <Sources
-        note="Architecture figures are from the model technical reports; serving techniques and gains are from the cited papers and typical published benchmarks. Current as of June 2026."
+        note="Architecture figures are from the model technical reports; serving-technique gains are the figures each cited paper reports against its own baseline. Playbook reviewed October 2026."
         items={[
           { label: 'Kwon et al. — Efficient Memory Management with PagedAttention / vLLM (2023)', href: 'https://arxiv.org/abs/2309.06180' },
           { label: 'Leviathan et al. — Fast Inference via Speculative Decoding (2023)', href: 'https://arxiv.org/abs/2211.17192' },
           { label: 'Ainslie et al. — GQA: Grouped-Query Attention (2023)', href: 'https://arxiv.org/abs/2305.13245' },
           { label: 'Zhong et al. — DistServe: disaggregating prefill & decode (2024)', href: 'https://arxiv.org/abs/2401.09670' },
           { label: 'Dubey et al. — The Llama 3 Herd of Models (2024)', href: 'https://arxiv.org/abs/2407.21783' },
+          { label: 'Yu et al. — Orca: iteration-level scheduling (OSDI 2022)', href: 'https://www.usenix.org/conference/osdi22/presentation/yu' },
+          { label: 'Agrawal et al. — Sarathi-Serve: chunked prefills (OSDI 2024)', href: 'https://www.usenix.org/system/files/osdi24-agrawal.pdf' },
+          { label: 'Zheng et al. — SGLang and RadixAttention (2024)', href: 'https://arxiv.org/html/2312.07104' },
+          { label: 'DeepSeek-AI — DeepSeek-V2: multi-head latent attention (2024)', href: 'https://arxiv.org/abs/2405.04434' },
+          { label: 'Dao et al. — FlashAttention, FlashAttention-2 and -3 (2022–2024)', href: 'https://arxiv.org/abs/2407.08608' },
+          { label: 'Frantar et al. — GPTQ (2022); Lin et al. — AWQ (2024); Xiao et al. — SmoothQuant (2023)', href: 'https://arxiv.org/abs/2210.17323' },
+          { label: 'Li et al. — EAGLE-3 (2025)', href: 'https://proceedings.neurips.cc/paper_files/paper/2025/hash/c7b5a35ea98b62512a869c19ea7b03cb-Abstract-Conference.html' },
+          { label: 'Patel et al. — Splitwise (2024); Qin et al. — Mooncake (2025)', href: 'https://www.usenix.org/conference/fast25/presentation/qin' },
+          { label: 'Dong et al. — XGrammar (MLSys 2025)', href: 'https://proceedings.mlsys.org/paper_files/paper/2025/file/5c20ca4b0b20b0bd2f1d839dc605e70f-Paper-Conference.pdf' },
+          { label: 'wafer-ai — AI Performance Engineering resource list', href: 'https://github.com/wafer-ai/gpu-perf-engineering-resources' },
         ]}
       />
     </>

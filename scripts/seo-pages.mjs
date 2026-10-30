@@ -37,6 +37,16 @@ const PAGES = {
     description:
       'How LLMs are served at scale: latency vs throughput, KV-cache memory math, continuous batching, PagedAttention, speculative decoding and quantization.',
   },
+  '/silicon': {
+    title: 'AI Chips Beyond the GPU: TPU, Trainium & Prices | TensorLight',
+    description:
+      'Google TPU, AWS Trainium, OpenAI Jalapeño, Microsoft Maia and desk-side AI boxes like DGX Spark, compared: memory, bandwidth, compute and what each costs.',
+  },
+  '/models': {
+    title: 'Which LLM Fits on Which GPU? Speed & Cost | TensorLight',
+    description:
+      'Pick an open-weights model and quantization to see which GPUs, TPUs or desk-side machines can run it, how many you need, tokens per second and cost.',
+  },
   '/ecosystem': {
     title: 'The AI Silicon Ecosystem — Trends & Bottlenecks | TensorLight',
     description:
