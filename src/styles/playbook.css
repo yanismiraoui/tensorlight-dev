@@ -28,6 +28,9 @@
   background: rgba(12, 8, 32, 0.9);
   box-shadow: 0 0 12px color-mix(in srgb, var(--c, var(--cyan)) 35%, transparent);
 }
+@media (max-width: 620px) {
+  .pb__chip { padding-block: 0.85em; }
+}
 .pb__chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--cyan)); box-shadow: 0 0 6px var(--c, var(--cyan)); }
 .pb__count { color: var(--ink-faint); font-size: 0.92em; }
 .pb__chip--on .pb__count { color: var(--ink-dim); }

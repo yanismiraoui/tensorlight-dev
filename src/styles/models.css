@@ -17,6 +17,10 @@
 .fit__dim { color: var(--ink-faint); }
 .fit__link { color: var(--cyan); text-decoration: none; font-size: 0.78rem; white-space: nowrap; }
 .fit__link:hover { text-decoration: underline; }
+/* inline padding widens the tap area without moving the line */
+@media (max-width: 620px) {
+  .fit__link { padding: 0.75rem 0.15rem; }
+}
 
 .fit__knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 2rem; }
 .fit__knobs .estimator__field { display: flex; flex-direction: column; gap: 0.55rem; }
@@ -64,6 +68,9 @@
 .catalog .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .catalog__name { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
 .catalog__name:hover { color: var(--cyan); }
+@media (max-width: 620px) {
+  .catalog__name { padding: 0.55rem 0; margin: -0.55rem 0; }
+}
 .catalog__name:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .catalog__dev { display: block; font-size: 0.66rem; color: var(--ink-faint); }
 

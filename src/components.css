@@ -84,9 +84,9 @@
 @media (max-width: 680px) {
   .nav {
     flex-wrap: wrap;
-    row-gap: 0.35rem;
+    row-gap: 0;
     padding-top: 0.7rem;
-    padding-bottom: 0.7rem;
+    padding-bottom: 0.15rem;
   }
   .nav__brand-sub {
     display: none;
@@ -107,10 +107,17 @@
   .nav__links::-webkit-scrollbar {
     display: none;
   }
+  /* a transparent border grows each link to a ~40px tap target while the
+     pill stays its old size; the nav's bottom padding shrinks to match */
   .nav__link {
     flex: none;
     padding: 0.35rem 0.5rem;
+    border-block: 0.4rem solid transparent;
     font-size: 0.62rem;
+  }
+  /* .nav prefix outranks the active and hover background shorthands */
+  .nav .nav__link {
+    background-clip: padding-box;
   }
 }
 
@@ -1537,6 +1544,10 @@ main {
 @media (max-width: 760px) {
   .footer__top { grid-template-columns: 1fr 1fr; }
   .footer__brandcol { grid-column: 1 / -1; }
+  /* padding instead of gap, so each link is a ~40px tap target */
+  .footer__col { gap: 0; }
+  .footer__col-h { margin-bottom: 0.3rem; }
+  .footer__link { padding: 0.6rem 0; }
 }
 @media (max-width: 460px) {
   .footer__top { grid-template-columns: 1fr; }
@@ -1690,6 +1701,9 @@ main {
 .estimator__gpu:hover { color: var(--ink); }
 .estimator__gpu--active { background: rgba(12, 8, 32, 0.85); }
 .estimator__gpu-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+@media (max-width: 620px) {
+  .estimator__gpu { padding: 0.6rem 0.75rem; }
+}
 
 /* two-fabric comparison */
 .fabric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -2031,4 +2045,20 @@ main {
     content: attr(data-label); display: block; margin-bottom: 0.25rem;
     font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint);
   }
+}
+
+/* sliders: the 3px track is painted as a background stripe on a taller box,
+   so a finger can grab anywhere near the line; negative margins keep the
+   layout where it was */
+:is(.anatomy__slider, .estimator, .viz) input[type='range'] {
+  height: 1.75rem;
+  margin-block: -0.7rem;
+  background-position: center;
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+}
+
+/* small filter chips and inline buttons grow to ~38px tap targets on phones */
+@media (max-width: 620px) {
+  .timeline__chip, .timeline__pickbtn { padding-block: 0.6rem; }
 }
