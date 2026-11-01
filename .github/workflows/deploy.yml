@@ -28,7 +28,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 20
+    # the shared Hetzner box runs one CI job at a time across repos (a
+    # job-started hook waits up to 40 min for a turn), so leave room to queue
+    timeout-minutes: 60
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
