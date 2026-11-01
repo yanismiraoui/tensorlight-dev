@@ -11,7 +11,8 @@ import { fmtCompact } from '../lib/viz'
 import '../styles/models.css'
 
 const fmtB = (b: number) => (b >= 1000 ? `${(b / 1000).toFixed(b % 1000 ? 1 : 0)}T` : `${b}B`)
-const fmtGB = (gb: number) => (gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : gb >= 10 ? `${Math.round(gb)} GB` : `${gb.toFixed(1)} GB`)
+const fmtGB = (gb: number) =>
+  gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : gb >= 10 ? `${Math.round(gb)} GB` : gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(gb * 1000)} MB`
 
 export default function ModelsPage() {
   const [modelId, setModelId] = useState('gpt-oss-120b')
@@ -148,7 +149,7 @@ export default function ModelsPage() {
         </div>
         <Reveal>
           <div className="catalog panel ticks">
-            <table>
+            <table className="cards-sm">
               <thead>
                 <tr>
                   <th scope="col">Model</th>
@@ -182,18 +183,18 @@ export default function ModelsPage() {
                         {m.developer} · {m.released.slice(0, 7)}
                       </span>
                     </th>
-                    <td className="num">{fmtB(m.totalB)}</td>
-                    <td className="num">{m.activeB < m.totalB ? fmtB(m.activeB) : 'dense'}</td>
-                    <td>
+                    <td className="num" data-label="Params">{fmtB(m.totalB)}</td>
+                    <td className="num" data-label="Active">{m.activeB < m.totalB ? fmtB(m.activeB) : 'dense'}</td>
+                    <td data-label="Released as">
                       {m.native} <span className="catalog__dev">{fmtGB(m.ckptGB)}</span>
                     </td>
-                    <td className="num">{fmtCompact(m.maxContext)}</td>
-                    <td className="num">{fmtGB(kvBytesPerUser(m, 1000, 1) / 1e9)}</td>
-                    <td>
+                    <td className="num" data-label="Context">{fmtCompact(m.maxContext)}</td>
+                    <td className="num" data-label="KV · 1k tok">{fmtGB(kvBytesPerUser(m, 1000, 1) / 1e9)}</td>
+                    <td data-label="Attention">
                       {m.attention}
                       {!m.kvExact && ' (estimated)'}
                     </td>
-                    <td className="num">{m.index != null ? m.index.toFixed(1) : '—'}</td>
+                    <td className="num" data-label="Index">{m.index != null ? m.index.toFixed(1) : '—'}</td>
                   </tr>
                 ))}
               </tbody>

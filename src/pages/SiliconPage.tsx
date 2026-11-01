@@ -11,7 +11,7 @@ import { estimate, WEIGHT_PRECS } from '../lib/llmfit'
 import '../styles/silicon.css'
 
 const fmtMem = (gb: number) => (gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : `${gb} GB`)
-const fmtBw = (tb: number) => (tb >= 1 ? `${tb} TB/s` : `${Math.round(tb * 1000)} GB/s`)
+const fmtBw = (tb: number) => (tb >= 1 ? `${+tb.toPrecision(3)} TB/s` : `${Math.round(tb * 1000)} GB/s`)
 const fmtTf = (tf: number | null) => (tf == null ? '—' : tf >= 1000 ? `${(tf / 1000).toFixed(tf >= 10000 ? 0 : 1)} PF` : `${Math.round(tf)} TF`)
 
 const byId = (id: string) => DEVICES.find((d) => d.id === id)
@@ -295,7 +295,7 @@ export default function SiliconPage() {
         </div>
         <Reveal>
           <div className="price panel ticks">
-            <table>
+            <table className="cards-sm">
               <thead>
                 <tr className="mono">
                   <th scope="col">Accelerator</th>
@@ -317,11 +317,11 @@ export default function SiliconPage() {
                         {d.status !== 'shipping' ? ` · ${d.status}` : ''}
                       </span>
                     </th>
-                    <td>
+                    <td data-label="Per chip">
                       {d.priceLabel}
                       <span className={`price__kind mono price__kind--${d.priceKind.replace(' ', '-')}`}>{d.priceKind}</span>
                     </td>
-                    <td>
+                    <td data-label="As a system">
                       {d.system ? (
                         <>
                           {d.system.price}
@@ -331,7 +331,7 @@ export default function SiliconPage() {
                         '—'
                       )}
                     </td>
-                    <td>{d.cloud ?? '—'}</td>
+                    <td data-label="Rent">{d.cloud ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

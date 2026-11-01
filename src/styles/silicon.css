@@ -57,4 +57,9 @@
 @media (max-width: 620px) {
   .why-grid, .desk-grid { grid-template-columns: 1fr; }
   .fam { padding: 1.2rem 1rem; }
+  .price table { min-width: 0; }
+  .price td[data-label='Rent'] { grid-column: 1 / -1; }
+  .price__kind { display: table; margin: 0.35rem 0 0; }
+  .fam__specs table { font-size: 0.74rem; }
+  .fam__specs th, .fam__specs td { padding: 0.5rem 0.3rem; }
 }

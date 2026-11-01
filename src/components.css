@@ -2000,3 +2000,17 @@ main {
   .planner__mem-head { flex-wrap: wrap; }
   .planner__mem-head strong { white-space: nowrap; }
 }
+
+/* wide tables become one card per row on phones; each cell names itself with data-label */
+@media (max-width: 620px) {
+  table.cards-sm, table.cards-sm tbody { display: block; }
+  table.cards-sm thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  table.cards-sm tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; padding: 0.95rem 0.1rem; border-bottom: 1px solid var(--panel-line); }
+  table.cards-sm :is(th, td) { display: block; padding: 0; border: 0; white-space: normal; }
+  table.cards-sm .num { text-align: left; }
+  table.cards-sm tbody th, table.cards-sm td[colspan] { grid-column: 1 / -1; }
+  table.cards-sm td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 0.25rem;
+    font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint);
+  }
+}

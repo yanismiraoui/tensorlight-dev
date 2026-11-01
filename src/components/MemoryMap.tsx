@@ -14,7 +14,7 @@ const SWEEPS = [1, 10, 100]
 const LABELLED = ['jalapeno', 'rubin', 'mi455x', 'b200', 'h100', 'ironwood', 'trainium3', 'rtx-5090', 'dgx-spark', 'mac-studio-m5-ultra', 'strix-halo', 'rtx-pro-6000', 'tpu-v5e']
 
 const fmtMem = (gb: number) => (gb >= 1000 ? `${gb / 1000} TB` : `${gb} GB`)
-const fmtBw = (tb: number) => (tb >= 1 ? `${tb} TB/s` : `${Math.round(tb * 1000)} GB/s`)
+const fmtBw = (tb: number) => (tb >= 1 ? `${+tb.toPrecision(3)} TB/s` : `${Math.round(tb * 1000)} GB/s`)
 
 export default function MemoryMap({ highlight }: { highlight?: (d: Device) => boolean }) {
   const [hover, setHover] = useState<string | null>(null)

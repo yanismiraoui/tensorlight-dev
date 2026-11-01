@@ -390,7 +390,7 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
 
       {/* ---- table ---- */}
       <div className="fit__tablewrap">
-        <table className="fit__table">
+        <table className="fit__table cards-sm">
           <thead>
             <tr className="mono">
               <th scope="col">Hardware</th>
@@ -425,13 +425,13 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
                       {dev.name}
                     </span>
                     <span className="fit__sub mono">
-                      {dev.memGB} GB · {dev.bwTBs >= 1 ? `${dev.bwTBs} TB/s` : `${Math.round(dev.bwTBs * 1000)} GB/s`}
+                      {dev.memGB} GB · {dev.bwTBs >= 1 ? `${+dev.bwTBs.toPrecision(3)} TB/s` : `${Math.round(dev.bwTBs * 1000)} GB/s`}
                     </span>
                   </th>
-                  <td className="mono">
+                  <td className="mono" data-label="Setup">
                     {e.n} ×{e.n > dev.scaleUp ? <span className="fit__sub">{Math.ceil(e.n / e.d)} stages of {e.d}</span> : null}
                   </td>
-                  <td>
+                  <td data-label="Memory used">
                     <span className="fit__mem" title={`${fmtGB(e.weightsGB)} weights, ${fmtGB(e.kvGB)} KV of ${fmtGB(e.capacityGB)} usable`}>
                       <span className="fit__mem-w" style={{ width: `${wPct}%` }} />
                       <span className="fit__mem-kv" style={{ width: `${kPct}%` }} />
@@ -440,13 +440,13 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
                       {fmtGB(e.weightsGB + e.kvGB)} of {fmtGB(e.capacityGB)}
                     </span>
                   </td>
-                  <td className="num">
+                  <td className="num" data-label="Tok/s per user">
                     <strong>{fmtTok(e.perUser)}</strong>
                     <span className="fit__sub mono">{e.memBound ? 'memory-bound' : 'compute-bound'}</span>
                   </td>
-                  <td className="num">{fmtTok(e.throughput)}</td>
-                  <td className="num">{e.maxUsers.toLocaleString()}</td>
-                  <td className="num">
+                  <td className="num" data-label="Total tok/s">{fmtTok(e.throughput)}</td>
+                  <td className="num" data-label="Max users">{e.maxUsers.toLocaleString()}</td>
+                  <td className="num" data-label="Hardware">
                     {e.costUSD != null ? (
                       fmtUSD(e.costUSD)
                     ) : dev.rentUSDhr ? (
@@ -458,7 +458,7 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
                       <span className="fit__dim">{dev.priceLabel}</span>
                     )}
                   </td>
-                  <td className="num">
+                  <td className="num" data-label="$ / M tokens">
                     {e.usdPerM != null ? fmtPerM(e.usdPerM) : '—'}
                     {e.perMBasis === 'rent' && <span className="fit__sub mono">rented</span>}
                   </td>
