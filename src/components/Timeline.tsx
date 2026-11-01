@@ -190,67 +190,69 @@ export default function Timeline() {
           {!enough ? (
             <p className="timeline__empty mono">Select at least one accelerator to plot.</p>
           ) : (
-            <svg
-              viewBox={`0 0 ${W} ${H}`}
-              className="timeline__svg"
-              role="img"
-              aria-label={`${metric.label} of AI accelerators from ${minYear} to ${maxYear}, log scale`}
-            >
-              {yTicks.map((t) => (
-                <g key={`y${t}`}>
-                  <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="timeline__grid" />
-                  <text x={PAD.left - 10} y={y(t) + 4} className="timeline__axislabel" textAnchor="end">
-                    {metric.fmt(t)}
-                  </text>
-                </g>
-              ))}
-              {yearTicks.map((yr) => (
-                <text key={`x${yr}`} x={x(yr)} y={H - PAD.bottom + 26} className="timeline__axislabel" textAnchor="middle">
-                  {yr}
-                </text>
-              ))}
-
-              {activeVendors.map((v) => {
-                const d = lineFor(v)
-                return d ? (
-                  <motion.path
-                    key={v}
-                    d={d}
-                    fill="none"
-                    stroke={VENDOR_COLOR[v]}
-                    strokeWidth={2}
-                    strokeLinejoin="round"
-                    style={{ filter: `drop-shadow(0 0 5px ${VENDOR_COLOR[v]})` }}
-                    initial={reduce ? false : { pathLength: 0, opacity: 0 }}
-                    animate={reduce ? undefined : { pathLength: 1, opacity: 1 }}
-                    transition={{ duration: 1, ease: 'easeInOut' }}
-                  />
-                ) : null
-              })}
-
-              {pts.map((p, i) => {
-                const c = VENDOR_COLOR[p.a.vendor]
-                return (
-                  <motion.g
-                    key={p.a.id}
-                    initial={reduce ? false : { opacity: 0 }}
-                    animate={reduce ? undefined : { opacity: 1 }}
-                    transition={{ delay: 0.25 + i * 0.03, duration: 0.35 }}
-                  >
-                    <title>{`${p.a.name} · ${p.a.vendor} · ${p.a.year} — ${metric.fmt(p.value)}${p.a.note ? `\n${p.a.note}` : ''}`}</title>
-                    <circle cx={x(p.a.year)} cy={y(p.value)} r={5} fill={c} style={{ filter: `drop-shadow(0 0 6px ${c})` }} />
-                    <text x={x(p.a.year)} y={y(p.value) - 11} className="timeline__point-label" textAnchor="middle" fill={c}>
-                      {p.a.name}
+            <div className="viz__scroll">
+              <svg
+                viewBox={`0 0 ${W} ${H}`}
+                className="timeline__svg"
+                role="img"
+                aria-label={`${metric.label} of AI accelerators from ${minYear} to ${maxYear}, log scale`}
+              >
+                {yTicks.map((t) => (
+                  <g key={`y${t}`}>
+                    <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="timeline__grid" />
+                    <text x={PAD.left - 10} y={y(t) + 4} className="timeline__axislabel" textAnchor="end">
+                      {metric.fmt(t)}
                     </text>
-                    {showValues && (
-                      <text x={x(p.a.year)} y={y(p.value) + 19} className="timeline__point-val" textAnchor="middle">
-                        {metric.fmt(p.value)}
+                  </g>
+                ))}
+                {yearTicks.map((yr) => (
+                  <text key={`x${yr}`} x={x(yr)} y={H - PAD.bottom + 26} className="timeline__axislabel" textAnchor="middle">
+                    {yr}
+                  </text>
+                ))}
+
+                {activeVendors.map((v) => {
+                  const d = lineFor(v)
+                  return d ? (
+                    <motion.path
+                      key={v}
+                      d={d}
+                      fill="none"
+                      stroke={VENDOR_COLOR[v]}
+                      strokeWidth={2}
+                      strokeLinejoin="round"
+                      style={{ filter: `drop-shadow(0 0 5px ${VENDOR_COLOR[v]})` }}
+                      initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+                      animate={reduce ? undefined : { pathLength: 1, opacity: 1 }}
+                      transition={{ duration: 1, ease: 'easeInOut' }}
+                    />
+                  ) : null
+                })}
+
+                {pts.map((p, i) => {
+                  const c = VENDOR_COLOR[p.a.vendor]
+                  return (
+                    <motion.g
+                      key={p.a.id}
+                      initial={reduce ? false : { opacity: 0 }}
+                      animate={reduce ? undefined : { opacity: 1 }}
+                      transition={{ delay: 0.25 + i * 0.03, duration: 0.35 }}
+                    >
+                      <title>{`${p.a.name} · ${p.a.vendor} · ${p.a.year} — ${metric.fmt(p.value)}${p.a.note ? `\n${p.a.note}` : ''}`}</title>
+                      <circle cx={x(p.a.year)} cy={y(p.value)} r={5} fill={c} style={{ filter: `drop-shadow(0 0 6px ${c})` }} />
+                      <text x={x(p.a.year)} y={y(p.value) - 11} className="timeline__point-label" textAnchor="middle" fill={c}>
+                        {p.a.name}
                       </text>
-                    )}
-                  </motion.g>
-                )
-              })}
-            </svg>
+                      {showValues && (
+                        <text x={x(p.a.year)} y={y(p.value) + 19} className="timeline__point-val" textAnchor="middle">
+                          {metric.fmt(p.value)}
+                        </text>
+                      )}
+                    </motion.g>
+                  )
+                })}
+              </svg>
+            </div>
           )}
           <p className="timeline__foot mono">
             Peak dense FP16/BF16 throughput; memory &amp; bandwidth per accelerator. <span className="timeline__chip-star">*</span> projected / announced. Transistor counts undisclosed for TPUs, Gaudi &amp; Trainium.

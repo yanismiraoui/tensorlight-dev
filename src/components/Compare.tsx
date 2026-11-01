@@ -39,7 +39,9 @@ export default function Compare() {
             <tbody>
               {COMPARE_ROWS.map((row) => (
                 <tr key={row.label}>
-                  <td className="compare__metric mono">{row.label}</td>
+                  <th scope="row" className="compare__metric mono">
+                    {row.label}
+                  </th>
                   {GPUS.map((g) => (
                     <td key={g.id} className="compare__cell">
                       {g.specs[row.key]?.value ?? '—'}

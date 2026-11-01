@@ -219,20 +219,21 @@ main {
   50% { transform: translateX(-50%) translateY(8px); opacity: 1; }
 }
 
-/* on phones, confine the chip to the lower half so the headline stays clean */
+/* on phones, stack the chip under the copy so it never covers the buttons */
 @media (max-width: 720px) {
+  .hero {
+    justify-content: flex-start;
+    padding-bottom: 3.5rem;
+  }
+  .hero__copy { order: 1; }
   .hero__view {
-    inset: auto 0 0 0;
-    height: 54%;
+    position: relative !important;
+    inset: auto;
+    order: 2;
+    flex: 1 0 300px;
+    margin: 0 calc(-1 * clamp(1.25rem, 5vw, 3rem));
   }
-  .hero__scrim {
-    background: linear-gradient(
-      180deg,
-      rgba(5, 1, 15, 0.92) 0%,
-      rgba(5, 1, 15, 0.7) 40%,
-      rgba(5, 1, 15, 0) 68%
-    );
-  }
+  .hero__scrim { display: none; }
 }
 
 /* ---- CPU vs GPU --------------------------------------------------------- */
@@ -705,10 +706,26 @@ main {
 }
 .compare__metric {
   font-size: 0.68rem;
+  font-weight: 400;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--cyan);
   white-space: nowrap;
+}
+/* keep the metric names in view while the accelerators scroll sideways */
+.compare__corner,
+.compare__metric {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-2);
+  box-shadow: 1px 0 0 var(--panel-line);
+}
+@media (max-width: 620px) {
+  .compare-wrap { padding-left: 0; }
+  .compare th,
+  .compare td { padding: 0.7rem 0.75rem; }
+  .compare__metric { font-size: 0.6rem; white-space: normal; min-width: 6.5rem; }
 }
 .compare__cell {
   font-size: 0.86rem;
@@ -1996,6 +2013,7 @@ main {
 .viz__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -0.25rem; padding: 0 0.25rem; }
 @media (max-width: 680px) {
   .viz__scroll > .viz__svg { min-width: 600px; }
+  .viz__scroll > .timeline__svg { min-width: 760px; }
   .ring__svg { min-width: 0; }
   .planner__mem-head { flex-wrap: wrap; }
   .planner__mem-head strong { white-space: nowrap; }
