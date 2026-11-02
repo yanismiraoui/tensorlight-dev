@@ -153,8 +153,8 @@ function ComputeTray({ m, labels }: { m: Mats; labels: boolean }) {
       ))}
       {labels && (
         <>
-          <Label text="4 × Blackwell GPU" color={C.gpu} pos={[0.82, 0.04, 0.3]} />
-          <Label text="2 × Grace CPU" color={C.cpu} pos={[-0.82, 0.04, -0.22]} />
+          <Label text="4 × Blackwell GPU" color={C.gpu} pos={[0.38, 0.05, 0.5]} />
+          <Label text="2 × Grace CPU" color={C.cpu} pos={[-0.38, 0.16, -0.32]} />
         </>
       )}
     </>
@@ -190,7 +190,7 @@ function Shelf({ m, net }: { m: Mats; net?: boolean }) {
 
 function Label({ text, color, pos }: { text: string; color: string; pos: [number, number, number] }) {
   return (
-    <Html position={pos} center distanceFactor={4} zIndexRange={[20, 0]} occlude={false}>
+    <Html position={pos} center distanceFactor={4} zIndexRange={[20, 0]} occlude={false} wrapperClass="rack-label">
       <div className="part-label" style={{ ['--c' as string]: color }}>
         <span className="part-label__dot" />
         <span className="part-label__name">{text}</span>
@@ -357,7 +357,7 @@ export default function RackModel({ focus, slide, motion }: Props) {
     trays.current.forEach((g, i) => {
       if (!g) return
       const kind = SLOTS[i]
-      const out = i === FEATURED ? 1.15 : kind === 'cmp' ? 0.1 + 0.08 * Math.sin(i * 1.7) : kind === 'sw' ? 0.06 : 0
+      const out = i === FEATURED ? 0.95 : kind === 'cmp' ? 0.1 + 0.08 * Math.sin(i * 1.7) : kind === 'sw' ? 0.06 : 0
       g.position.z = s.current * out
     })
 

@@ -31,3 +31,8 @@
   .rack__side { padding: 1.1rem 1rem; }
   .rack__facts { grid-template-columns: 1fr; gap: 0.8rem; }
 }
+
+/* drei portals the 3D labels outside the panel, hence the wrapper class */
+@media (max-width: 620px) {
+  .rack-label .part-label { font-size: 0.5rem; padding: 0.2rem 0.45rem; }
+}

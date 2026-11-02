@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useThree } from '@react-three/fiber'
 import { useReducedMotion } from 'framer-motion'
+import type * as THREE from 'three'
 import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import RackModel from '../three/RackModel'
 import { Stage } from '../three/Scene'
@@ -24,6 +26,7 @@ export default function RackExplorer() {
       <div className="rack__view-wrap panel ticks">
         <View className="rack__view">
           <PerspectiveCamera makeDefault position={[3.3, 2.0, 4.6]} fov={40} />
+          <FitToView />
           <Stage accent="#00e5ff" sparkles={false} />
           <RackModel focus={focus} slide={slide} motion={!reduce} />
           <OrbitControls
@@ -84,4 +87,15 @@ export default function RackExplorer() {
       </div>
     </div>
   )
+}
+
+/** a phone-shaped view is narrow, so widen the lens to keep a pulled-out tray in frame */
+function FitToView() {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const { width, height } = useThree((s) => s.size)
+  useEffect(() => {
+    camera.fov = width / height < 0.9 ? 48 : 40
+    camera.updateProjectionMatrix()
+  }, [camera, width, height])
+  return null
 }
