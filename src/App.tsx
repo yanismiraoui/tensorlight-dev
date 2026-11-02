@@ -17,6 +17,8 @@ import SiliconPage from './pages/SiliconPage'
 import ModelsPage from './pages/ModelsPage'
 import EcosystemPage from './pages/EcosystemPage'
 import MarketsPage from './pages/MarketsPage'
+import GlossaryIndexPage from './pages/GlossaryIndexPage'
+import GlossaryTermPage from './pages/GlossaryTermPage'
 import NotFound from './pages/NotFound'
 
 function ScrollToTop() {
@@ -71,6 +73,8 @@ export default function App() {
           <Route path="models" element={<ModelsPage />} />
           <Route path="ecosystem" element={<EcosystemPage />} />
           <Route path="markets" element={<MarketsPage />} />
+          <Route path="glossary" element={<GlossaryIndexPage />} />
+          <Route path="glossary/:slug" element={<GlossaryTermPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
