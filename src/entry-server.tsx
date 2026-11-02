@@ -18,6 +18,8 @@ import SiliconPage from './pages/SiliconPage'
 import ModelsPage from './pages/ModelsPage'
 import EcosystemPage from './pages/EcosystemPage'
 import MarketsPage from './pages/MarketsPage'
+import GlossaryIndexPage from './pages/GlossaryIndexPage'
+import GlossaryTermPage from './pages/GlossaryTermPage'
 
 function Layout() {
   return (
@@ -46,6 +48,8 @@ export function render(path: string): string {
           <Route path="models" element={<ModelsPage />} />
           <Route path="ecosystem" element={<EcosystemPage />} />
           <Route path="markets" element={<MarketsPage />} />
+          <Route path="glossary" element={<GlossaryIndexPage />} />
+          <Route path="glossary/:slug" element={<GlossaryTermPage />} />
         </Route>
       </Routes>
     </StaticRouter>,

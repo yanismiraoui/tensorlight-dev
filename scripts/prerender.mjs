@@ -10,7 +10,23 @@ import { fileURLToPath, pathToFileURL } from 'url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { render } = await import(pathToFileURL(join(ROOT, 'dist-ssr', 'entry-server.js')).href)
 
-const ROUTES = ['/', '/anatomy', '/memory', '/lineup', '/scaling', '/inference', '/silicon', '/models', '/ecosystem', '/markets']
+const ROUTES = [
+  '/',
+  '/anatomy',
+  '/memory',
+  '/lineup',
+  '/scaling',
+  '/inference',
+  '/silicon',
+  '/models',
+  '/ecosystem',
+  '/markets',
+  '/glossary',
+  '/glossary/streaming-multiprocessor',
+  '/glossary/tensor-core',
+  '/glossary/tiling',
+  '/glossary/hbm',
+]
 const SHELL = /<div id="root">[\s\S]*?<\/div>\s*<\/div>/
 
 for (const route of ROUTES) {

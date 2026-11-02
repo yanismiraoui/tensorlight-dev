@@ -17,13 +17,23 @@ import SiliconPage from './pages/SiliconPage'
 import ModelsPage from './pages/ModelsPage'
 import EcosystemPage from './pages/EcosystemPage'
 import MarketsPage from './pages/MarketsPage'
+import GlossaryIndexPage from './pages/GlossaryIndexPage'
+import GlossaryTermPage from './pages/GlossaryTermPage'
 import NotFound from './pages/NotFound'
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
+    if (hash) {
+      const id = hash.replace(/^#/, '')
+      // Defer so the destination route has mounted (e.g. /#matmul from glossary).
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' })
+      })
+      return
+    }
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [pathname])
+  }, [pathname, hash])
   return null
 }
 
@@ -71,6 +81,8 @@ export default function App() {
           <Route path="models" element={<ModelsPage />} />
           <Route path="ecosystem" element={<EcosystemPage />} />
           <Route path="markets" element={<MarketsPage />} />
+          <Route path="glossary" element={<GlossaryIndexPage />} />
+          <Route path="glossary/:slug" element={<GlossaryTermPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

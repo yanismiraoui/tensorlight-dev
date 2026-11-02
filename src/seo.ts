@@ -68,6 +68,31 @@ export const PAGE_SEO: Record<string, PageMeta> = {
     description:
       'Live stock trends across the AI silicon stack: GPU designers, HBM memory makers, foundries, interconnect and IP, plus smaller names on the radar.',
   },
+  '/glossary': {
+    title: 'Glossary — AI GPU Terms | TensorLight',
+    description:
+      'Short definitions of Streaming Multiprocessor, Tensor Core, tiling and HBM, each linking to the TensorLight section that shows the idea in action.',
+  },
+  '/glossary/streaming-multiprocessor': {
+    title: 'Streaming Multiprocessor — GPU Building Block | TensorLight',
+    description:
+      'What a Streaming Multiprocessor (SM) is on an NVIDIA GPU: CUDA cores, Tensor Cores, schedulers and on-chip SRAM — and where TensorLight shows SMs tiling a matmul.',
+  },
+  '/glossary/tensor-core': {
+    title: 'Tensor Core — Matrix Multiply Engine | TensorLight',
+    description:
+      'What a Tensor Core is: a dedicated unit that computes a small matrix multiply-accumulate every clock — the engine behind AI TFLOPS, shown in TensorLight’s anatomy and matmul demos.',
+  },
+  '/glossary/tiling': {
+    title: 'Tiling — GPU Matrix Tiles Explained | TensorLight',
+    description:
+      'What tiling means on a GPU: cutting a matrix multiply into tiles so threads reuse data in on-chip memory and do more FLOPs per byte read from HBM.',
+  },
+  '/glossary/hbm': {
+    title: 'HBM — High-Bandwidth Memory Glossary | TensorLight',
+    description:
+      'HBM in one place: stacked DRAM bonded next to the GPU for enormous bandwidth. For generations, makers and the memory wall, continue to TensorLight’s full HBM guide.',
+  },
 }
 
 export const NOT_FOUND_META: PageMeta = {
