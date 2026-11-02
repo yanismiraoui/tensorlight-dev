@@ -22,10 +22,18 @@ import GlossaryTermPage from './pages/GlossaryTermPage'
 import NotFound from './pages/NotFound'
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
+    if (hash) {
+      const id = hash.replace(/^#/, '')
+      // Defer so the destination route has mounted (e.g. /#matmul from glossary).
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' })
+      })
+      return
+    }
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [pathname])
+  }, [pathname, hash])
   return null
 }
 
