@@ -1,0 +1,33 @@
+/* ---- NVL72 rack explorer (/scaling) ------------------------------------- */
+
+.rack {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: stretch;
+}
+@media (max-width: 900px) { .rack { grid-template-columns: 1fr; } }
+
+/* no backdrop blur here: the shared WebGL canvas renders behind this box */
+.rack__view-wrap {
+  position: relative;
+  min-height: 580px;
+  overflow: hidden;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(8, 5, 22, 0.26);
+}
+.rack__view { position: absolute !important; inset: 0; }
+@media (max-width: 900px) { .rack__view-wrap { min-height: 460px; } }
+
+.rack__side { display: flex; flex-direction: column; gap: 1.3rem; padding: 1.4rem 1.5rem; }
+.rack__layers { margin-top: 0; }
+.rack__blurb { color: var(--ink-dim); font-size: 0.95rem; line-height: 1.7; }
+.rack__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.4rem; }
+.rack__facts dt { font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 0.25rem; }
+.rack__facts dd { font-size: 0.9rem; color: var(--ink); line-height: 1.45; border-left: 2px solid var(--c, var(--cyan)); padding-left: 0.6rem; }
+.rack__slider { margin-top: auto; padding: 0.4rem 0 0; }
+@media (max-width: 460px) {
+  .rack__side { padding: 1.1rem 1rem; }
+  .rack__facts { grid-template-columns: 1fr; gap: 0.8rem; }
+}

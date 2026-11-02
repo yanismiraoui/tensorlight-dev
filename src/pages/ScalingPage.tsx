@@ -5,6 +5,7 @@ import ComputeEstimator from '../components/ComputeEstimator'
 import ParallelismPlanner from '../components/ParallelismPlanner'
 import PipelineBubble from '../components/PipelineBubble'
 import RingAllReduce from '../components/RingAllReduce'
+import RackExplorer from '../components/RackExplorer'
 import Sources from '../components/Sources'
 import { PARALLELISM, FABRICS } from '../data/scaling'
 
@@ -17,6 +18,32 @@ export default function ScalingPage() {
         efficiently is its own discipline. Here’s how the work is split, how the chips talk, and how
         much compute it actually takes.
       </PageIntro>
+
+      {/* the building block: one NVL72 rack */}
+      <section className="section">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">The building block</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2>
+              72 GPUs, <span className="neon" style={{ color: 'var(--cyan)' }}>one</span> machine.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p>
+              <Gloss>
+                Clusters are built from racks now, not servers. In a GB200 NVL72, NVLink switches wire 72 GPUs so tightly
+                that software can treat the rack as one giant GPU, and it takes copper, liquid cooling and a 120 kW power
+                feed to hold it together. Pick a layer to see how.
+              </Gloss>
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={0.12}>
+          <RackExplorer />
+        </Reveal>
+      </section>
 
       {/* scaling laws + estimator */}
       <section className="section">
@@ -261,6 +288,9 @@ export default function ScalingPage() {
           { label: 'Rajbhandari et al. — ZeRO memory optimizations (2019)', href: 'https://arxiv.org/abs/1910.02054' },
           { label: 'Fedus et al. — Switch Transformer / sparse MoE (2021)', href: 'https://arxiv.org/abs/2101.03961' },
           { label: 'Chowdhery et al. — PaLM, which introduced MFU (2022)', href: 'https://arxiv.org/abs/2204.02311' },
+          { label: 'NVIDIA — GB200 NVL72 specifications', href: 'https://www.nvidia.com/en-us/data-center/gb200-nvl72/' },
+          { label: 'NVIDIA — GB200 NVL72 rack design contributed to OCP', href: 'https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project' },
+          { label: 'ServeTheHome — this is the NVIDIA DGX GB200 NVL72', href: 'https://www.servethehome.com/this-is-the-nvidia-dgx-gb200-nvl72/' },
         ]}
       />
     </>

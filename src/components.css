@@ -44,6 +44,13 @@
   letter-spacing: 0.25em;
   color: var(--ink-faint);
   margin-left: 0.5rem;
+  white-space: nowrap;
+}
+/* the tagline needs ~1,400px next to ten links; below that it squeezed into a column */
+@media (max-width: 1400px) {
+  .nav__brand-sub {
+    display: none;
+  }
 }
 .nav__links {
   display: flex;
