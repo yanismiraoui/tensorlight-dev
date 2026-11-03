@@ -231,11 +231,13 @@ function useTour(enabled: boolean, apply: (b: Beat) => void) {
   // start (or resume) once the rack is in view and nobody has touched it lately
   useEffect(() => {
     if (!enabled || !root.current) return
+    // watch the 3D view, not the whole block: on a phone the side panel sits below it,
+    // and its text shouldn't change while someone is reading it
     const io = new IntersectionObserver(([e]) => {
       visible.current = e.isIntersecting
       if (!e.isIntersecting) setOn(false)
-    }, { threshold: 0.35 })
-    io.observe(root.current)
+    }, { threshold: 0.5 })
+    io.observe(root.current.querySelector('.rack__view-wrap') ?? root.current)
     const id = setInterval(() => {
       if (visible.current && !document.hidden && performance.now() - lastInput.current > QUIET_MS) setOn(true)
     }, 500)
