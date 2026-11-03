@@ -10,11 +10,12 @@ export default function TourHint({
 }) {
   return tour.on ? (
     <span className={`splat__hint tour-hint mono ${className}`}>
-      <span className="tour-hint__rec" /> Auto tour · click anything to take over
+      <span className="tour-hint__rec" />
+      <span className="tour-hint__text">Auto tour · click anything to take over</span>
     </span>
   ) : (
     <span className={`splat__hint tour-hint mono ${className}`}>
-      {idle}
+      <span className="tour-hint__text">{idle}</span>
       {tour.canPlay && (
         <button className="tour-hint__play mono" onClick={tour.play}>
           ▶ Tour

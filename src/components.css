@@ -2073,6 +2073,8 @@ main {
 /* ---- auto tour: the corner hint and its replay button (lib/useTour) ----- */
 .tour-hint { display: flex; align-items: center; gap: 0.6rem; right: 0.9rem; flex-wrap: wrap; }
 .tour-hint--inline { position: static; margin-top: 1rem; }
+.tour-hint__text { flex: 1 1 0; min-width: 8rem; }
+.tour-hint__rec { flex: none; }
 .tour-hint__rec { width: 7px; height: 7px; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 8px var(--magenta); animation: tour-rec 1.4s ease-in-out infinite; }
 @keyframes tour-rec { 50% { opacity: 0.25; } }
 .tour-hint__play {
@@ -2085,3 +2087,16 @@ main {
 /* pipeline blocks slide to their new slots when the stages or micro-batches change */
 .bubble__block { transition: x 0.45s var(--ease), width 0.45s var(--ease); }
 @media (prefers-reduced-motion: reduce) { .bubble__block { transition: none; } }
+/* anatomy: the lit part's name, pinned over the 3D view */
+.anatomy__badge { position: absolute; top: 1.4rem; left: 2rem; z-index: 2; max-width: min(60%, 18rem); pointer-events: none; }
+.anatomy__badge span { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--violet); }
+.anatomy__badge p { margin-top: 0.25rem; font-size: 0.9rem; line-height: 1.45; color: var(--ink); text-shadow: 0 0 12px rgba(168, 85, 255, 0.5); }
+@media (max-width: 620px) {
+  .anatomy__badge { top: 1.1rem; left: 1.6rem; }
+  .anatomy__badge p { font-size: 0.8rem; }
+}
+
+/* 3D part labels: drei portals them outside their panel, hence the wrapper class */
+@media (max-width: 620px) {
+  .scene-label .part-label { font-size: 0.5rem; padding: 0.2rem 0.45rem; }
+}

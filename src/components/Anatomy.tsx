@@ -7,10 +7,32 @@ import { Stage } from '../three/Scene'
 import { PARTS, type Part } from '../data/gpus'
 import { Reveal } from './Reveal'
 import DeepDive from './DeepDive'
+import TourHint from './TourHint'
+import { useTour } from '../lib/useTour'
+
+// the tour: take the package apart, then light each layer in the order the list reads
+const TOUR = [
+  { focus: null, explode: 0, ms: 2500 },
+  { focus: null, explode: 0.75, ms: 2500 },
+  ...PARTS.map((p) => ({ focus: p.id as string | null, explode: 0.75, ms: 3200 })),
+  { focus: null, explode: 0.35, ms: 2500 },
+]
 
 export default function Anatomy() {
   const reduce = useReducedMotion()
   const [explode, setExplode] = useState(0.35)
+  // the part lit up in 3D: the row under the pointer, or the tour's current stop
+  const [focus, setFocus] = useState<string | null>(null)
+  const tour = useTour(
+    TOUR,
+    !reduce,
+    (b) => {
+      setFocus(b.focus)
+      setExplode(b.explode)
+    },
+    '.anatomy__view-wrap',
+  )
+  const lit = PARTS.find((p) => p.id === focus)
   // the open deep-dive lives in the URL (?part=hbm) so it's deep-linkable
   const [params, setParams] = useSearchParams()
   const open = PARTS.find((p) => p.id === params.get('part')) ?? null
@@ -27,13 +49,13 @@ export default function Anatomy() {
 
   return (
     <section id="anatomy" className="section anatomy">
-      <div className="anatomy__stage">
+      <div className="anatomy__stage" {...tour.bind}>
         {/* 3D exploded view (sticky on desktop) */}
         <div className="anatomy__view-wrap panel ticks">
           <View className="anatomy__view">
             <PerspectiveCamera makeDefault position={[3.0, 2.3, 5.0]} fov={40} />
             <Stage accent="#a855ff" sparkles={false} />
-            <GpuModel accent="#a855ff" exploded={explode} spin={reduce ? 0 : 0.18} />
+            <GpuModel accent="#a855ff" exploded={explode} spin={reduce || focus ? 0 : 0.18} focus={focus} />
             <OrbitControls
               makeDefault
               target={[0, 0.3, 0]}
@@ -59,7 +81,13 @@ export default function Anatomy() {
             />
             <span className="mono">EXPLODED</span>
           </div>
-          <span className="anatomy__hint mono">drag to rotate · pull the slider to explode</span>
+          {lit && (
+            <div className="anatomy__badge" aria-hidden>
+              <span className="mono">{String(PARTS.indexOf(lit) + 1).padStart(2, '0')} · {lit.name}</span>
+              <p>{lit.short}</p>
+            </div>
+          )}
+          <TourHint tour={tour} idle="drag to rotate · pull the slider to explode" className="tour-hint--inline anatomy__hint" />
         </div>
 
         {/* parts list */}
@@ -72,7 +100,15 @@ export default function Anatomy() {
           </Reveal>
           <div className="anatomy__list">
             {PARTS.map((p, i) => (
-              <button key={p.id} className="part-row mono" onClick={() => setOpen(p)}>
+              <button
+                key={p.id}
+                className={`part-row mono ${focus === p.id ? 'part-row--active' : ''}`}
+                onClick={() => setOpen(p)}
+                onMouseEnter={() => !tour.on && setFocus(p.id)}
+                onMouseLeave={() => !tour.on && setFocus(null)}
+                onFocus={() => setFocus(p.id)}
+                onBlur={() => setFocus(null)}
+              >
                 <span className="part-row__idx">{String(i + 1).padStart(2, '0')}</span>
                 <span className="part-row__name">{p.name}</span>
                 <span className="part-row__short">{p.short}</span>

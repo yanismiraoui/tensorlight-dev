@@ -14,19 +14,21 @@ type Props = {
   form?: GpuForm | 'anatomy'
   /** show drei Html callout labels (anatomy mode) */
   labels?: boolean
+  /** anatomy mode: light up one part (a PARTS id) and dim the rest */
+  focus?: string | null
 }
 
 const DARK = '#0a0a14'
 const PCB = '#0e1626'
 const METAL = '#2b3242'
 
-export default function GpuModel({ accent = '#00e5ff', exploded = 0, spin = 0.25, form = 'anatomy', labels = false }: Props) {
+export default function GpuModel({ accent = '#00e5ff', exploded = 0, spin = 0.25, form = 'anatomy', labels = false, focus = null }: Props) {
   const c = useMemo(() => new THREE.Color(accent), [accent])
   if (form === 'sxm') return <Spinner spin={spin}><SxmModule accent={accent} c={c} /></Spinner>
   if (form === 'oam') return <Spinner spin={spin}><OamModule accent={accent} c={c} /></Spinner>
   if (form === 'dual') return <Spinner spin={spin}><GpuPackage accent={accent} c={c} dies={2} hbmPerSide={4} scale={1.25} /></Spinner>
   if (form === 'superchip') return <Spinner spin={spin}><Superchip accent={accent} c={c} /></Spinner>
-  return <AnatomyModel accent={accent} c={c} exploded={exploded} spin={spin} labels={labels} />
+  return <AnatomyModel accent={accent} c={c} exploded={exploded} spin={spin} labels={labels} focus={focus} />
 }
 
 /* ---------------------------------------------------------------- shared --- */
@@ -264,12 +266,41 @@ const HBM_POS: [number, number][] = [
   [0.35, 0.95],
 ]
 
-function AnatomyModel({ accent, c, exploded, spin, labels }: { accent: string; c: THREE.Color; exploded: number; spin: number; labels: boolean }) {
+// where each part's label sits, in the model's frame
+const LABEL_POS: Record<string, [number, number, number]> = {
+  die: [0, 1.25, 0],
+  tensor: [1.4, 0.55, 0],
+  hbm: [-1.7, 0.55, 0],
+  interposer: [0, -0.35, 1.3],
+  nvlink: [0, 0.5, -1.7],
+  power: [1.6, 2.4, 0],
+}
+
+type Look = { mat: THREE.Material & { opacity: number }; part: string; emissive?: number; heatsink: boolean }
+
+function AnatomyModel({
+  accent,
+  c,
+  exploded,
+  spin,
+  labels,
+  focus,
+}: {
+  accent: string
+  c: THREE.Color
+  exploded: number
+  spin: number
+  labels: boolean
+  focus: string | null
+}) {
   const group = useRef<THREE.Group>(null)
   const die = useRef<THREE.Group>(null)
   const hbm = useRef<THREE.Group>(null)
   const heatsink = useRef<THREE.Group>(null)
   const e = useRef(exploded)
+  // every material, tagged with the part it belongs to (the nearest "part:" group above it)
+  const looks = useRef<Look[] | null>(null)
+  const dim = useRef<Record<string, number>>({})
 
   const caps = useMemo(() => {
     const out: [number, number][] = []
@@ -291,38 +322,74 @@ function AnatomyModel({ accent, c, exploded, spin, labels }: { accent: string; c
     if (heatsink.current) {
       heatsink.current.position.y = 0.5 + x * 1.9
       heatsink.current.visible = x > 0.02
-      ;(heatsink.current.children as THREE.Mesh[]).forEach((cm) => {
-        const mat = (cm as THREE.Mesh).material as THREE.MeshStandardMaterial
-        if (mat) mat.opacity = Math.min(1, x * 1.4)
+    }
+
+    if (!looks.current && group.current) {
+      const out: Look[] = []
+      group.current.traverse((o) => {
+        const mat = (o as THREE.Mesh).material as Look['mat'] | undefined
+        if (!mat) return
+        let p: THREE.Object3D | null = o
+        while (p && !p.name.startsWith('part:')) p = p.parent
+        if (!p) return
+        const em = (mat as unknown as THREE.MeshStandardMaterial).emissiveIntensity
+        out.push({ mat, part: p.name.slice(5), emissive: em, heatsink: !!heatsink.current && isInside(o, heatsink.current) })
       })
+      looks.current = out
+    }
+    // the picked part stays lit and glows a little brighter; the rest fade back
+    const k = Math.min(1, dt * 5)
+    for (const part of Object.keys(LABEL_POS)) {
+      const d = dim.current[part] ?? 1
+      dim.current[part] = d + ((!focus || focus === part ? 1 : 0.12) - d) * k
+    }
+    for (const l of looks.current ?? []) {
+      // the heatsink also fades in as the package comes apart
+      l.mat.opacity = (l.heatsink ? Math.min(1, x * 1.4) : 1) * (dim.current[l.part] ?? 1)
+      const see = l.heatsink || l.mat.opacity < 0.99
+      if (l.mat.transparent !== see) {
+        l.mat.transparent = see
+        l.mat.depthWrite = !see
+        l.mat.needsUpdate = true
+      }
+      if (l.emissive !== undefined)
+        (l.mat as unknown as THREE.MeshStandardMaterial).emissiveIntensity = l.emissive * (focus === l.part ? 1.6 : 1)
     }
   })
 
   return (
     <group ref={group} rotation={[0.32, 0.5, 0]}>
-      <mesh>
-        <boxGeometry args={[3.3, 0.12, 2.3]} />
-        <meshStandardMaterial color={'#10203a'} emissive={c} emissiveIntensity={0.12} metalness={0.3} roughness={0.55} />
-        <Edges color={accent} threshold={15} />
-      </mesh>
-      <mesh position={[0, 0.062, -0.95]}>
-        <boxGeometry args={[3.3, 0.002, 0.06]} />
-        <meshBasicMaterial color={accent} toneMapped={false} />
-      </mesh>
-      <group position={[0, 0.02, 1.18]}>
-        {Array.from({ length: 22 }).map((_, i) => (
-          <mesh key={i} position={[-1.5 + i * 0.143, 0.04, 0]}>
-            <boxGeometry args={[0.1, 0.02, 0.18]} />
-            <meshStandardMaterial color={'#d9a441'} metalness={1} roughness={0.3} emissive={'#3a2a00'} />
-          </mesh>
-        ))}
+      <group name="part:interposer">
+        <mesh>
+          <boxGeometry args={[3.3, 0.12, 2.3]} />
+          <meshStandardMaterial color={'#10203a'} emissive={c} emissiveIntensity={0.12} metalness={0.3} roughness={0.55} />
+          <Edges color={accent} threshold={15} />
+        </mesh>
+        <mesh position={[0, 0.062, -0.95]}>
+          <boxGeometry args={[3.3, 0.002, 0.06]} />
+          <meshBasicMaterial color={accent} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0.11, 0]}>
+          <boxGeometry args={[1.7, 0.06, 1.7]} />
+          <meshStandardMaterial color={'#1c2336'} metalness={0.5} roughness={0.4} />
+          <Edges color={accent} />
+        </mesh>
       </group>
-      <mesh position={[0, 0.11, 0]}>
-        <boxGeometry args={[1.7, 0.06, 1.7]} />
-        <meshStandardMaterial color={'#1c2336'} metalness={0.5} roughness={0.4} />
-        <Edges color={accent} />
-      </mesh>
-      <group ref={hbm}>
+      <group name="part:nvlink">
+        <group position={[0, 0.02, 1.18]}>
+          {Array.from({ length: 22 }).map((_, i) => (
+            <mesh key={i} position={[-1.5 + i * 0.143, 0.04, 0]}>
+              <boxGeometry args={[0.1, 0.02, 0.18]} />
+              <meshStandardMaterial color={'#d9a441'} metalness={1} roughness={0.3} emissive={'#3a2a00'} />
+            </mesh>
+          ))}
+        </group>
+        <mesh position={[0, 0.16, -1.0]}>
+          <boxGeometry args={[1.3, 0.1, 0.16]} />
+          <meshStandardMaterial color={'#d9a441'} metalness={1} roughness={0.25} emissive={'#3a2a00'} />
+        </mesh>
+      </group>
+      <group ref={hbm} name="part:hbm">
         {HBM_POS.map(([x, z], i) => (
           <mesh key={i} position={[x * 0.62, 0.2, z * 0.62]}>
             <boxGeometry args={[0.3, 0.18, 0.3]} />
@@ -332,43 +399,44 @@ function AnatomyModel({ accent, c, exploded, spin, labels }: { accent: string; c
         ))}
       </group>
       <group ref={die}>
-        <mesh>
+        <mesh name="part:die">
           <boxGeometry args={[0.95, 0.08, 0.95]} />
           <meshStandardMaterial color={'#080a12'} emissive={c} emissiveIntensity={1.7} metalness={0.2} roughness={0.35} />
           <Edges color={'#ffffff'} />
         </mesh>
-        {Array.from({ length: 7 }).map((_, i) => (
-          <mesh key={`gx${i}`} position={[-0.4 + i * 0.133, 0.045, 0]}>
-            <boxGeometry args={[0.01, 0.001, 0.9]} />
-            <meshBasicMaterial color={accent} toneMapped={false} />
-          </mesh>
-        ))}
-        {Array.from({ length: 7 }).map((_, i) => (
-          <mesh key={`gz${i}`} position={[0, 0.045, -0.4 + i * 0.133]}>
-            <boxGeometry args={[0.9, 0.001, 0.01]} />
-            <meshBasicMaterial color={accent} toneMapped={false} />
-          </mesh>
-        ))}
+        <group name="part:tensor">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <mesh key={`gx${i}`} position={[-0.4 + i * 0.133, 0.045, 0]}>
+              <boxGeometry args={[0.01, 0.001, 0.9]} />
+              <meshBasicMaterial color={accent} toneMapped={false} />
+            </mesh>
+          ))}
+          {Array.from({ length: 7 }).map((_, i) => (
+            <mesh key={`gz${i}`} position={[0, 0.045, -0.4 + i * 0.133]}>
+              <boxGeometry args={[0.9, 0.001, 0.01]} />
+              <meshBasicMaterial color={accent} toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
       </group>
-      <mesh position={[0, 0.16, -1.0]}>
-        <boxGeometry args={[1.3, 0.1, 0.16]} />
-        <meshStandardMaterial color={'#d9a441'} metalness={1} roughness={0.25} emissive={'#3a2a00'} />
-      </mesh>
-      {caps.map(([x, z], i) => (
-        <mesh key={i} position={[x, 0.12, z]}>
-          <cylinderGeometry args={[0.06, 0.06, 0.12, 8]} />
-          <meshStandardMaterial color={'#222633'} metalness={0.7} roughness={0.4} />
-        </mesh>
-      ))}
-      <group ref={heatsink} visible={false}>
-        {Array.from({ length: 11 }).map((_, i) => (
-          <mesh key={i} position={[-1.3 + i * 0.26, 0, 0]}>
-            <boxGeometry args={[0.06, 0.5, 1.9]} />
-            <meshStandardMaterial color={'#1a2030'} transparent opacity={0} emissive={c} emissiveIntensity={0.25} metalness={0.8} roughness={0.3} />
-            <Edges color={accent} />
+      <group name="part:power">
+        {caps.map(([x, z], i) => (
+          <mesh key={i} position={[x, 0.12, z]}>
+            <cylinderGeometry args={[0.06, 0.06, 0.12, 8]} />
+            <meshStandardMaterial color={'#222633'} metalness={0.7} roughness={0.4} />
           </mesh>
         ))}
+        <group ref={heatsink} visible={false}>
+          {Array.from({ length: 11 }).map((_, i) => (
+            <mesh key={i} position={[-1.3 + i * 0.26, 0, 0]}>
+              <boxGeometry args={[0.06, 0.5, 1.9]} />
+              <meshStandardMaterial color={'#1a2030'} transparent opacity={0} emissive={c} emissiveIntensity={0.25} metalness={0.8} roughness={0.3} />
+              <Edges color={accent} />
+            </mesh>
+          ))}
+        </group>
       </group>
+      {focus && LABEL_POS[focus] && <PartLabel part={focus} pos={LABEL_POS[focus]} accent={accent} size={4} />}
       {labels && (
         <>
           <PartLabel part="die" pos={[0, 1.25, 0]} accent={accent} />
@@ -383,11 +451,16 @@ function AnatomyModel({ accent, c, exploded, spin, labels }: { accent: string; c
   )
 }
 
-function PartLabel({ part, pos, accent }: { part: string; pos: [number, number, number]; accent: string }) {
+function isInside(o: THREE.Object3D, root: THREE.Object3D) {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === root) return true
+  return false
+}
+
+function PartLabel({ part, pos, accent, size = 9 }: { part: string; pos: [number, number, number]; accent: string; size?: number }) {
   const data = PARTS.find((p) => p.id === part)
   if (!data) return null
   return (
-    <Html position={pos} center distanceFactor={9} zIndexRange={[20, 0]} occlude={false}>
+    <Html position={pos} center distanceFactor={size} zIndexRange={[20, 0]} occlude={false} wrapperClass="scene-label">
       <div className="part-label" style={{ ['--c' as string]: accent }}>
         <span className="part-label__dot" />
         <span className="part-label__name">{data.name}</span>
