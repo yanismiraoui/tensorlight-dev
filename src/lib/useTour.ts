@@ -26,12 +26,15 @@ export function useTour<B extends { ms: number }>(
   useEffect(() => {
     if (!enabled || !root.current) return
     const target = (watch && root.current.querySelector(watch)) || root.current
+    // on screen = half of it showing, or it fills most of the screen (a tall panel on a phone)
     const io = new IntersectionObserver(
       ([e]) => {
-        visible.current = e.isIntersecting
-        if (!e.isIntersecting) setOn(false)
+        const shown = e.intersectionRect.height
+        visible.current =
+          e.isIntersecting && (shown >= e.boundingClientRect.height * 0.5 || shown >= window.innerHeight * 0.6)
+        if (!visible.current) setOn(false)
       },
-      { threshold: 0.5 },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     )
     io.observe(target)
     const id = setInterval(() => {

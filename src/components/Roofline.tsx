@@ -1,4 +1,7 @@
 import { useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import { useTour } from '../lib/useTour'
+import TourHint from './TourHint'
 import { ACCELERATORS, VENDOR_COLOR, type Accelerator } from '../data/accelerators'
 import { logScale, decades, logSlider, fmtCompact, fmtTflops, clamp } from '../lib/viz'
 
@@ -33,10 +36,26 @@ function roofPath(g: Accelerator) {
   return `M${x(X.min)},${y(attain(g, X.min))} L${x(r)},${y(g.compute)} L${x(X.max)},${y(g.compute)}`
 }
 
+// the tour acts out the page's two prompts: grow the H100's decode batch until the dot
+// reaches the ridge, then swap in the H200 and watch the memory-bound point lift
+const TOUR = [
+  { gpu: 'h100', batch: 1, ms: 2600 },
+  { gpu: 'h100', batch: 8, ms: 2600 },
+  { gpu: 'h100', batch: 64, ms: 2600 },
+  { gpu: 'h100', batch: 512, ms: 3200 },
+  { gpu: 'h100', batch: 8, ms: 2600 },
+  { gpu: 'h200', batch: 8, ms: 3400 },
+]
+
 export default function Roofline() {
+  const reduce = useReducedMotion()
   const [gpuId, setGpuId] = useState('h100')
   const [batch, setBatch] = useState(8)
   const [prompt, setPrompt] = useState(2048)
+  const tour = useTour(TOUR, !reduce, (b) => {
+    setGpuId(b.gpu)
+    setBatch(b.batch)
+  })
   const [hoverAI, setHoverAI] = useState<number | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -65,7 +84,7 @@ export default function Roofline() {
   const hPerf = hoverAI != null ? attain(gpu, hoverAI) : 0
 
   return (
-    <div className="viz panel ticks">
+    <div className="viz panel ticks" {...tour.bind}>
       <div className="estimator__field estimator__field--gpu">
         <span className="estimator__field-head mono">
           <span className="viz__head-label">
@@ -267,6 +286,7 @@ export default function Roofline() {
         Intensity ≈ tokens sharing one weight read (2·B·N FLOPs ÷ 2·N bytes in BF16). Ignores the attention KV-cache read, which stays near 1
         FLOP/byte at any batch, so real decode sits even lower. Hover the chart to read any point. * projected.
       </p>
+      <TourHint tour={tour} idle="Move the sliders or pick a chip" className="tour-hint--inline" />
     </div>
   )
 }

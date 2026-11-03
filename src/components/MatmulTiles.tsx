@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useTour } from '../lib/useTour'
+import TourHint from './TourHint'
 import { useReducedMotion } from 'framer-motion'
 import { Reveal } from './Reveal'
 import { Gloss } from './Gloss'
@@ -20,6 +22,12 @@ const SIZE = OX + M + GAP + M + 6
 const SVG_H = OY + M + GAP + M + 32
 
 const TILES = [2, 4, 8]
+// the tour: one pass at each tile size, long enough to finish it (900 ms a block, 1.6 s on the finished tile)
+const TOUR = [
+  { t: 4, ms: 5600 },
+  { t: 8, ms: 3800 },
+  { t: 2, ms: 9200 },
+]
 
 export default function MatmulTiles() {
   const reduce = useReducedMotion()
@@ -27,28 +35,15 @@ export default function MatmulTiles() {
   const [k, setK] = useState(0) // completed k-blocks
   const [playing, setPlaying] = useState(false)
   const [focus, setFocus] = useState({ i: 1, j: 2 })
-  const wrap = useRef<HTMLDivElement>(null)
-  const seen = useRef(false)
 
   const steps = N / t
   const tilesPerSide = N / t
 
-  // start once when scrolled into view (never for reduced motion)
-  useEffect(() => {
-    const el = wrap.current
-    if (!el || reduce || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting && !seen.current) {
-          seen.current = true
-          setPlaying(true)
-        }
-      },
-      { threshold: 0.45 },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [reduce])
+  // plays itself while on screen and left alone (never for reduced motion)
+  const tour = useTour(TOUR, !reduce, (b) => {
+    pickT(b.t)
+    setPlaying(true)
+  })
 
   useEffect(() => {
     if (!playing) return
@@ -105,7 +100,7 @@ export default function MatmulTiles() {
       </div>
 
       <Reveal delay={0.12}>
-        <div className="viz panel ticks matmul" ref={wrap}>
+        <div className="viz panel ticks matmul" {...tour.bind}>
           <div className="matmul__body">
             <svg
               viewBox={`0 0 ${SIZE} ${SVG_H}`}
@@ -274,6 +269,7 @@ export default function MatmulTiles() {
             {N}×{N} toy matrices: {macs.toLocaleString()} multiply-adds either way. Only the data movement changes. In a real H100 kernel the
             output is thousands of tiles spread over 132 SMs, and each SM’s four Tensor Cores consume small blocks per instruction.
           </p>
+          <TourHint tour={tour} idle="Pick a tile size, play or step" className="tour-hint--inline" />
         </div>
       </Reveal>
     </section>

@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import { useTour } from '../lib/useTour'
+import TourHint from './TourHint'
 
 // GPipe schedule: all forward passes flow down the stages, then all backward
 // passes flow back up. A backward pass costs about twice a forward. Stage s
@@ -31,9 +34,24 @@ function schedule(p: number, m: number): Block[] {
   return out
 }
 
+// the tour: more micro-batches shrink the bubble, more stages grow it back
+const TOUR = [
+  { p: 4, m: 1, ms: 2600 },
+  { p: 4, m: 4, ms: 2600 },
+  { p: 4, m: 8, ms: 2600 },
+  { p: 4, m: 16, ms: 3200 },
+  { p: 8, m: 16, ms: 2600 },
+  { p: 8, m: 4, ms: 3200 },
+]
+
 export default function PipelineBubble() {
+  const reduce = useReducedMotion()
   const [p, setP] = useState(4)
   const [m, setM] = useState(4)
+  const tour = useTour(TOUR, !reduce, (b) => {
+    setP(b.p)
+    setM(b.m)
+  })
 
   const T = 3 * (m + p - 1)
   const unit = (W - LABEL_W) / T
@@ -43,7 +61,7 @@ export default function PipelineBubble() {
   const showNums = unit >= 14
 
   return (
-    <div className="viz panel ticks">
+    <div className="viz panel ticks" {...tour.bind}>
       <div className="estimator__controls">
         <label className="estimator__field">
           <span className="estimator__field-head mono">
@@ -100,7 +118,7 @@ export default function PipelineBubble() {
             const w = b.len * unit
             return (
               <g key={`${b.kind}${b.stage}-${b.mb}`}>
-                <rect x={x + 1} y={y} width={Math.max(1, w - 2)} height={ROW_H} rx={3} fill={b.kind === 'F' ? F : Bk} opacity={0.88} />
+                <rect className="bubble__block" x={x + 1} y={y} width={Math.max(1, w - 2)} height={ROW_H} rx={3} fill={b.kind === 'F' ? F : Bk} opacity={0.88} />
                 {showNums && (
                   <text x={x + w / 2} y={y + ROW_H / 2 + 4} className="bubble__num" textAnchor="middle">
                     {b.mb + 1}
@@ -137,6 +155,7 @@ export default function PipelineBubble() {
           </span>
         </div>
       </div>
+      <TourHint tour={tour} idle="Drag the sliders" className="tour-hint--inline" />
     </div>
   )
 }

@@ -2072,6 +2072,7 @@ main {
 
 /* ---- auto tour: the corner hint and its replay button (lib/useTour) ----- */
 .tour-hint { display: flex; align-items: center; gap: 0.6rem; right: 0.9rem; flex-wrap: wrap; }
+.tour-hint--inline { position: static; margin-top: 1rem; }
 .tour-hint__rec { width: 7px; height: 7px; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 8px var(--magenta); animation: tour-rec 1.4s ease-in-out infinite; }
 @keyframes tour-rec { 50% { opacity: 0.25; } }
 .tour-hint__play {
@@ -2081,3 +2082,6 @@ main {
 }
 .tour-hint__play:hover { color: var(--ink); border-color: var(--cyan); }
 @media (max-width: 620px) { .tour-hint__play { padding: 0.55rem 0.75rem; } }
+/* pipeline blocks slide to their new slots when the stages or micro-batches change */
+.bubble__block { transition: x 0.45s var(--ease), width 0.45s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .bubble__block { transition: none; } }

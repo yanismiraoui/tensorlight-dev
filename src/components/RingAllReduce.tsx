@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useTour } from '../lib/useTour'
+import TourHint from './TourHint'
 import { useReducedMotion } from 'framer-motion'
 
 // Ring all-reduce, step by step. Each of N GPUs splits its gradient into N
@@ -46,12 +48,23 @@ function stateAt(n: number, step: number): State {
   return s
 }
 
+// the tour: a ring of 4, then a ring of 8, each played through to the end
+const TOUR = [
+  { n: 4, ms: 9800 },
+  { n: 8, ms: 20500 },
+]
+
 export default function RingAllReduce() {
   const reduce = useReducedMotion()
   const [n, setN] = useState(4)
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
   const total = 2 * (n - 1)
+  const tour = useTour(TOUR, !reduce, (b) => {
+    setN(b.n)
+    setStep(0)
+    setPlaying(true)
+  })
 
   const state = useMemo(() => stateAt(n, step), [n, step])
   const sends = step < total ? sendsAt(n, step) : []
@@ -81,7 +94,7 @@ export default function RingAllReduce() {
   const sentFrac = (Math.min(step, total) / n).toFixed(2)
 
   return (
-    <div className="viz panel ticks ring">
+    <div className="viz panel ticks ring" {...tour.bind}>
       <div className="ring__controls">
         <div className="estimator__field">
           <span className="estimator__field-head mono">
@@ -203,6 +216,7 @@ export default function RingAllReduce() {
           </div>
         </div>
       </div>
+      <TourHint tour={tour} idle="Play it, or step through it yourself" className="tour-hint--inline" />
     </div>
   )
 }
