@@ -116,3 +116,41 @@ export const HBM_FACTS = [
   { k: 'The catch', v: 'Only 3 makers, brutal yields on tall stacks, and demand far above supply — a core AI bottleneck.' },
   { k: 'Next', v: 'HBM4 doubles the interface to 2048-bit and co-designs the base die with the GPU.' },
 ]
+
+// ---------------------------------------------------------------------------
+// The stack explorer's model. Four published inputs per generation, and the
+// per-stack numbers above follow from them:
+//   bandwidth = bus bits × pin rate ÷ 8      HBM3: 1024 × 6.4 ÷ 8 = 819 GB/s
+//   capacity  = dies × die density ÷ 8       HBM3E: 12 × 24 Gb ÷ 8 = 36 GB
+// Pin rates are the JEDEC/vendor headline speeds (HBM3E taken at 9.6 Gb/s, the
+// middle of shipping parts); die counts and densities are the tallest stacks
+// that shipped in volume for each generation.
+// ---------------------------------------------------------------------------
+
+export interface HbmModel {
+  name: string
+  pinGbps: number
+  busBits: number
+  dies: number
+  dieGb: number
+  note: string
+}
+
+export const HBM_MODEL: HbmModel[] = [
+  { name: 'HBM2', pinGbps: 2.0, busBits: 1024, dies: 8, dieGb: 8,
+    note: 'The first HBM in a data-centre GPU: Tesla P100 sat four stacks beside its die on one interposer.' },
+  { name: 'HBM2E', pinGbps: 3.6, busBits: 1024, dies: 8, dieGb: 16,
+    note: 'Twice the die density and a faster pin. A100 80GB reads five of these stacks at once.' },
+  { name: 'HBM3', pinGbps: 6.4, busBits: 1024, dies: 12, dieGb: 16,
+    note: 'Pin speed nearly doubles and stacks grow to 12 dies. H100 SXM reads five stacks at 3.35 TB/s.' },
+  { name: 'HBM3E', pinGbps: 9.6, busBits: 1024, dies: 12, dieGb: 24,
+    note: 'Today’s workhorse. B200 carries eight stacks: 192 GB at 8 TB/s.' },
+  { name: 'HBM4', pinGbps: 8.0, busBits: 2048, dies: 16, dieGb: 24,
+    note: 'The bus doubles to 2048 bits, so bandwidth jumps even at a slower pin. Rubin is the first GPU built around it.' },
+]
+
+export function stackAt(m: HbmModel) {
+  const gbs = (m.busBits * m.pinGbps) / 8
+  const gb = (m.dies * m.dieGb) / 8
+  return { gbs, gb, readMs: (gb / gbs) * 1000 }
+}

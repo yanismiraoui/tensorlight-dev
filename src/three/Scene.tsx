@@ -1,5 +1,5 @@
-import { Suspense, type MutableRefObject } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useEffect, type MutableRefObject } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { View, Sparkles } from '@react-three/drei'
 import { useReducedMotion } from 'framer-motion'
 import * as THREE from 'three'
@@ -54,4 +54,15 @@ export function Stage({ accent = '#00e5ff', sparkles = true }: { accent?: string
       )}
     </>
   )
+}
+
+/** a phone-shaped view is narrow, so widen the lens to keep the subject in frame */
+export function FitToView({ wide = 40, narrow = 48 }: { wide?: number; narrow?: number }) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const { width, height } = useThree((s) => s.size)
+  useEffect(() => {
+    camera.fov = width / height < 0.9 ? narrow : wide
+    camera.updateProjectionMatrix()
+  }, [camera, width, height, wide, narrow])
+  return null
 }

@@ -1,11 +1,9 @@
 import { motion } from 'framer-motion'
-import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import Sources from '../components/Sources'
 import { Gloss } from '../components/Gloss'
-import { Stage } from '../three/Scene'
-import HbmStack from '../three/HbmStack'
+import HbmExplorer from '../components/HbmExplorer'
 import Roofline, { RidgeBars } from '../components/Roofline'
 import { HBM_GENS, HBM_MAKERS, HBM_FACTS, HBM_LAYERS, WALL } from '../data/hbm'
 
@@ -21,17 +19,9 @@ export default function MemoryPage() {
       </PageIntro>
 
       {/* hero: 3D stack + facts */}
-      <section className="section hbm-hero">
-        <div className="hbm-hero__view panel ticks">
-          <View className="hbm-view">
-            <PerspectiveCamera makeDefault position={[3.2, 2.2, 3.6]} fov={42} />
-            <Stage accent="#ff2d9b" sparkles={false} />
-            <HbmStack accent="#ff2d9b" layers={8} />
-            <OrbitControls makeDefault enableZoom={false} enablePan={false} target={[0, 0.6, 0]} minPolarAngle={Math.PI / 5} maxPolarAngle={Math.PI / 1.9} />
-          </View>
-          <span className="splat__hint mono">8-Hi stack · TSV-threaded · drag to rotate</span>
-        </div>
-        <div className="hbm-hero__facts">
+      <section className="section">
+        <HbmExplorer />
+        <div className="hbm-hero__facts hbm-hero__facts--row">
           {HBM_FACTS.map((f, i) => (
             <Reveal key={f.k} delay={0.05 * i} className="hbm-fact panel ticks">
               <span className="mono hbm-fact__k">{f.k}</span>

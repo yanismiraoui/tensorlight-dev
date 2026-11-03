@@ -56,18 +56,6 @@
   .rack__badge dd { font-size: 1.35rem; }
 }
 
-/* the tour indicator and its replay button */
-.rack__hint { display: flex; align-items: center; gap: 0.6rem; right: 0.9rem; flex-wrap: wrap; }
-.rack__rec { width: 7px; height: 7px; border-radius: 50%; background: var(--magenta); box-shadow: 0 0 8px var(--magenta); animation: rack-rec 1.4s ease-in-out infinite; }
-@keyframes rack-rec { 50% { opacity: 0.25; } }
-.rack__play {
-  font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
-  padding: 0.3rem 0.6rem; border: 1px solid var(--panel-line); background: rgba(12, 8, 32, 0.6);
-  color: var(--ink-dim); cursor: pointer;
-}
-.rack__play:hover { color: var(--ink); border-color: var(--cyan); }
-@media (max-width: 620px) { .rack__play { padding: 0.55rem 0.75rem; } }
-
 /* drei portals the 3D labels outside the panel, hence the wrapper class */
 @media (max-width: 620px) {
   .rack-label .part-label { font-size: 0.5rem; padding: 0.2rem 0.45rem; }

@@ -1,0 +1,70 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+// How long a visitor has to leave a visualisation alone before its tour comes back.
+const QUIET_MS = 25_000
+
+/**
+ * Plays a list of beats while `watch` (a selector inside the root, or the root
+ * itself) is on screen and nobody has touched it for QUIET_MS. Spread `bind`
+ * on the root: any click or key inside it hands control to the visitor.
+ * Pass enabled = false for prefers-reduced-motion.
+ */
+export function useTour<B extends { ms: number }>(
+  beats: B[],
+  enabled: boolean,
+  apply: (beat: B) => void,
+  watch?: string,
+) {
+  const root = useRef<HTMLDivElement>(null)
+  const [on, setOn] = useState(false)
+  const [beat, setBeat] = useState(0)
+  const lastInput = useRef(-Infinity)
+  const visible = useRef(false)
+  const applyRef = useRef(apply)
+  applyRef.current = apply
+
+  useEffect(() => {
+    if (!enabled || !root.current) return
+    const target = (watch && root.current.querySelector(watch)) || root.current
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible.current = e.isIntersecting
+        if (!e.isIntersecting) setOn(false)
+      },
+      { threshold: 0.5 },
+    )
+    io.observe(target)
+    const id = setInterval(() => {
+      if (visible.current && !document.hidden && performance.now() - lastInput.current > QUIET_MS) setOn(true)
+    }, 500)
+    return () => {
+      io.disconnect()
+      clearInterval(id)
+    }
+  }, [enabled, watch])
+
+  useEffect(() => {
+    if (!on) return
+    applyRef.current(beats[beat])
+    const id = setTimeout(() => setBeat((b) => (b + 1) % beats.length), beats[beat].ms)
+    return () => clearTimeout(id)
+  }, [on, beat, beats])
+
+  const takeOver = useCallback(() => {
+    lastInput.current = performance.now()
+    setOn(false)
+  }, [])
+  /** the replay button: start over from the first beat */
+  const play = useCallback(() => {
+    lastInput.current = -Infinity
+    setBeat(0)
+    setOn(true)
+  }, [])
+
+  return {
+    on: enabled && on,
+    play,
+    canPlay: enabled,
+    bind: { ref: root, onPointerDown: takeOver, onKeyDown: takeOver },
+  }
+}
