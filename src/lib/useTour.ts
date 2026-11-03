@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type SyntheticEvent } from 'react'
 
 // How long a visitor has to leave a visualisation alone before its tour comes back.
 const QUIET_MS = 25_000
@@ -64,10 +64,21 @@ export function useTour<B extends { ms: number }>(
     setOn(true)
   }, [])
 
+  // a finger scrolling the page past a visualisation shouldn't stop its tour, so touch hands over
+  // on a tap (click), a slider drag (input) or a drag on a 3D view (marked .tour-drag);
+  // a mouse on any press
+  const isReplay = (e: SyntheticEvent) => !!(e.target as Element).closest?.('.tour-hint__play')
+  const isDrag = (e: PointerEvent) => !!(e.target as Element).closest?.('.tour-drag')
   return {
     on: enabled && on,
     play,
     canPlay: enabled,
-    bind: { ref: root, onPointerDown: takeOver, onKeyDown: takeOver },
+    bind: {
+      ref: root,
+      onPointerDown: (e: PointerEvent) => (e.pointerType !== 'touch' || isDrag(e)) && takeOver(),
+      onClick: (e: SyntheticEvent) => !isReplay(e) && takeOver(),
+      onInput: takeOver,
+      onKeyDown: takeOver,
+    },
   }
 }

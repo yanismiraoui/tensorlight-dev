@@ -51,7 +51,7 @@ export default function RackExplorer() {
   return (
     <div className="rack" {...tour.bind}>
       <div className="rack__view-wrap panel ticks">
-        <View className="rack__view">
+        <View className="rack__view tour-drag">
           <PerspectiveCamera makeDefault position={[3.3, 2.0, 4.6]} fov={40} />
           <FitToView />
           <Stage accent="#00e5ff" sparkles={false} />

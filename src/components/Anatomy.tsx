@@ -52,7 +52,7 @@ export default function Anatomy() {
       <div className="anatomy__stage" {...tour.bind}>
         {/* 3D exploded view (sticky on desktop) */}
         <div className="anatomy__view-wrap panel ticks">
-          <View className="anatomy__view">
+          <View className="anatomy__view tour-drag">
             <PerspectiveCamera makeDefault position={[3.0, 2.3, 5.0]} fov={40} />
             <Stage accent="#a855ff" sparkles={false} />
             <GpuModel accent="#a855ff" exploded={explode} spin={reduce || focus ? 0 : 0.18} focus={focus} />

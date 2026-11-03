@@ -51,7 +51,7 @@ export default function HbmExplorer() {
   return (
     <div className="hbmx" {...tour.bind}>
       <div className="hbmx__view-wrap panel ticks">
-        <View className="hbmx__view">
+        <View className="hbmx__view tour-drag">
           <PerspectiveCamera makeDefault position={[3.2, 2.6, 5.4]} fov={40} />
           <FitToView narrow={44} />
           <Stage accent={g.accent} sparkles={false} />

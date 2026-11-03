@@ -27,7 +27,7 @@
 .hbmx__note { color: var(--ink-dim); font-size: 0.95rem; line-height: 1.65; min-height: 3.3em; }
 
 .hbmx__rows { display: flex; flex-direction: column; gap: 0.95rem; }
-.hbmx__rows dt { font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+.hbmx__rows dt { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
 .hbmx__rows dd { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; margin: 0.2rem 0 0.35rem; }
 .hbmx__v { font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
 .hbmx__how { font-size: 0.7rem; color: var(--ink-dim); }
@@ -43,7 +43,7 @@
 
 /* the headline number, pinned over the 3D view */
 .hbmx__badge { position: absolute; top: 1.1rem; left: 2rem; z-index: 2; display: flex; flex-direction: column; gap: 0.15rem; pointer-events: none; }
-.hbmx__badge span { font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); }
+.hbmx__badge span { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); }
 .hbmx__badge strong { font-size: 1.9rem; color: var(--ink); font-variant-numeric: tabular-nums; text-shadow: 0 0 14px var(--c); }
 @media (max-width: 620px) {
   .hbmx__badge { top: 0.9rem; left: 1.7rem; }
