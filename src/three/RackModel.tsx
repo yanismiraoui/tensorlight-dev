@@ -1,8 +1,8 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
-import type { RackPart } from '../data/rack'
+import { rackAt, RACK_PEAK, type RackPart } from '../data/rack'
 
 // A GB200 NVL72 rack in the site's neon style. Slot order follows NVIDIA's DGX
 // rack: power at the top and bottom, 10 compute trays, 9 NVLink switch trays,
@@ -14,6 +14,10 @@ type Props = {
   focus: RackPart
   /** 0 = racked, 1 = trays slid out (one fully, to show what's inside) */
   slide: number
+  /** 0 = idle, 1 = full load; the slider's value */
+  load: number
+  /** the load the rack is showing right now, eased toward `load`; the readouts read it too */
+  live: MutableRefObject<number>
   /** false for prefers-reduced-motion: no flowing pulses */
   motion: boolean
 }
@@ -46,6 +50,8 @@ const C = {
 }
 
 type Cat = 'compute' | 'nvlink' | 'cooling' | 'power'
+const COLD = new THREE.Color(C.cold)
+const WARM = new THREE.Color(C.warm)
 
 /** One set of materials per layer, so dimming a layer is a few opacity writes per frame. */
 function useMaterials() {
@@ -256,6 +262,7 @@ function Flow({
   dot,
   at,
   speed,
+  rate,
   motion,
   material,
 }: {
@@ -265,6 +272,8 @@ function Flow({
   dot: THREE.Texture
   at: (seed: number, t: number, out: THREE.Vector3) => void
   speed: number
+  /** multiplies speed every frame */
+  rate?: () => number
   motion: boolean
   material?: (mat: THREE.PointsMaterial) => void
 }) {
@@ -289,7 +298,7 @@ function Flow({
   const v = useMemo(() => new THREE.Vector3(), [])
   const time = useRef(0)
   useFrame((_, dt) => {
-    if (motion) time.current += dt * speed
+    if (motion) time.current += dt * speed * (rate?.() ?? 1)
     const arr = geo.attributes.position.array as Float32Array
     for (let i = 0; i < count; i++) {
       at(i, (phase[i] + time.current) % 1, v)
@@ -314,7 +323,7 @@ const TURN: Record<RackPart, number> = {
   cooling: Math.PI + 0.35,
 }
 
-export default function RackModel({ focus, slide, motion }: Props) {
+export default function RackModel({ focus, slide, load, live, motion }: Props) {
   const m = useMaterials()
   const dot = useDot()
   const spine = useSpine()
@@ -323,7 +332,20 @@ export default function RackModel({ focus, slide, motion }: Props) {
   const s = useRef(slide)
   const turn = useRef(TURN[focus])
   const dim = useRef<Record<Cat, number>>({ compute: 1, nvlink: 1, cooling: 1, power: 1 })
-  const flowMats = useRef<Record<Cat, THREE.PointsMaterial[]>>({ compute: [], nvlink: [], cooling: [], power: [] })
+  const flowMats = useRef<Record<Cat, [THREE.PointsMaterial, () => number][]>>({ compute: [], nvlink: [], cooling: [], power: [] })
+  // what the load does to the parts: hot chips glow, the bus bar carries more current, the return line warms
+  const state = useRef(rackAt(live.current))
+  const warmFlow = useRef<THREE.PointsMaterial | null>(null)
+  const drive = useMemo(
+    () =>
+      new Map<THREE.Material, () => number>([
+        [m.compute.gpu, () => 0.3 + 0.7 * live.current],
+        [m.nvlink.chip, () => 0.3 + 0.7 * live.current],
+        [m.power.bar, () => 0.2 + state.current.kw / RACK_PEAK.kw],
+        [m.cooling.warm, () => 0.25 + 0.9 * state.current.heat],
+      ]),
+    [m, live],
+  )
 
   const cats: Record<Cat, THREE.Material[]> = useMemo(
     () => ({
@@ -350,6 +372,13 @@ export default function RackModel({ focus, slide, motion }: Props) {
 
   useFrame((_, dt) => {
     const k = Math.min(1, dt * 5)
+    live.current = motion ? live.current + (load - live.current) * Math.min(1, dt * 2.5) : load
+    state.current = rackAt(live.current)
+    // the return line runs barely warmer than the supply at idle, so it starts out the supply's colour
+    const t = Math.max(0, (state.current.heat - 0.2) / 0.8)
+    m.cooling.warm.emissive.lerpColors(COLD, WARM, t)
+    m.cooling.warmHose.color.lerpColors(COLD, WARM, t)
+    warmFlow.current?.color.lerpColors(COLD, WARM, t)
     s.current += (slide - s.current) * k
     turn.current += (TURN[focus] - turn.current) * Math.min(1, dt * 3)
     if (root.current) root.current.rotation.y = turn.current
@@ -369,7 +398,8 @@ export default function RackModel({ focus, slide, motion }: Props) {
       for (const mat of cats[c]) {
         mat.opacity = (base.get(mat) ?? 1) * dim.current[c]
         const ei = glow.get(mat as THREE.MeshStandardMaterial)
-        if (ei !== undefined) (mat as THREE.MeshStandardMaterial).emissiveIntensity = ei * (1 + 1.2 * lift.current[c])
+        if (ei !== undefined)
+          (mat as THREE.MeshStandardMaterial).emissiveIntensity = ei * (1 + 1.2 * lift.current[c]) * (drive.get(mat)?.() ?? 1)
         // solids stay opaque (and sort cleanly) unless their layer is dimmed
         if (!(mat instanceof THREE.LineBasicMaterial)) {
           const see = dim.current[c] < 0.99
@@ -380,13 +410,15 @@ export default function RackModel({ focus, slide, motion }: Props) {
           }
         }
       }
-      for (const mat of flowMats.current[c]) mat.opacity = dim.current[c]
+      for (const [mat, gain] of flowMats.current[c]) mat.opacity = dim.current[c] * gain()
     }
   })
 
-  const register = (c: Cat) => (mat: THREE.PointsMaterial) => {
-    flowMats.current[c].push(mat)
-  }
+  const register =
+    (c: Cat, gain: () => number = () => 1) =>
+    (mat: THREE.PointsMaterial) => {
+      flowMats.current[c].push([mat, gain])
+    }
 
   const supplyX = -0.58
   const returnX = 0.58
@@ -444,8 +476,10 @@ export default function RackModel({ focus, slide, motion }: Props) {
         size={0.06}
         dot={dot}
         speed={0.35}
+        // traffic follows load; at idle the spine all but stops
+        rate={() => 0.08 + 0.92 * live.current}
         motion={motion}
-        material={register('nvlink')}
+        material={register('nvlink', () => 0.25 + 0.75 * live.current)}
         at={(i, t, out) => {
           const [a, b, c] = spine.curves[(i * 37) % spine.curves.length]
           bez(a, b, c, i % 2 ? t : 1 - t, out)
@@ -474,7 +508,11 @@ export default function RackModel({ focus, slide, motion }: Props) {
         dot={dot}
         speed={0.12}
         motion={motion}
-        material={register('cooling')}
+        // the pumps run at a fixed rate, so load shows up as a hotter return, not faster flow
+        material={(mat) => {
+          warmFlow.current = mat
+          register('cooling', () => 0.3 + 0.7 * state.current.heat)(mat)
+        }}
         at={(_, t, out) => out.set(returnX, H / 2 - t * H, pipeZ)}
       />
 

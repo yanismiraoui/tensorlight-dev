@@ -84,3 +84,51 @@ export const RACK_LAYERS: RackLayer[] = [
     ],
   },
 ]
+
+// ---------------------------------------------------------------------------
+// The load slider. One number, 0 (idle) to 1 (every tensor core busy), and
+// everything the rack shows at that load is a pure function of it.
+//
+// Peaks are NVIDIA's: 720 PFLOPS dense FP4, 130 TB/s NVLink, ~120 kW. The rest
+// are our assumptions, marked est. on the page, because NVIDIA doesn't publish
+// them and secondary sources disagree:
+//  - idle draw is 20% of peak
+//  - draw, NVLink traffic and FP4 throughput all scale linearly with load;
+//    a real job's traffic depends on how it splits the model
+//  - ~85% of the heat leaves through the liquid loop, the rest by air
+//  - the CDU pushes a fixed 180 L/min of water in at 25 °C. Check: at full
+//    load 0.85 × 120 kW = 102 kW, and 102 kW / (3 kg/s × 4.186 kJ/kg·K) = 8.1 K
+// ---------------------------------------------------------------------------
+
+export const RACK_PEAK = { kw: 120, pflops: 720, nvlinkTBs: 130 }
+const IDLE = 0.2
+const LIQUID_SHARE = 0.85
+const FLOW_KG_S = 180 / 60 // 180 L/min of water is 3 kg/s
+const CP_KJ = 4.186
+export const COOLANT_IN_C = 25
+
+export interface RackState {
+  kw: number
+  pflops: number
+  nvlinkTBs: number
+  liquidKw: number
+  coolantOutC: number
+  /** 0..1, how warm the return line is against its full-load rise */
+  heat: number
+}
+
+export function rackAt(load: number): RackState {
+  const l = Math.min(1, Math.max(0, load))
+  const kw = RACK_PEAK.kw * (IDLE + (1 - IDLE) * l)
+  const liquidKw = kw * LIQUID_SHARE
+  const rise = liquidKw / (FLOW_KG_S * CP_KJ)
+  const fullRise = (RACK_PEAK.kw * LIQUID_SHARE) / (FLOW_KG_S * CP_KJ)
+  return {
+    kw,
+    pflops: RACK_PEAK.pflops * l,
+    nvlinkTBs: RACK_PEAK.nvlinkTBs * l,
+    liquidKw,
+    coolantOutC: COOLANT_IN_C + rise,
+    heat: rise / fullRise,
+  }
+}
