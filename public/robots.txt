@@ -1,4 +1,29 @@
+# Default: open to crawlers (including Googlebot and normal search).
 User-agent: *
+Allow: /
+
+# Explicitly allow AI / LLM crawlers. Origin intent for when Cloudflare
+# managed robots.txt / AI Crawl Control is not rewriting this file.
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: Google-CloudVertexBot
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: Diffbot
+User-agent: omgili
+User-agent: cohere-ai
+User-agent: MistralAI-Training
+User-agent: KimiBot
 Allow: /
 
 Sitemap: https://tensorlight.dev/sitemap.xml
