@@ -119,7 +119,7 @@ function variant(html, route, { title, description }) {
     isPartOf: { '@type': 'WebSite', name: 'TensorLight', url: SITE + '/' },
     publisher: { '@type': 'Organization', name: 'TensorLight', url: SITE + '/' },
   }
-  out = out.replace('</head>', `  <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  </head>`)
+  out = out.replace('</head>', `  <script id="ld-article" type="application/ld+json">${JSON.stringify(ld)}</script>\n  </head>`)
   return out
 }
 
