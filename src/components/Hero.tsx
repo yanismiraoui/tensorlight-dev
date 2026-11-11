@@ -21,6 +21,8 @@ export default function Hero() {
 
         <h1 className="hero__title">
           <span className="glitch-line">TENSORLIGHT</span>
+          {/* read as "TENSORLIGHT: how the chips…" by search engines and screen readers */}
+          <span className="sr-only">: </span>
           <span className="hero__title-sub">how the chips behind AI actually work</span>
         </h1>
 

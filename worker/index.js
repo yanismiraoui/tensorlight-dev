@@ -81,14 +81,43 @@ function withAnalytics(request, response, env) {
     .transform(response)
 }
 
+const HOST = 'tensorlight.dev'
+
+/**
+ * One URL per page: https, no trailing slash, no /index.html. Permanent (301)
+ * redirects, so search engines fold any other spelling into the canonical one.
+ * (Static assets' own trailing-slash handling would answer with a 307.)
+ */
+function canonicalRedirect(url) {
+  let path = url.pathname.replace(/\/index\.html$/, '/')
+  if (path.length > 1) path = path.replace(/\/+$/, '')
+  const insecure = url.protocol === 'http:' && url.hostname === HOST
+  if (!insecure && path === url.pathname) return null
+  const to = new URL(url)
+  to.protocol = 'https:'
+  to.pathname = path || '/'
+  return Response.redirect(to.toString(), 301)
+}
+
+/** preview and workers.dev copies of the site stay out of search results */
+function noindexOffHost(url, response) {
+  if (url.hostname === HOST) return response
+  const res = new Response(response.body, response)
+  res.headers.set('x-robots-tag', 'noindex, nofollow')
+  return res
+}
+
 export default {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url)
+    const url = new URL(request.url)
+    const { pathname } = url
     if (pathname === '/api/quote') {
       if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method not allowed' }, 405, { allow: 'GET, HEAD' })
       return quote(request, ctx)
     }
     if (pathname.startsWith('/api/')) return json({ error: 'not found' }, 404)
-    return withAnalytics(request, await env.ASSETS.fetch(request), env)
+    const redirect = canonicalRedirect(url)
+    if (redirect) return redirect
+    return noindexOffHost(url, withAnalytics(request, await env.ASSETS.fetch(request), env))
   },
 }

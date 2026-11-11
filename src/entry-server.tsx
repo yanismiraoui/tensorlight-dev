@@ -23,6 +23,8 @@ import GlossaryIndexPage from './pages/GlossaryIndexPage'
 import GlossaryTermPage from './pages/GlossaryTermPage'
 import { assignIds, sectionLabel, type PageSection } from './lib/sections'
 
+export { headTags, sitemapXml, llmsTxt, ogCard, ROUTES, ogFile } from './lib/seoStatic'
+
 // mirrors the client layout in App.tsx, minus what needs a browser
 function Layout() {
   return (

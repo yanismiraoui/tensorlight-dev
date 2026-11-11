@@ -24,9 +24,13 @@
       "/*",
       "!/assets/*",
       "!/favicon.svg",
+      "!/apple-touch-icon.png",
       "!/og.png",
       "!/robots.txt",
       "!/sitemap.xml",
+      "!/llms.txt",
+      "!/search-index.json",
+      "!/og/*",
       "!/c552808d21be066592e25d7b0aee5923.txt"
     ]
   },

@@ -2059,3 +2059,16 @@ kbd {
 .notice .notice__k {
   font-size: 0.68rem;
 }
+
+/* there for search engines and screen readers, not on screen */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

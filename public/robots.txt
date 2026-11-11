@@ -1,6 +1,7 @@
 # Default: open to crawlers (including Googlebot and normal search).
 User-agent: *
 Allow: /
+Disallow: /api/
 
 # Explicitly allow AI / LLM crawlers. Origin intent for when Cloudflare
 # managed robots.txt / AI Crawl Control is not rewriting this file.
@@ -25,5 +26,6 @@ User-agent: cohere-ai
 User-agent: MistralAI-Training
 User-agent: KimiBot
 Allow: /
+Disallow: /api/
 
 Sitemap: https://tensorlight.dev/sitemap.xml
