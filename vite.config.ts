@@ -36,17 +36,27 @@ function devQuoteApi(): PluginOption {
 // https://vitejs.dev/config/
 // The SSR build (scripts/prerender.mjs) leaves dependencies external, so the
 // vendor chunks only apply to the client build.
+//
+// The 3D engine gets its own two chunks, and React one of its own so it
+// isn't dragged into them: pages without a 3D scene never download either. All CSS stays in one file because the
+// prerendered HTML of every route has to be styled before any JS runs.
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), devQuoteApi()],
   build: {
     target: 'es2020',
+    cssCodeSplit: false,
+    manifest: !isSsrBuild,
     rollupOptions: isSsrBuild
       ? {}
       : {
           output: {
-            manualChunks: {
-              three: ['three'],
-              r3f: ['@react-three/fiber', '@react-three/drei'],
+            manualChunks(id: string) {
+              // named first: a manual chunk also takes its dependencies unless they have a chunk of their own
+              if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react'
+              // Vite's own helpers, which every chunk with a dynamic import needs
+              if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'react'
+              if (id.includes('/node_modules/three/')) return 'three'
+              if (id.includes('/node_modules/@react-three/')) return 'r3f'
             },
           },
         },

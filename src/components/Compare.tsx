@@ -1,19 +1,20 @@
 import { GPUS, COMPARE_ROWS } from '../data/gpus'
 import { Reveal } from './Reveal'
+import { inWords, capital } from '../lib/words'
 
 export default function Compare() {
   return (
     <section id="compare" className="section">
       <div className="section-head">
         <Reveal>
-          <span className="eyebrow">05 — The matrix</span>
+          <span className="eyebrow">The matrix</span>
         </Reveal>
         <Reveal delay={0.05}>
           <h2>Spec for spec.</h2>
         </Reveal>
         <Reveal delay={0.1}>
           <p>
-            Six accelerators, side by side. Note how the recent leaps are about <em>memory</em> and{' '}
+            {capital(inWords(GPUS.length))} accelerators, side by side. Note how the recent leaps are about <em>memory</em> and{' '}
             <em>interconnect</em> as much as raw compute — the model got too big for the chip, so the
             chip grew to meet it.
           </p>

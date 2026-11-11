@@ -11,7 +11,7 @@ export default function NotFound() {
         <h1 className="notfound__code display glitch-line" data-text="404">
           404
         </h1>
-        <h2 className="notfound__title">Signal lost.</h2>
+        <h2 className="notfound__title" data-toc-skip>Signal lost.</h2>
         <p className="notfound__lede">
           There’s nothing wired up at{' '}
           <code className="notfound__path mono">{pathname}</code>. The trace runs off the die — let’s

@@ -28,7 +28,7 @@ export default function DeepDive({ part, onClose }: { part: Part | null; onClose
               CLOSE ✕
             </button>
             <span className="eyebrow">Deep dive</span>
-            <h2 className="drawer__title">{part.name}</h2>
+            <h2 className="drawer__title" data-toc-skip>{part.name}</h2>
 
             <div className="drawer__facts">
               {part.facts.map((f) => (

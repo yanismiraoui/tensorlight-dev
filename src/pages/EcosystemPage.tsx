@@ -6,6 +6,18 @@ import { Gloss } from '../components/Gloss'
 import Sources from '../components/Sources'
 import { SEGMENTS, TRENDS, BOTTLENECKS } from '../data/ecosystem'
 
+// the prerendered page has no animation, so its bars are drawn at full length
+const SSR = typeof window === 'undefined'
+
+// where each layer of the chain is explained in the guide
+const EXPLAINED: Record<string, { to: string; label: string }> = {
+  design: { to: '/lineup', label: 'The lineup' },
+  memory: { to: '/memory', label: 'HBM' },
+  interconnect: { to: '/scaling', label: 'Scaling' },
+  foundry: { to: '/anatomy', label: 'Anatomy' },
+  ip: { to: '/silicon', label: 'Custom silicon' },
+}
+
 export default function EcosystemPage() {
   return (
     <>
@@ -32,6 +44,11 @@ export default function EcosystemPage() {
               <div className="eco-seg__head" style={{ ['--c' as string]: seg.accent }}>
                 <span className="eco-seg__title display">{seg.title}</span>
                 <span className="mono eco-seg__tag">{seg.tagline}</span>
+                {EXPLAINED[seg.id] && (
+                  <Link to={EXPLAINED[seg.id].to} className="xlink mono">
+                    Explained in {EXPLAINED[seg.id].label} →
+                  </Link>
+                )}
               </div>
               <div className="eco-seg__co">
                 {seg.companies.map((c) => (
@@ -108,7 +125,7 @@ export default function EcosystemPage() {
               <div className="bar__track bottleneck__track">
                 <motion.span
                   className="bar__fill bottleneck__fill"
-                  initial={{ width: 0 }}
+                  initial={{ width: SSR ? `${b.severity * 100}%` : 0 }}
                   whileInView={{ width: `${b.severity * 100}%` }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}

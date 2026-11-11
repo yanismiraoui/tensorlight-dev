@@ -1,30 +1,37 @@
 import { Link } from 'react-router-dom'
-import { GUIDE } from '../lib/guide'
+import { GUIDE_GROUPS, stepsIn } from '../lib/guide'
 import { SITE } from '../seo'
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="footer__inner">
-        <div className="footer__top">
+        <div className="footer__top foot__top">
           <div className="footer__brandcol">
             <div className="footer__brand display">
               TENSORLIGHT<span className="footer__brand-sub mono"> // AI GPU FIELD GUIDE</span>
             </div>
-            <p className="footer__note">An interactive teardown of the GPUs behind modern AI.</p>
+            <p className="footer__note">An interactive field guide to the hardware behind modern AI.</p>
+            <Link to="/" className="footer__link">
+              Overview
+            </Link>
           </div>
 
-          <nav className="footer__col" aria-label="Explore">
-            <span className="footer__col-h mono">Explore</span>
-            {GUIDE.map((s) => (
-              <Link key={s.path} to={s.path} className="footer__link">
-                {s.label}
-              </Link>
-            ))}
-          </nav>
+          {GUIDE_GROUPS.map((g) => (
+            <nav key={g.name} className="footer__col" aria-label={g.name}>
+              <span className="footer__col-h mono" style={{ color: g.accent }}>
+                {g.name}
+              </span>
+              {stepsIn(g.name).map((s) => (
+                <Link key={s.path} to={s.path} className="footer__link">
+                  {s.label}
+                </Link>
+              ))}
+            </nav>
+          ))}
 
-          <nav className="footer__col" aria-label="About">
-            <span className="footer__col-h mono">About</span>
+          <nav className="footer__col" aria-label="Reference">
+            <span className="footer__col-h mono">Reference</span>
             <Link to="/glossary" className="footer__link">
               Glossary
             </Link>
@@ -38,8 +45,8 @@ export default function Footer() {
         </div>
 
         <div className="footer__meta mono">
-          <span>NVIDIA · AMD · TSMC · SK hynix</span>
-          <span>Specs current as of {SITE.dataAsOf}</span>
+          <span>Every page shows when its data was last revised</span>
+          <span>Vendor figures are the vendors’ own; estimates are marked</span>
           <span>Not investment advice</span>
           <span>© {new Date().getFullYear()}</span>
         </div>

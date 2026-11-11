@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import StockDetail from '../components/StockDetail'
@@ -8,6 +8,15 @@ import { TICKERS, WATCH, ALL_TICKERS } from '../data/stocks'
 import { getQuotesFor, getExtQuotes, bustCache, isIntraday, RANGES, type Quote, type RangeKey } from '../lib/stocks'
 
 const ALL_SYMBOLS = ALL_TICKERS.map((t) => t.symbol)
+
+// each kind of company on this page sells one part of the machine the guide explains
+const WHY: { who: string; sells: string; to: string; label: string; c: string }[] = [
+  { who: 'GPU designers', sells: 'the chip and the software around it', to: '/lineup', label: 'Lineup', c: 'var(--cyan)' },
+  { who: 'Memory makers', sells: 'HBM, the part that sets tokens per second', to: '/memory', label: 'HBM', c: 'var(--magenta)' },
+  { who: 'Foundries & packaging', sells: 'the die, and the package that joins it to memory', to: '/anatomy', label: 'Anatomy', c: 'var(--violet)' },
+  { who: 'Networking & optics', sells: 'the links that make a rack act like one GPU', to: '/scaling', label: 'Scaling', c: 'var(--lime)' },
+  { who: 'Custom-chip houses', sells: 'accelerators built for one buyer', to: '/silicon', label: 'Silicon', c: 'var(--amber)' },
+]
 const META = Object.fromEntries(ALL_TICKERS.map((t) => [t.symbol, t]))
 
 function Sparkline({ series, up }: { series: number[]; up: boolean }) {
@@ -148,6 +157,21 @@ export default function MarketsPage() {
               ↻
             </button>
           </div>
+        </div>
+
+        <div className="why-money" aria-label="What each kind of company sells">
+          <span className="why-money__k mono">What each of them sells</span>
+          <ul className="why-money__list">
+            {WHY.map((w) => (
+              <li key={w.who} style={{ ['--c' as string]: w.c }}>
+                <strong>{w.who}</strong>
+                <span>{w.sells}</span>
+                <Link to={w.to} className="xlink mono">
+                  {w.label} →
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="markets__grid">

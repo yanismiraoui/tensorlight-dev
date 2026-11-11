@@ -3,6 +3,7 @@ import { LLMS, type LlmSpec } from '../data/llms'
 import { DEVICES, SEGMENT_COLOR, type Device } from '../data/hardware'
 import { estimate, kvBytesPerUser, WEIGHT_PRECS, KV_PRECS, ETA_BW, ETA_C, type Estimate } from '../lib/llmfit'
 import { logScale, logSlider, logTicks, fmtCompact, clamp, placeLabels } from '../lib/viz'
+import { numParam } from '../lib/urlState'
 import '../styles/models.css'
 
 // Pick a model, a precision, a context and a number of users; every device in
@@ -25,6 +26,36 @@ const fmtPerM = (v: number) => (v < 0.1 ? `$${v.toFixed(3)}` : v < 10 ? `$${v.to
 
 type Segment = 'all' | 'datacenter' | 'personal'
 type SortKey = 'speed' | 'throughput' | 'cost' | 'perM'
+const SORTS: SortKey[] = ['speed', 'throughput', 'cost', 'perM']
+
+/** the calculator's state, as it appears in the query string (so a setup can be shared as a link) */
+export const FIT_DEFAULTS = { m: 'gpt-oss-120b', w: 'native', kv: 'fp8', ctx: '32768', users: '1', seg: 'all', sort: 'speed' }
+export type FitQuery = typeof FIT_DEFAULTS
+
+// Four ways in, for someone who doesn't know which knob to turn first.
+const ASKS: { q: string; patch: Partial<FitQuery>; look: string }[] = [
+  {
+    q: 'What can I run on my desk?',
+    patch: { m: 'gpt-oss-120b', w: 'native', ctx: '32768', users: '1', seg: 'personal', sort: 'speed' },
+    look: 'A 117B model that ships in 4-bit is 65 GB, so it fits in one big desk-side machine. Look at the tok/s column: it follows each machine’s memory bandwidth, not its price.',
+  },
+  {
+    q: 'What does a trillion parameters need?',
+    patch: { m: 'kimi-k2-6', w: 'native', ctx: '32768', users: '1', seg: 'all', sort: 'cost' },
+    look: 'Nearly 600 GB of weights. Count the chips in the Setup column: memory capacity decides how many you buy before speed even comes up.',
+  },
+  {
+    q: 'What changes with 256 people at once?',
+    patch: { users: '256', seg: 'datacenter', sort: 'perM' },
+    look: 'Each person gets fewer tok/s, but the same weight read now serves 256 answers, so the cost per million tokens collapses. That is why serving is batched.',
+  },
+  {
+    q: 'What does a long context cost?',
+    patch: { ctx: '1048576', users: '32', seg: 'datacenter', sort: 'throughput' },
+    look: 'The magenta part of each memory bar is KV cache. At full context it can outgrow the weights, and chips drop into “Doesn’t fit” one by one.',
+  },
+]
+const TOP_ROWS = 5
 
 interface Row {
   dev: Device
@@ -35,20 +66,32 @@ const W = 760
 const H = 360
 const PAD = { top: 20, right: 24, bottom: 52, left: 64 }
 
-export default function ModelFit({ modelId, setModelId }: { modelId: string; setModelId: (id: string) => void }) {
-  const [precId, setPrecId] = useState('native')
-  const [kvId, setKvId] = useState('fp8')
-  const [ctxPick, setCtx] = useState(32768)
-  const [users, setUsers] = useState(1)
-  const [segment, setSegment] = useState<Segment>('all')
-  const [sort, setSort] = useState<SortKey>('speed')
+export default function ModelFit({ q, set }: { q: FitQuery; set: (patch: Partial<FitQuery>) => void }) {
   const [hover, setHover] = useState<string | null>(null)
+  // the prerendered page lists every row; in the browser the long tail is one click away
+  const [allRows, setAllRows] = useState(typeof window === 'undefined')
 
-  const m = LLMS.find((x) => x.id === modelId) ?? LLMS[0]
-  const p = WEIGHT_PRECS.find((x) => x.id === precId) ?? WEIGHT_PRECS[0]
-  const kv = KV_PRECS.find((x) => x.id === kvId) ?? KV_PRECS[1]
-  const ctx = Math.min(ctxPick, m.maxContext)
+  // everything else comes from the query string, so validate it
+  const m = LLMS.find((x) => x.id === q.m) ?? LLMS.find((x) => x.id === FIT_DEFAULTS.m) ?? LLMS[0]
+  const p = WEIGHT_PRECS.find((x) => x.id === q.w) ?? WEIGHT_PRECS[0]
+  const kv = KV_PRECS.find((x) => x.id === q.kv) ?? KV_PRECS[1]
+  const modelId = m.id
+  const precId = p.id
+  const kvId = kv.id
   const ctxMin = Math.min(1024, m.maxContext)
+  const ctx = clamp(numParam(q.ctx, 32768, 1, 1e8), ctxMin, m.maxContext)
+  const users = Math.round(numParam(q.users, 1, 1, 1024))
+  const segment: Segment = q.seg === 'datacenter' || q.seg === 'personal' ? q.seg : 'all'
+  const sort: SortKey = SORTS.find((x) => x === q.sort) ?? 'speed'
+
+  const setModelId = (id: string) => set({ m: id })
+  const setPrecId = (id: string) => set({ w: id })
+  const setKvId = (id: string) => set({ kv: id })
+  const setCtx = (v: number) => set({ ctx: String(v) })
+  const setUsers = (v: number) => set({ users: String(v) })
+  const setSegment = (v: Segment) => set({ seg: v })
+  const setSort = (v: SortKey) => set({ sort: v })
+  const asked = ASKS.find((a) => (Object.keys(a.patch) as (keyof FitQuery)[]).every((k) => q[k] === a.patch[k]))
 
   const rows: Row[] = useMemo(
     () =>
@@ -93,8 +136,35 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
   const fastest = [...fits].sort((a, b) => b.e.perUser - a.e.perUser)[0]
   const cheapest = [...fits].filter((r) => r.e.costUSD != null).sort((a, b) => a.e.costUSD! - b.e.costUSD!)[0]
 
+  const shownFits = allRows ? fits : fits.slice(0, TOP_ROWS)
+  const showNo = allRows || fits.length === 0
+  const hidden = fits.length - shownFits.length + (showNo ? 0 : nofit.length)
+
   return (
     <div className="viz panel ticks fit" id="fit">
+      {/* ---- ways in ---- */}
+      <div className="ask">
+        <span className="ask__k mono">Start with a question</span>
+        <div className="ask__row" role="group" aria-label="Example questions">
+          {ASKS.map((a) => (
+            <button key={a.q} className={`ask__btn ${a === asked ? 'ask__btn--on' : ''}`} aria-pressed={a === asked} onClick={() => set(a.patch)}>
+              {a.q}
+            </button>
+          ))}
+        </div>
+        <p className="ask__look" aria-live="polite">
+          {asked ? (
+            <>
+              <span className="mono">What to look at</span> {asked.look}
+            </>
+          ) : (
+            <>
+              <span className="mono">Or build your own</span> Every control below updates the link in your address bar, so a setup can be shared.
+            </>
+          )}
+        </p>
+      </div>
+
       {/* ---- model ---- */}
       <div className="fit__model">
         <label className="estimator__field">
@@ -414,7 +484,7 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
             </tr>
           </thead>
           <tbody>
-            {fits.map(({ dev, e }) => {
+            {shownFits.map(({ dev, e }) => {
               const wPct = (e.weightsGB / e.capacityGB) * 100
               const kPct = (e.kvGB / e.capacityGB) * 100
               return (
@@ -465,14 +535,14 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
                 </tr>
               )
             })}
-            {nofit.length > 0 && (
+            {showNo && nofit.length > 0 && (
               <tr className="fit__divider">
                 <td colSpan={8} className="mono">
                   Doesn’t fit
                 </td>
               </tr>
             )}
-            {nofit.map(({ dev, e }) => (
+            {(showNo ? nofit : []).map(({ dev, e }) => (
               <tr key={dev.id} className="fit__no">
                 <th scope="row">
                   <span className="fit__dev">
@@ -489,6 +559,13 @@ export default function ModelFit({ modelId, setModelId }: { modelId: string; set
           </tbody>
         </table>
       </div>
+      {(hidden > 0 || (allRows && fits.length > TOP_ROWS)) && (
+        <button className="more-rows mono" onClick={() => setAllRows(!allRows)} aria-expanded={allRows}>
+          {allRows
+            ? `Show only the top ${TOP_ROWS}`
+            : `Show all ${fits.length} that fit${nofit.length ? ` · ${nofit.length} that don’t` : ''}`}
+        </button>
+      )}
 
       <p className="estimator__foot mono">
         Estimates, not benchmarks: decode time per token = max(bytes read ÷ {ETA_BW * 100}% of peak bandwidth, FLOPs ÷ {ETA_C * 100}% of peak compute) plus a fixed

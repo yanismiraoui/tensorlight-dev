@@ -8,6 +8,7 @@ import { StaticRouter, Routes, Route, Outlet } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import PageNav from './components/PageNav'
+import PageOutro from './components/PageOutro'
 import Home from './pages/Home'
 import AnatomyPage from './pages/AnatomyPage'
 import MemoryPage from './pages/MemoryPage'
@@ -20,20 +21,28 @@ import EcosystemPage from './pages/EcosystemPage'
 import MarketsPage from './pages/MarketsPage'
 import GlossaryIndexPage from './pages/GlossaryIndexPage'
 import GlossaryTermPage from './pages/GlossaryTermPage'
+import { assignIds, sectionLabel, type PageSection } from './lib/sections'
 
+// mirrors the client layout in App.tsx, minus what needs a browser
 function Layout() {
   return (
     <main>
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
       <div className="backdrop" />
       <Nav />
-      <Outlet />
+      <div id="content" tabIndex={-1}>
+        <Outlet />
+      </div>
+      <PageOutro />
       <PageNav />
       <Footer />
     </main>
   )
 }
 
-export function render(path: string): string {
+function page(path: string): string {
   return renderToString(
     <StaticRouter location={path}>
       <Routes>
@@ -54,4 +63,41 @@ export function render(path: string): string {
       </Routes>
     </StaticRouter>,
   )
+}
+
+const H2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/g
+const ENTITIES: Record<string, string> = { '&#x27;': "'", '&quot;': '"', '&amp;': '&', '&lt;': '<', '&gt;': '>' }
+const plain = (html: string) =>
+  html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#x27;|&quot;|&amp;|&lt;|&gt;/g, (e) => ENTITIES[e])
+const attr = (attrs: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(attrs)?.[1]
+
+/**
+ * Renders a route twice: once to find its sections (the h2s), then again so
+ * the page intro can list them. Each heading gets the same id the browser
+ * would give it (components/PageMap.tsx), so #links work before JS runs.
+ */
+export function render(path: string): { html: string; sections: PageSection[] } {
+  globalThis.__TL_SECTIONS__ = {}
+  const draft = page(path)
+
+  const heads: { id: string; text: string }[] = []
+  for (const m of draft.matchAll(H2)) {
+    if (/\bdata-toc-skip\b/.test(m[1])) continue
+    const toc = attr(m[1], 'data-toc')
+    heads.push({ id: attr(m[1], 'id') ?? '', text: toc !== undefined ? plain(toc) : sectionLabel(plain(m[2])) })
+  }
+  const ids = assignIds(heads, (id) => draft.includes(`id="${id}"`))
+  const sections = heads.map((h, i) => ({ id: ids[i], label: h.text }))
+  globalThis.__TL_SECTIONS__ = { [path]: sections }
+
+  let i = 0
+  const html = page(path).replace(H2, (whole, attrs: string) => {
+    if (/\bdata-toc-skip\b/.test(attrs)) return whole
+    const id = ids[i++]
+    return /\bid="/.test(attrs) ? whole : whole.replace('<h2', `<h2 id="${id}"`)
+  })
+  return { html, sections }
 }
