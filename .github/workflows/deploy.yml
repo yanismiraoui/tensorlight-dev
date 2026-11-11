@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: ${{ fromJSON(vars.RUNS_ON || '"boat"') }}
     # the shared Hetzner box runs one CI job at a time across repos (a
     # job-started hook waits up to 40 min for a turn), so leave room to queue
     timeout-minutes: 60
@@ -50,7 +50,7 @@ jobs:
           cache: npm
       - name: Install
         if: steps.creds.outputs.skip != 'true'
-        run: npm ci
+        run: npm ci || npm ci
       - name: Build
         if: steps.creds.outputs.skip != 'true'
         run: npm run build

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useTour } from '../lib/useTour'
 import TourHint from './TourHint'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../lib/useReducedMotion'
 
 // Ring all-reduce, step by step. Each of N GPUs splits its gradient into N
 // chunks. Reduce-scatter (N − 1 steps): GPU g sends chunk (g − t) mod N to its

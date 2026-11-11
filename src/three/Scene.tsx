@@ -1,7 +1,7 @@
 import { Suspense, useEffect, type MutableRefObject } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { View, Sparkles } from '@react-three/drei'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../lib/useReducedMotion'
 import * as THREE from 'three'
 
 /**

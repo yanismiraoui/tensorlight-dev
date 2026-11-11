@@ -6,6 +6,7 @@ import GpuModel from '../three/GpuModel'
 import { Stage } from '../three/Scene'
 import { BY_VENDOR, GPU_FORM, type Vendor } from '../data/gpus'
 import { Reveal } from './Reveal'
+import { useCanvas } from '../lib/canvasGate'
 import { Gloss } from './Gloss'
 
 const META: Record<Vendor, { num: string; blurb: string; line: string }> = {
@@ -25,6 +26,7 @@ const META: Record<Vendor, { num: string; blurb: string; line: string }> = {
 
 export default function VendorShowcase({ vendor }: { vendor: Vendor }) {
   const reduce = useReducedMotion()
+  useCanvas()
   const gpus = BY_VENDOR[vendor]
   const meta = META[vendor]
   const id = vendor.toLowerCase()
@@ -156,7 +158,7 @@ export default function VendorShowcase({ vendor }: { vendor: Vendor }) {
                       <motion.span
                         className="bar__fill"
                         style={{ background: gpu.accent, boxShadow: `0 0 12px ${gpu.accent}` }}
-                        initial={{ width: 0 }}
+                        initial={{ width: typeof window === 'undefined' ? `${Math.min(100, (s.bar ?? 0) * 100)}%` : 0 }}
                         animate={{ width: `${Math.min(100, (s.bar ?? 0) * 100)}%` }}
                         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                       />

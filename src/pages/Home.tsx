@@ -1,7 +1,8 @@
 import Hero from '../components/Hero'
 import WhatIsGpu from '../components/WhatIsGpu'
 import MatmulTiles from '../components/MatmulTiles'
-import SplatShowcase from '../components/SplatShowcase'
+import NumbersStrip from '../components/NumbersStrip'
+import ScaleLadder from '../components/ScaleLadder'
 import ExploreHub from '../components/ExploreHub'
 
 export default function Home() {
@@ -10,7 +11,8 @@ export default function Home() {
       <Hero />
       <WhatIsGpu />
       <MatmulTiles />
-      <SplatShowcase />
+      <NumbersStrip />
+      <ScaleLadder />
       <ExploreHub />
     </>
   )

@@ -6,6 +6,7 @@ import ParallelismPlanner from '../components/ParallelismPlanner'
 import PipelineBubble from '../components/PipelineBubble'
 import RingAllReduce from '../components/RingAllReduce'
 import RackExplorer from '../components/RackExplorer'
+import TryThis from '../components/TryThis'
 import Sources from '../components/Sources'
 import { PARALLELISM, FABRICS } from '../data/scaling'
 
@@ -43,6 +44,13 @@ export default function ScalingPage() {
         <Reveal delay={0.12}>
           <RackExplorer />
         </Reveal>
+        <TryThis
+          items={[
+            { k: 'Try this', text: 'Drag the load from IDLE to FULL. Draw climbs to 120 kW and the coolant comes out hotter: almost every watt that goes in leaves as heat the liquid loop has to carry away.' },
+            { k: 'Then this', text: 'Pick NVLink spine. More than 5,000 copper cables run up the back so that any GPU can reach any other at 1.8 TB/s, with no optics in between.' },
+            { k: 'Why it matters', text: 'One GPU reads its own memory at 8 TB/s but talks to its neighbours at 1.8. The rack is built to keep that gap small, because past one chip the wiring is the speed limit.' },
+          ]}
+        />
       </section>
 
       {/* scaling laws + estimator */}
@@ -193,6 +201,13 @@ export default function ScalingPage() {
         <Reveal delay={0.12}>
           <PipelineBubble />
         </Reveal>
+        <TryThis
+          items={[
+            { k: 'Try this', text: 'Set micro-batches to 1. With four stages, three of every four GPU-slots are empty: the line fills and drains for one batch.' },
+            { k: 'Then this', text: 'Raise micro-batches to 16. The gaps at the corners stay the same size, but they are now a small share of a much longer step.' },
+            { k: 'The catch', text: 'Add stages and the bubble grows back. Every micro-batch in flight also holds its activations in memory until the backward pass reaches it.' },
+          ]}
+        />
       </section>
 
       {/* interconnect */}
@@ -221,6 +236,13 @@ export default function ScalingPage() {
         <Reveal delay={0.12}>
           <RingAllReduce />
         </Reveal>
+        <TryThis
+          items={[
+            { k: 'Try this', text: 'Step through one pass. In the first phase every GPU hands a chunk to its neighbour and adds what arrives; in the second the finished sums travel round the ring.' },
+            { k: 'Then this', text: 'Add GPUs and watch “Sent per GPU”. It creeps toward twice the gradient size and stops: a ring never ships everything to one place.' },
+            { k: 'Why it matters', text: 'Every link in the ring carries traffic at the same time, so the slowest link sets the pace of the whole step. That is why the fabric below matters.' },
+          ]}
+        />
 
         <div className="fabric-grid" style={{ marginTop: '1rem' }}>
           {FABRICS.map((f, i) => (

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTour } from '../lib/useTour'
 import TourHint from './TourHint'
-import { useReducedMotion } from 'framer-motion'
+import TryThis from './TryThis'
+import { useReducedMotion } from '../lib/useReducedMotion'
 import { Reveal } from './Reveal'
 import { Gloss } from './Gloss'
 
@@ -80,7 +81,7 @@ export default function MatmulTiles() {
     <section id="matmul" className="section">
       <div className="section-head">
         <Reveal>
-          <span className="eyebrow">02 — Why matrices</span>
+          <span className="eyebrow">Why matrices</span>
         </Reveal>
         <Reveal delay={0.05}>
           <h2>
@@ -272,6 +273,13 @@ export default function MatmulTiles() {
           <TourHint tour={tour} idle="Pick a tile size, play or step" className="tour-hint--inline" />
         </div>
       </Reveal>
+      <TryThis
+        items={[
+          { k: 'Try this', text: 'Pick 2 × 2 tiles and press play. Sixty-four SMs each work on a tiny tile, and every value they load is used only twice.' },
+          { k: 'Then this', text: 'Switch to 8 × 8. Four SMs now do the same multiply-adds, but “Values fetched from memory” drops to a quarter: each loaded value feeds eight results.' },
+          { k: 'Why it matters', text: 'The arithmetic never changed, only the traffic to memory did. That is the whole guide in one picture: speed is set by how few bytes you have to move.' },
+        ]}
+      />
     </section>
   )
 }

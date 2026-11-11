@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import { Gloss } from '../components/Gloss'
-import ModelFit from '../components/ModelFit'
+import ModelFit, { FIT_DEFAULTS } from '../components/ModelFit'
+import { useUrlParams } from '../lib/urlState'
 import Sources from '../components/Sources'
 import { LLMS } from '../data/llms'
 import { kvBytesPerUser } from '../lib/llmfit'
@@ -14,11 +15,23 @@ const fmtB = (b: number) => (b >= 1000 ? `${(b / 1000).toFixed(b % 1000 ? 1 : 0)
 const fmtGB = (gb: number) =>
   gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : gb >= 10 ? `${Math.round(gb)} GB` : gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(gb * 1000)} MB`
 
+// the catalog opens on the best-rated models (still in size order); the rest are one click away
+const SHORT_LIST = 8
+const BEST = new Set(
+  [...LLMS]
+    .sort((a, b) => (b.index ?? 0) - (a.index ?? 0))
+    .slice(0, SHORT_LIST)
+    .map((m) => m.id),
+)
+
 export default function ModelsPage() {
-  const [modelId, setModelId] = useState('gpt-oss-120b')
+  const [q, setQ] = useUrlParams(FIT_DEFAULTS)
+  // the prerendered page lists every model; in the browser, the best-rated few come first
+  const [allModels, setAllModels] = useState(typeof window === 'undefined')
+  const listed = allModels ? LLMS : LLMS.filter((m) => BEST.has(m.id))
 
   const pick = (id: string) => {
-    setModelId(id)
+    setQ({ m: id })
     document.getElementById('fit')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
@@ -51,7 +64,7 @@ export default function ModelsPage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <ModelFit modelId={modelId} setModelId={setModelId} />
+          <ModelFit q={q} set={setQ} />
         </Reveal>
       </section>
 
@@ -173,7 +186,7 @@ export default function ModelsPage() {
                 </tr>
               </thead>
               <tbody>
-                {LLMS.map((m) => (
+                {listed.map((m) => (
                   <tr key={m.id}>
                     <th scope="row">
                       <button className="catalog__name" onClick={() => pick(m.id)}>
@@ -199,6 +212,9 @@ export default function ModelsPage() {
                 ))}
               </tbody>
             </table>
+            <button className="more-rows mono" onClick={() => setAllModels(!allModels)} aria-expanded={allModels}>
+              {allModels ? `Show only the ${SHORT_LIST} best-rated` : `Showing the ${SHORT_LIST} best-rated · show all ${LLMS.length}`}
+            </button>
           </div>
         </Reveal>
       </section>

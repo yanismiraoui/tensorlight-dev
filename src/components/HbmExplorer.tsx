@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../lib/useReducedMotion'
 import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import HbmStack from '../three/HbmStack'
 import { Stage, FitToView } from '../three/Scene'
 import { HBM_GENS, HBM_MODEL, stackAt } from '../data/hbm'
 import { useTour } from '../lib/useTour'
+import { useCanvas } from '../lib/canvasGate'
 import TourHint from './TourHint'
 import '../styles/hbm-explorer.css'
 
@@ -27,6 +28,7 @@ const fmtBW = (gbs: number) => (gbs >= 1000 ? `${(gbs / 1000).toFixed(2)} TB/s` 
 /** One HBM stack per generation, every number worked out from four published inputs. */
 export default function HbmExplorer() {
   const reduce = useReducedMotion()
+  useCanvas()
   const [gen, setGen] = useState(3)
   const [explode, setExplode] = useState(0.5)
   const tour = useTour(

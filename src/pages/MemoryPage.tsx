@@ -4,10 +4,14 @@ import { Reveal } from '../components/Reveal'
 import Sources from '../components/Sources'
 import { Gloss } from '../components/Gloss'
 import HbmExplorer from '../components/HbmExplorer'
+import TryThis from '../components/TryThis'
 import Roofline, { RidgeBars } from '../components/Roofline'
 import { HBM_GENS, HBM_MAKERS, HBM_FACTS, HBM_LAYERS, WALL } from '../data/hbm'
 
 const MAX_BW = 2.0 // HBM4 per-stack TB/s, used to scale bars
+
+// the prerendered page has no animation, so its bars are drawn at full length
+const SSR = typeof window === 'undefined'
 
 export default function MemoryPage() {
   return (
@@ -21,6 +25,13 @@ export default function MemoryPage() {
       {/* hero: 3D stack + facts */}
       <section className="section">
         <HbmExplorer />
+        <TryThis
+          items={[
+            { k: 'Try this', text: 'Step from HBM2 to HBM4 and count the bright lines. Each one is 64 bits of bus, and the pulses on them speed up with the pin rate. Bandwidth is those two numbers multiplied.' },
+            { k: 'Then this', text: 'Drag the slider to APART. The vertical lines are TSVs: holes drilled through every die, so data drops straight down the stack instead of out to an edge.' },
+            { k: 'Why it matters', text: 'Watch “Read every byte once”. It barely moves across a decade, because capacity grew as fast as bandwidth. That fixed toll is paid on every token.' },
+          ]}
+        />
         <div className="hbm-hero__facts hbm-hero__facts--row">
           {HBM_FACTS.map((f, i) => (
             <Reveal key={f.k} delay={0.05 * i} className="hbm-fact panel ticks">
@@ -89,7 +100,7 @@ export default function MemoryPage() {
                   <motion.span
                     className="bar__fill"
                     style={{ background: g.accent, boxShadow: `0 0 12px ${g.accent}` }}
-                    initial={{ width: 0 }}
+                    initial={{ width: SSR ? `${(g.perStackTBs / MAX_BW) * 100}%` : 0 }}
                     whileInView={{ width: `${(g.perStackTBs / MAX_BW) * 100}%` }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -137,7 +148,7 @@ export default function MemoryPage() {
                 <motion.span
                   className="bar__fill"
                   style={{ background: i === 0 ? 'var(--cyan)' : 'var(--magenta)', boxShadow: `0 0 12px ${i === 0 ? 'var(--cyan)' : 'var(--magenta)'}` }}
-                  initial={{ width: 0 }}
+                  initial={{ width: SSR ? `${w.frac * 100}%` : 0 }}
                   whileInView={{ width: `${w.frac * 100}%` }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}

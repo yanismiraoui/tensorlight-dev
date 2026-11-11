@@ -49,6 +49,22 @@ npm run build    # production build to dist/
 npm run preview  # serve the build
 ```
 
+## Search and sharing
+
+Every page's title, description, canonical URL, share card and structured
+data come from one place, `src/seo.ts`. The build (`scripts/prerender.mjs`)
+writes them into each page's static HTML along with its rendered content, and
+generates `sitemap.xml`, `llms.txt` and a noindexed `404.html`;
+`src/components/Seo.tsx` keeps the head in step during in-app navigation.
+
+Share cards live in `public/og/` and are drawn from page data with a local
+Chrome. Redraw them after adding a page or changing a page's headline or
+thesis (the build fails if a page has no card):
+
+```bash
+npx vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/og-images.mjs
+```
+
 ## Visual regression helpers
 
 `shot.mjs` and `interact.mjs` drive headless Chrome (via `puppeteer-core`) to screenshot

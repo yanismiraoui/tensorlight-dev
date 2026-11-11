@@ -1,10 +1,18 @@
-// Per-route SEO metadata + site constants.
+// What search engines and link previews see for each page, in one place. The
+// build bakes it into every page's static HTML (lib/seoStatic.ts, run from
+// scripts/prerender.mjs) and components/Seo.tsx applies the same tags when the
+// visitor moves between pages in the browser.
+
+import { LESSONS } from './data/lessons'
+import { guideStep } from './lib/guide'
 
 export const SITE = {
   name: 'TensorLight',
   url: 'https://tensorlight.dev',
   ogImage: 'https://tensorlight.dev/og.png',
   tagline: 'The Anatomy of the AI GPU',
+  description:
+    'An interactive 3D guide to how AI GPUs work: tensor cores, HBM, inference, training at scale, which model fits which GPU, and the companies behind the chips.',
   author: 'Yanis Miraoui',
   authorUrl: 'https://github.com/yanismiraoui',
   /** When the specs/dataset were last reviewed — shown in the footer & sources. */
@@ -21,7 +29,7 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/': {
     title: 'TensorLight — The Anatomy of the AI GPU',
     description:
-      "An interactive 3D field guide to the GPUs behind modern AI: how they work, the NVIDIA & AMD datacenter lineup, the HBM memory wall, and live markets.",
+      'An interactive 3D guide to how AI GPUs work: tensor cores, HBM, inference, training at scale, which model fits which GPU, and the companies behind the chips.',
   },
   '/anatomy': {
     title: 'GPU Anatomy — Teardown of an AI Accelerator | TensorLight',
@@ -31,15 +39,15 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/memory': {
     title: 'HBM Explained — High-Bandwidth Memory for AI | TensorLight',
     description:
-      'Why memory is the wall for AI. HBM2 → HBM4 generations, per-stack bandwidth, and the SK hynix / Micron / Samsung supply story behind every accelerator.',
+      'Why memory is the wall for AI. HBM2 to HBM4 generations, per-stack bandwidth, and the SK hynix / Micron / Samsung supply story behind every accelerator.',
   },
   '/lineup': {
-    title: 'NVIDIA vs AMD AI GPUs — A100, H100, H200, GB200, MI300X | TensorLight',
+    title: 'NVIDIA vs AMD AI GPUs: H100, H200, GB200, MI300X | TensorLight',
     description:
-      'The datacenter GPU lineup compared spec for spec: NVIDIA A100, H100, H200 and GB200 (Grace Blackwell) versus AMD Instinct MI300X and MI325X.',
+      'The datacenter GPU lineup compared spec for spec: NVIDIA A100, H100, H200, GB200 and Rubin versus AMD Instinct MI300X, MI325X, MI355X and MI400.',
   },
   '/scaling': {
-    title: 'Training at Scale — Parallelism, Networking & Scaling Laws | TensorLight',
+    title: 'Training at Scale — Parallelism & Scaling Laws | TensorLight',
     description:
       'How thousands of GPUs train one model: data, tensor, pipeline and expert parallelism, NVLink vs InfiniBand fabrics, Chinchilla scaling laws and MFU.',
   },
@@ -69,9 +77,9 @@ export const PAGE_SEO: Record<string, PageMeta> = {
       'Live stock trends across the AI silicon stack: GPU designers, HBM memory makers, foundries, interconnect and IP, plus smaller names on the radar.',
   },
   '/glossary': {
-    title: 'Glossary — AI GPU Terms | TensorLight',
+    title: 'AI GPU Glossary — Hardware Terms A to Z | TensorLight',
     description:
-      'Short definitions of Streaming Multiprocessor, Tensor Core, tiling and HBM, each linking to the TensorLight section that shows the idea in action.',
+      'Plain-English definitions of AI hardware jargon, A to Z: HBM, CoWoS, NVLink, KV cache, tensor parallelism, MFU and more, each linked to where the guide shows it.',
   },
   '/glossary/streaming-multiprocessor': {
     title: 'Streaming Multiprocessor — GPU Building Block | TensorLight',
@@ -81,7 +89,7 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/glossary/tensor-core': {
     title: 'Tensor Core — Matrix Multiply Engine | TensorLight',
     description:
-      'What a Tensor Core is: a dedicated unit that computes a small matrix multiply-accumulate every clock — the engine behind AI TFLOPS, shown in TensorLight’s anatomy and matmul demos.',
+      'What a Tensor Core is: the GPU unit that does a small matrix multiply-accumulate every clock, the engine behind AI TFLOPS. See it in TensorLight’s 3D demos.',
   },
   '/glossary/tiling': {
     title: 'Tiling — GPU Matrix Tiles Explained | TensorLight',
@@ -100,8 +108,49 @@ export const NOT_FOUND_META: PageMeta = {
   description: 'That page is off the map. Head back to the AI GPU field guide.',
 }
 
+/** Every page we serve and want indexed, in the order the sitemap lists them. */
+export const ROUTES = Object.keys(PAGE_SEO)
+
 /** True for routes we actually serve — unknown paths render the 404 + noindex. */
 export const isKnownPath = (path: string): boolean => path in PAGE_SEO
 
-export const pageMeta = (path: string): PageMeta =>
-  PAGE_SEO[path] ?? (isKnownPath(path) ? PAGE_SEO['/'] : NOT_FOUND_META)
+export const pageMeta = (path: string): PageMeta => PAGE_SEO[path] ?? NOT_FOUND_META
+
+export const canonicalUrl = (path: string) => SITE.url + (path === '/' ? '/' : path)
+
+/** The page title without the " | TensorLight" suffix. */
+export const shortTitle = (path: string) => pageMeta(path).title.split(' | ')[0]
+
+/** The share card for a page (scripts/og-images.mjs draws them into public/og/). */
+export const OG_SIZE = { width: 1200, height: 630 }
+export const ogFile = (path: string) => (path === '/' ? 'home' : path.slice(1).replace(/\//g, '-'))
+export const ogImage = (path: string) => (isKnownPath(path) ? `${SITE.url}/og/${ogFile(path)}.png` : SITE.ogImage)
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** "November 2026" -> "2026-11" */
+const isoMonth = (s: string) => {
+  const [m, y] = s.split(' ')
+  const i = MONTHS.indexOf(m)
+  return i < 0 || !/^\d{4}$/.test(y) ? undefined : `${y}-${String(i + 1).padStart(2, '0')}`
+}
+const NEWEST = Object.values(LESSONS)
+  .map((l) => isoMonth(l.updated))
+  .filter((d): d is string => !!d)
+  .sort()
+  .at(-1)
+
+/**
+ * When a page's content was last revised, as "YYYY-MM": the month its data
+ * files last changed (data/lessons.ts). Pages without a lesson of their own
+ * (home, glossary) take the newest of all, since they summarise every page.
+ */
+export const lastRevised = (path: string): string | undefined => {
+  const own = LESSONS[path]?.updated
+  return (own && isoMonth(own)) || NEWEST
+}
+
+/** What the share card shows, in words, for screen readers and previews. */
+export const ogAlt = (path: string) => {
+  const step = guideStep(path)
+  return step && path !== '/' ? `TensorLight, ${step.label}: ${step.thesis}` : `TensorLight: ${shortTitle(path)}`
+}

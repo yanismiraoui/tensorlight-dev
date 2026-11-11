@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../lib/useReducedMotion'
 import { useTour } from '../lib/useTour'
 import TourHint from './TourHint'
 import { ACCELERATORS, VENDOR_COLOR, type Accelerator } from '../data/accelerators'

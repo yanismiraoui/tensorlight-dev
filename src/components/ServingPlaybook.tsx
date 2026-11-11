@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Reveal } from './Reveal'
 import { Gloss } from './Gloss'
 import { PLAYS, PLAY_GROUPS, PLAYBOOK_FURTHER_READING, type Play, type PlayGroupId } from '../data/playbook'
+import { useUrlParams } from '../lib/urlState'
 import '../styles/playbook.css'
 
 // The serving playbook: techniques grouped by what they attack. On a wide
@@ -123,6 +124,8 @@ function Further() {
   )
 }
 
+const PB_DEFAULTS = { play: PLAYS[0].id, attack: 'all' }
+
 /** Static, fully expanded version for the build-time prerender. */
 function StaticPlaybook() {
   return (
@@ -149,10 +152,14 @@ function StaticPlaybook() {
 
 export default function ServingPlaybook() {
   const narrow = useNarrow()
-  const [filter, setFilter] = useState<PlayGroupId | 'all'>('all')
-  const [sel, setSel] = useState<string>(PLAYS[0].id)
-  // on a phone everything starts closed; on desktop the panel always shows one
-  const [open, setOpen] = useState(false)
+  // which technique and which filter live in the query string, so a technique can be linked to
+  const [q, setQ] = useUrlParams(PB_DEFAULTS)
+  const filter: PlayGroupId | 'all' = PLAY_GROUPS.find((g) => g.id === q.attack)?.id ?? 'all'
+  const sel = PLAYS.some((p) => p.id === q.play) ? q.play : PLAYS[0].id
+  const setFilter = (f: PlayGroupId | 'all') => setQ({ attack: f })
+  const setSel = (id: string) => setQ({ play: id })
+  // on a phone everything starts closed (unless the link names a technique); on desktop the panel always shows one
+  const [open, setOpen] = useState(() => sel !== PLAYS[0].id)
   const uid = useId()
 
   if (typeof window === 'undefined') return <StaticPlaybook />

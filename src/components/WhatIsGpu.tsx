@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Reveal } from './Reveal'
 
 export default function WhatIsGpu() {
@@ -5,7 +6,7 @@ export default function WhatIsGpu() {
     <section id="what" className="section">
       <div className="section-head">
         <Reveal>
-          <span className="eyebrow">01 — First principles</span>
+          <span className="eyebrow">First principles</span>
         </Reveal>
         <Reveal delay={0.05}>
           <h2>
@@ -64,15 +65,18 @@ export default function WhatIsGpu() {
 
       <div className="why-grid">
         {[
-          { k: 'Parallelism', v: 'SIMT', d: 'One instruction, thousands of threads. The whole machine moves together.' },
-          { k: 'Arithmetic', v: 'Matrices', d: 'Transformers are matrix multiplies. Tensor cores do them natively.' },
-          { k: 'Bottleneck', v: 'Memory', d: 'Feeding the cores is the hard part — hence terabytes/sec of HBM.' },
-          { k: 'Scale unit', v: 'The rack', d: 'GPUs are wired into one fabric so a cluster trains as a single brain.' },
+          { k: 'Parallelism', v: 'In lockstep', d: 'Every core runs the same instruction on a different piece of data, so thousands of them need only one set of orders.', to: '/anatomy', go: 'Inside the chip' },
+          { k: 'Arithmetic', v: 'Matrices', d: 'A neural network is mostly matrix multiplication. Tensor cores are circuits that do nothing else.', to: '/#matmul', go: 'Watch one multiply' },
+          { k: 'Bottleneck', v: 'Memory', d: 'The cores finish faster than memory can feed them. How fast bytes arrive sets the speed, which is why the guide keeps coming back to it.', to: '/memory', go: 'The memory wall' },
+          { k: 'Scale unit', v: 'The rack', d: 'One chip is never enough, so dozens are wired together tightly enough to behave like a single large one.', to: '/scaling', go: 'Scaling out' },
         ].map((c, i) => (
           <Reveal key={c.k} delay={0.05 * i} className="why-card panel ticks">
             <span className="mono why-card__k">{c.k}</span>
             <span className="why-card__v">{c.v}</span>
             <p className="why-card__d">{c.d}</p>
+            <Link to={c.to} className="why-card__go mono">
+              {c.go} →
+            </Link>
           </Reveal>
         ))}
       </div>

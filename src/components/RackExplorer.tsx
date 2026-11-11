@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../lib/useReducedMotion'
 import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
 import RackModel from '../three/RackModel'
 import { Stage, FitToView } from '../three/Scene'
 import { RACK_LAYERS, RACK_PEAK, COOLANT_IN_C, rackAt, type RackPart, type RackState } from '../data/rack'
 import { useTour } from '../lib/useTour'
+import { useCanvas } from '../lib/canvasGate'
 import TourHint from './TourHint'
 import '../styles/rack.css'
 
@@ -25,6 +26,7 @@ const TOUR: Beat[] = [
 /** GB200 NVL72 in 3D: pick a layer to light it up, slide a tray out, push the load. */
 export default function RackExplorer() {
   const reduce = useReducedMotion()
+  useCanvas()
   const [focus, setFocus] = useState<RackPart>('rack')
   const [slide, setSlide] = useState(0)
   const [load, setLoad] = useState(0.6)
