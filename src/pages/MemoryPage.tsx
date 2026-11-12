@@ -133,7 +133,7 @@ export default function MemoryPage() {
           <Reveal delay={0.1}>
             <p>
               Since 2016, peak low-precision compute has grown roughly <strong>1000×</strong> while
-              memory bandwidth grew only ~50× and capacity ~27×. The cores can multiply far faster than
+              memory bandwidth grew only ~26× and capacity ~18–27×. The cores can multiply far faster than
               the memory can feed them — so for LLM inference, where every token streams the weights,
               the chip spends much of its time <em>waiting on memory</em>. That gap is the memory wall,
               and it’s why each new generation leans so hard on HBM.
@@ -159,7 +159,7 @@ export default function MemoryPage() {
           ))}
         </div>
         <Reveal>
-          <p className="compare__note mono">* Order-of-magnitude, P100 (2016) → 2026 flagships. Compute counts the newest low-precision formats (FP8/FP4), which inflate the multiple — the point is the gap, not the exact figures.</p>
+          <p className="compare__note mono">* P100 (2016) → 2026 flagships (Rubin, MI455X), bars on a log scale. Compute counts the newest low-precision formats (FP8/FP4), which inflate the multiple — the point is the gap, not the exact figures.</p>
         </Reveal>
         <Reveal delay={0.05}>
           <p className="ridge__lede">
@@ -184,7 +184,7 @@ export default function MemoryPage() {
           </Reveal>
           <Reveal delay={0.1}>
             <p>
-              HBM is built by just three companies — which is exactly why it’s one of the AI build-out’s
+              HBM is built at volume by just three companies — which is exactly why it’s one of the AI build-out’s
               tightest supply constraints.
             </p>
           </Reveal>
@@ -235,11 +235,11 @@ export default function MemoryPage() {
           </div>
           <div className="notice__item" style={{ ['--c' as string]: 'var(--cyan)' }}>
             <span className="notice__k mono">Then this</span>
-            <p>Switch from H100 to H200. The peak is identical, but the steeper slope lifts every memory-bound point. That is the whole case for HBM3e.</p>
+            <p>Switch from H100 to H200. The peak is identical, but 43% more bandwidth lifts the whole memory-bound slope, and every point on it. That is the whole case for HBM3e.</p>
           </div>
           <div className="notice__item" style={{ ['--c' as string]: 'var(--violet)' }}>
             <span className="notice__k mono">Why it matters</span>
-            <p>A single user chatting with a 70B model keeps well under 1% of an H100’s math busy. Serving economics is mostly the art of sharing each weight read across more tokens.</p>
+            <p>A single user chatting with a 70B model keeps well under 1% of its GPUs’ math busy. Serving economics is mostly the art of sharing each weight read across more tokens.</p>
           </div>
         </div>
 
@@ -278,7 +278,7 @@ export default function MemoryPage() {
       </section>
 
       <Sources
-        note="HBM generation figures are per-stack peak numbers from the JEDEC specifications and maker datasheets; real-world bandwidth depends on the number of stacks per GPU. Current as of June 2026."
+        note="HBM generation figures are per-stack peak numbers from the JEDEC specifications and maker datasheets; real-world bandwidth depends on the number of stacks per GPU. Current as of November 2026."
         items={[
           { label: 'JEDEC HBM3 / HBM3E / HBM4 standards', href: 'https://www.jedec.org/standards-documents/docs/jesd238a' },
           { label: 'SK hynix, Micron & Samsung HBM product briefs' },

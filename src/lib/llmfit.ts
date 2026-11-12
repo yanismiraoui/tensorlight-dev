@@ -91,11 +91,11 @@ export const AMORT_HOURS = 3 * 365 * 24
 export const POWER_USD_KWH = 0.15
 
 export function weightBytes(m: LlmSpec, p: WeightPrec): number {
-  return p.bits == null ? m.ckptGB * 1e9 : (m.totalB * 1e9 * p.bits) / 8
+  return p.bits == null ? m.ckptGB * 1e9 : ((m.storedB ?? m.totalB) * 1e9 * p.bits) / 8
 }
 
 export function bitsPerParam(m: LlmSpec, p: WeightPrec): number {
-  return (weightBytes(m, p) * 8) / (m.totalB * 1e9)
+  return (weightBytes(m, p) * 8) / ((m.storedB ?? m.totalB) * 1e9)
 }
 
 export function kvBytesPerUser(m: LlmSpec, ctx: number, kvBytes: number): number {
@@ -162,6 +162,8 @@ export interface Inputs {
 }
 
 function pass(m: LlmSpec, wBytes: number, kvUser: number, d: DeviceSpec, dn: number, stages: number, b: number, tf: number) {
+  // first-order: every weight is treated as routed, so a step at batch b touches the share of the
+  // model that b independent picks of activeB/totalB would cover (shared layers make it a little more)
   const a = Math.min(1, m.activeB / m.totalB)
   const touched = wBytes * (1 - Math.pow(1 - a, b))
   // a user reads the KV cache it attends to: full layers up to ctx, windowed ones up to the window

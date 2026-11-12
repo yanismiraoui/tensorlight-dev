@@ -95,7 +95,7 @@ export const FAMILIES: Family[] = [
     distinctive: [
       'Trainium3 runs MXFP4 at the same rate as MXFP8, 2.5 PF: the 4-bit format saves memory and bandwidth, not math.',
       'A Trn3 UltraServer holds 20.7 TB of HBM3e across 144 chips, enough for a trillion-parameter model in FP8 with room for KV cache.',
-      'Trainium4 is announced to support NVIDIA’s NVLink Fusion, the first non-NVIDIA accelerator committed to it.',
+      'Trainium4 is announced to support NVIDIA’s NVLink Fusion, the first hyperscaler accelerator committed to it.',
     ],
     chips: ['inferentia2', 'trainium2', 'trainium3'],
     specNote: 'Trainium2 rents for $2.24 per chip-hour through Capacity Blocks; Trainium3 has no public price yet.',

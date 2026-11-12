@@ -140,7 +140,7 @@ export default function EcosystemPage() {
       </section>
 
       <Sources
-        note="Company roles and the trends/bottlenecks here are an editorial read of the AI-silicon landscape, current as of June 2026. Bottleneck severity scores are our own qualitative ranking (0–100), not a measured metric."
+        note="Company roles and the trends/bottlenecks here are an editorial read of the AI-silicon landscape, current as of November 2026. Bottleneck severity scores are our own qualitative ranking (0–100), not a measured metric."
         items={[
           { label: 'NVIDIA, AMD, TSMC, SK hynix, Micron & Samsung investor materials and product briefings' },
           { label: 'TrendForce / SemiAnalysis reporting on HBM & CoWoS capacity' },

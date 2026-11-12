@@ -26,9 +26,9 @@ export const SEGMENTS: Segment[] = [
     accent: '#00e5ff',
     companies: [
       { name: 'NVIDIA', ticker: 'NVDA', role: 'GPU + platform', blurb: 'The default AI platform — Hopper, Blackwell, Rubin — and crucially CUDA, the software moat. Also NVLink, networking (Mellanox), and full racks.' },
-      { name: 'AMD', ticker: 'AMD', role: 'GPU', blurb: 'Instinct MI300/MI325/MI350 plus the open ROCm stack. Bets on memory capacity and chiplets to challenge NVIDIA.' },
+      { name: 'AMD', ticker: 'AMD', role: 'GPU', blurb: 'Instinct MI300 through MI355X, now the MI400 series (MI455X) in 72-GPU Helios racks, plus the open ROCm stack. Bets on memory capacity and chiplets to challenge NVIDIA.' },
       { name: 'Google', ticker: 'GOOGL', role: 'Custom ASIC', blurb: 'TPU — the longest-running custom AI accelerator, powering Gemini and Google Cloud.' },
-      { name: 'Amazon', ticker: 'AMZN', role: 'Custom ASIC', blurb: 'Trainium and Inferentia, designed in-house (with Annapurna) to cut dependence on merchant GPUs.' },
+      { name: 'Amazon', ticker: 'AMZN', role: 'Custom ASIC', blurb: 'Trainium and Inferentia, designed in-house by its Annapurna Labs team to cut dependence on merchant GPUs.' },
       { name: 'Broadcom', ticker: 'AVGO', role: 'Custom ASIC partner', blurb: 'Co-designs the custom XPUs for hyperscalers (incl. Google TPU) — the quiet giant of AI silicon.' },
     ],
   },
@@ -38,9 +38,9 @@ export const SEGMENTS: Segment[] = [
     tagline: 'The bandwidth that feeds the cores',
     accent: '#ff2d9b',
     companies: [
-      { name: 'SK hynix', ticker: '000660.KS', role: 'HBM leader', blurb: 'Lead HBM3E supplier to NVIDIA and the current pace-setter on stack height and yield.' },
-      { name: 'Micron', ticker: 'MU', role: 'HBM', blurb: 'Power-efficient HBM3E and the only US-headquartered maker; ramping hard into HBM4.' },
-      { name: 'Samsung', ticker: '005930.KS', role: 'HBM + foundry', blurb: 'Massive capacity, aggressive HBM4 roadmap, and its own foundry for vertical integration.' },
+      { name: 'SK hynix', ticker: '000660.KS', role: 'HBM leader', blurb: 'The largest HBM maker, about half of supply in mid-2026, and NVIDIA’s lead HBM3E supplier.' },
+      { name: 'Micron', ticker: 'MU', role: 'HBM', blurb: 'Power-efficient HBM3E and the only US-headquartered maker; now ramping HBM4.' },
+      { name: 'Samsung', ticker: '005930.KS', role: 'HBM + foundry', blurb: 'First to mass-ship HBM4 (February 2026), back to about a third of HBM supply, and its own foundry for vertical integration.' },
     ],
   },
   {
@@ -72,7 +72,7 @@ export const SEGMENTS: Segment[] = [
     tagline: 'The building blocks and tools',
     accent: '#ff7a00',
     companies: [
-      { name: 'Arm', ticker: 'ARM', role: 'CPU IP', blurb: 'The CPU cores in Grace and most AI host processors; licensing model touches nearly every chip.' },
+      { name: 'Arm', ticker: 'ARM', role: 'CPU IP', blurb: 'The CPU cores in Grace, Vera and the hyperscalers’ own host CPUs (Graviton, Axion, Cobalt); licensing model touches nearly every chip.' },
       { name: 'Rambus', ticker: 'RMBS', role: 'Memory IP', blurb: 'HBM/memory controller IP, interface PHYs, and security IP licensed into accelerators.' },
       { name: 'Synopsys', ticker: 'SNPS', role: 'EDA + IP', blurb: 'The EDA software and IP libraries used to design and verify the chips themselves.' },
       { name: 'Cadence', ticker: 'CDNS', role: 'EDA + IP', blurb: 'The other EDA pillar — simulation, place-and-route, and high-speed interface IP.' },
@@ -89,9 +89,9 @@ export const TRENDS: Trend[] = [
   { title: 'Precision keeps shrinking', blurb: 'FP16 → FP8 → FP4. Each step roughly doubles throughput by spending fewer bits per number — microscaling formats make it safe for inference.' },
   { title: 'The package is the chip', blurb: 'Reticle limits are here, so progress comes from chiplets, 3D hybrid bonding, and dual-die GPUs — assembled, not etched.' },
   { title: 'Memory is the product', blurb: 'HBM capacity and bandwidth, not FLOPS, increasingly define a chip. HBM4 doubles the interface to 2048-bit.' },
-  { title: 'Scale-up gets an open rival', blurb: 'NVLink made the rack a single GPU; UALink and Ultra Ethernet are the industry’s open answer to that lock-in.' },
+  { title: 'Scale-up gets an open rival', blurb: 'NVLink made the rack a single GPU; UALink and Ethernet for scale-up (OCP’s ESUN) are the industry’s open answer, with Ultra Ethernet covering scale-out.' },
   { title: 'Light enters the rack', blurb: 'Co-packaged optics move fiber next to the switch ASIC to beat the power and reach limits of copper.' },
-  { title: 'Liquid by default', blurb: 'At 1 kW+ per GPU and 120 kW+ per rack, direct-to-chip liquid cooling — then immersion — becomes standard, not exotic.' },
+  { title: 'Liquid by default', blurb: 'At 1 kW+ per GPU and 120 kW+ per rack, direct-to-chip liquid cooling becomes standard, not exotic.' },
   { title: 'Custom silicon rises', blurb: 'Hyperscalers (TPU, Trainium, MTIA) co-design XPUs with Broadcom/Marvell to escape merchant-GPU margins.' },
   { title: 'Software is the moat', blurb: 'CUDA’s maturity is NVIDIA’s deepest advantage; ROCm, Triton, and compilers are the real battleground.' },
 ]

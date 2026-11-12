@@ -58,8 +58,8 @@ export default function Compare() {
       <Reveal delay={0.1}>
         <p className="compare__note mono">
           * Figures are vendor peak specs for relative comparison. Tensor throughput is dense unless
-          marked sparse. GB200 figures are per B200 GPU. 2026 parts (Rubin, MI400) are
-          announced / projected, not final silicon.
+          marked sparse. GB200 figures are per GPU. Power for the 2026 parts (Rubin,
+          MI455X) is estimated; neither vendor publishes it.
         </p>
       </Reveal>
     </section>

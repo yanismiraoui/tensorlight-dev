@@ -19,8 +19,8 @@ const META: Record<Vendor, { num: string; blurb: string; line: string }> = {
   AMD: {
     num: '04',
     blurb:
-      'The challenger. CDNA 3 bets on chiplets and memory: the MI300X and MI325X ship with more HBM capacity and bandwidth than their NVIDIA contemporaries, targeting memory-bound inference and the open ROCm software stack.',
-    line: 'CDNA 3 · Instinct',
+      'The challenger. CDNA bets on chiplets and memory: from MI300X to MI455X, AMD ships more HBM capacity than its NVIDIA contemporaries, and usually more bandwidth, targeting memory-bound inference and the open ROCm software stack.',
+    line: 'CDNA 3–5 · Instinct',
   },
 }
 

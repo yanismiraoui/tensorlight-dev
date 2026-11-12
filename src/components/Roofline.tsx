@@ -5,6 +5,8 @@ import TourHint from './TourHint'
 import { ACCELERATORS, VENDOR_COLOR, type Accelerator } from '../data/accelerators'
 import { logScale, decades, logSlider, fmtCompact, fmtTflops, clamp } from '../lib/viz'
 
+const ANY_PROJECTED = ACCELERATORS.some((a) => a.projected)
+
 // Interactive roofline for LLM serving. Attainable throughput is
 // min(peak compute, bandwidth × arithmetic intensity). For a BF16 matmul that
 // reads a weight matrix once and applies it to B tokens, intensity ≈ B FLOP/byte
@@ -284,7 +286,7 @@ export default function Roofline() {
 
       <p className="estimator__foot mono">
         Intensity ≈ tokens sharing one weight read (2·B·N FLOPs ÷ 2·N bytes in BF16). Ignores the attention KV-cache read, which stays near 1
-        FLOP/byte at any batch, so real decode sits even lower. Hover the chart to read any point. * projected.
+        FLOP/byte at any batch, so real decode sits even lower. Hover the chart to read any point.{ANY_PROJECTED && ' * projected.'}
       </p>
       <TourHint tour={tour} idle="Move the sliders or pick a chip" className="tour-hint--inline" />
     </div>

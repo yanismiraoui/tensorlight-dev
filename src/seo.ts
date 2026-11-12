@@ -15,8 +15,6 @@ export const SITE = {
     'An interactive 3D guide to how AI GPUs work: tensor cores, HBM, inference, training at scale, which model fits which GPU, and the companies behind the chips.',
   author: 'Yanis Miraoui',
   authorUrl: 'https://github.com/yanismiraoui',
-  /** When the specs/dataset were last reviewed — shown in the footer & sources. */
-  dataAsOf: 'June 2026',
 }
 
 export interface PageMeta {
@@ -44,7 +42,7 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/lineup': {
     title: 'NVIDIA vs AMD AI GPUs: H100, H200, GB200, MI300X | TensorLight',
     description:
-      'The datacenter GPU lineup compared spec for spec: NVIDIA A100, H100, H200, GB200 and Rubin versus AMD Instinct MI300X, MI325X, MI355X and MI400.',
+      'The datacenter GPU lineup compared spec for spec: NVIDIA A100, H100, H200, GB200 and Rubin versus AMD Instinct MI300X, MI325X, MI355X and MI455X.',
   },
   '/scaling': {
     title: 'Training at Scale — Parallelism & Scaling Laws | TensorLight',

@@ -113,7 +113,7 @@ export default function ParallelismPlanner() {
   const svgH = gridH + 34
 
   const commLines: { k: string; c: string; t: string }[] = []
-  if (tp > 1) commLines.push({ k: 'Tensor', c: C_TP, t: `All-reduce inside every layer across ${tp} GPUs. Twice per transformer block, so it must ride NVLink inside one server.` })
+  if (tp > 1) commLines.push({ k: 'Tensor', c: C_TP, t: `All-reduce inside every layer across ${tp} GPUs. Twice per block forward and twice backward, so it must ride NVLink inside one server.` })
   if (pp > 1) commLines.push({ k: 'Pipeline', c: C_PP, t: `Activations handed down ${pp - 1} stage boundar${pp - 1 > 1 ? 'ies' : 'y'} each micro-batch. Light traffic, fine across servers.` })
   if (dp > 1) commLines.push({ k: 'Data', c: C_DP, t: `Gradient all-reduce across ${dp} replicas once per step. Large but overlappable with the backward pass.` })
   if (commLines.length === 0) commLines.push({ k: 'None', c: 'var(--ink-faint)', t: 'A single GPU holds everything. No communication, and no chance of fitting a large model.' })

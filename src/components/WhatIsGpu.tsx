@@ -28,7 +28,7 @@ export default function WhatIsGpu() {
           <div className="panel ticks cpu-gpu__inner">
             <header className="cpu-gpu__title">
               <span className="chip">CPU</span>
-              <span className="mono cpu-gpu__count">8–64 cores</span>
+              <span className="mono cpu-gpu__count">8–192 cores</span>
             </header>
             <div className="core-grid core-grid--cpu" aria-hidden>
               {Array.from({ length: 8 }).map((_, i) => (

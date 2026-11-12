@@ -11,8 +11,9 @@ const CLUSTER_GPUS = 100_000
 const RACKS = Math.ceil(CLUSTER_GPUS / 72)
 const CLUSTER_W = RACKS * RACK_W
 const HOME_W = 1200 // average US household draw, about 10,500 kWh a year
-// energy of one operation at peak: watts ÷ operations per second
-const PJ = (GPU_W / ((h100.bf16 ?? 989) * 1e12)) * 1e12
+// energy of one multiply-add at peak: the whole board's watts ÷ multiply-adds per
+// second, and TFLOPS counts each multiply-add as two FLOPs
+const PJ = ((GPU_W / ((h100.bf16 ?? 989) * 1e12)) * 2) * 1e12
 
 // the axis runs 100 W … 1 GW, one tick per power of ten
 const LO = 2
@@ -124,7 +125,7 @@ export default function ScaleLadder() {
                 </div>
                 <div className="ladder__power">
                   <span className="ladder__w mono">{r.w ? power(r.w) : r.count}</span>
-                  <span className="ladder__eq mono">{r.w ? `≈ ${homes(r.w)}` : 'per operation, at peak'}</span>
+                  <span className="ladder__eq mono">{r.w ? `≈ ${homes(r.w)}` : 'whole-chip power, at peak'}</span>
                 </div>
                 <div className="ladder__axis" aria-hidden>
                   {r.w ? (
@@ -153,7 +154,7 @@ export default function ScaleLadder() {
           </div>
           <p className="ladder__note">
             The power axis is logarithmic: each tick is ten times the one before. GPU and server figures are for the
-            H100 and NVIDIA’s eight-GPU DGX; the rack is NVIDIA’s peak for a GB200 NVL72. The cluster is our arithmetic
+            H100 and NVIDIA’s eight-GPU DGX; the rack is NVIDIA’s figure of about 120 kW for a GB200 NVL72. The multiply-add is the H100’s 700 W divided by its peak BF16 rate, so it includes the memory and wiring, not just the arithmetic. The cluster is our arithmetic
             ({RACKS.toLocaleString('en-US')} racks × {RACK_PEAK.kw} kW) and counts the computers only, before cooling
             and power-conversion losses. A US home averages about 1.2 kW.
           </p>

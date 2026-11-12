@@ -32,9 +32,9 @@ export const LESSONS: Record<string, Lesson> = {
         'The memory needs the die’s heat to work',
       ],
       answer: 1,
-      why: 'Bandwidth is wires × speed per wire. Only a silicon interposer can route a bus over a thousand bits wide, and only across a few millimetres. A socket on a board gets a few hundred slower wires.',
+      why: 'Bandwidth is wires × speed per wire. Only an interposer inside the package can route a bus over a thousand bits wide, and only across a few millimetres. A socket on a board gets a few hundred wires; even running faster, they carry far less in total.',
     },
-    updated: 'June 2026',
+    updated: 'November 2026',
   },
   '/memory': {
     asks: [
@@ -45,7 +45,7 @@ export const LESSONS: Record<string, Lesson> = {
     recap: [
       'HBM stacks DRAM dies vertically and talks to the GPU over a bus a thousand or more bits wide.',
       'Generating a token means reading the weights once, so bandwidth sets the ceiling on speed.',
-      'Since 2016 compute grew about 1000× and bandwidth about 50×. That gap is the memory wall.',
+      'Since 2016 compute grew about 1000× and bandwidth only about 26×. That gap is the memory wall.',
     ],
     check: {
       q: 'The H200 has exactly the H100’s compute (989 TFLOPS) but its memory is faster: 4.8 TB/s instead of 3.35 TB/s. For one user on a model that fits both, what happens to tokens per second?',
@@ -72,7 +72,7 @@ export const LESSONS: Record<string, Lesson> = {
       answer: 1,
       why: 'The same read of the weights now produces 16 tokens instead of one, so the GPU’s total goes up about 16× while each user’s stream barely slows. It ends when KV-cache reads or compute start to dominate.',
     },
-    updated: 'October 2026',
+    updated: 'November 2026',
   },
   '/scaling': {
     asks: [
@@ -114,7 +114,7 @@ export const LESSONS: Record<string, Lesson> = {
       answer: 1,
       why: 'Each token needs one full read of the active weights, so tokens per second is bandwidth divided by model size. Peak TFLOPS matter for training and for the prompt, not for the stream.',
     },
-    updated: 'June 2026',
+    updated: 'November 2026',
   },
   '/silicon': {
     asks: [
@@ -137,7 +137,7 @@ export const LESSONS: Record<string, Lesson> = {
       answer: 1,
       why: 'A GPU has to run every model and every kernel anyone writes. A hyperscaler serving its own models can spend the silicon on what those models need, and stop paying a merchant vendor’s margin.',
     },
-    updated: 'October 2026',
+    updated: 'November 2026',
   },
   '/models': {
     asks: [
@@ -156,7 +156,7 @@ export const LESSONS: Record<string, Lesson> = {
       answer: 1,
       why: '120 billion × 4 bits ÷ 8 = 60 billion bytes. At 16 bits the same model needs 240 GB, which is why precision is the first knob to turn.',
     },
-    updated: 'October 2026',
+    updated: 'November 2026',
   },
   '/ecosystem': {
     asks: [
@@ -166,7 +166,7 @@ export const LESSONS: Record<string, Lesson> = {
     ],
     recap: [
       'No company makes a GPU alone: design, memory, foundry, packaging and interconnect are separate businesses.',
-      'The tightest layers have the fewest suppliers: three HBM makers, one leading-edge foundry.',
+      'The tightest layers have the fewest suppliers: three HBM makers, and one foundry making nearly all the dies.',
       'The limit has moved off the die, to memory, advanced packaging and power.',
     ],
     check: {
@@ -179,7 +179,7 @@ export const LESSONS: Record<string, Lesson> = {
       answer: 1,
       why: 'A die is not a product until it is bonded to memory on an interposer. HBM supply and CoWoS packaging capacity, then power for the datacenter, are what gate shipments.',
     },
-    updated: 'June 2026',
+    updated: 'November 2026',
   },
   '/markets': {
     asks: [
@@ -200,8 +200,8 @@ export const LESSONS: Record<string, Lesson> = {
         'Memory is the most expensive part to design',
       ],
       answer: 1,
-      why: 'HBM is bonded into every datacenter accelerator, five to eight stacks at a time, and there is no second source beyond SK hynix, Samsung and Micron.',
+      why: 'Most datacenter accelerators carry four to twelve HBM stacks, and outside China there is no second source beyond SK hynix, Samsung and Micron.',
     },
-    updated: 'June 2026',
+    updated: 'November 2026',
   },
 }

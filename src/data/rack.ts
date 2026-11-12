@@ -4,7 +4,7 @@
 // cartridges, cables, bus bar, cooling) and ServeTheHome's tour of a DGX
 // GB200 rack (slot order, switch chips per tray, copper saving ~20 kW).
 // Per-GPU memory and the rack price match hardware-datacenter.ts.
-// Current as of June 2026.
+// Current as of November 2026.
 // ---------------------------------------------------------------------------
 
 export type RackPart = 'rack' | 'compute' | 'nvlink' | 'cooling' | 'power'
@@ -28,7 +28,7 @@ export const RACK_LAYERS: RackLayer[] = [
       { k: 'Chips', v: '72 Blackwell GPUs · 36 Grace CPUs' },
       { k: 'GPU memory', v: '13.4 TB HBM3e · 576 TB/s' },
       { k: 'FP4 compute', v: '1,440 PFLOPS sparse · 720 dense' },
-      { k: 'Rack', v: '~120 kW · $3.0–3.9M' },
+      { k: 'Rack', v: '~120 kW · ~$3.0–3.9M (est.)' },
     ],
   },
   {

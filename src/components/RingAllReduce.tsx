@@ -8,7 +8,8 @@ import { useReducedMotion } from '../lib/useReducedMotion'
 // neighbour, which adds it to its own copy. Afterwards GPU g owns the complete
 // sum of chunk (g + 1) mod N. All-gather (N − 1 steps): the finished chunks are
 // passed around the ring until everyone has every summed chunk. Each GPU sends
-// 2(N − 1)/N of the gradient in total, almost independent of N.
+// 2(N − 1)/N of the gradient in total, almost independent of N (though the
+// number of steps, and so the latency, grows with N).
 
 const LETTERS = 'ABCDEFGH'
 const SIZE = 560

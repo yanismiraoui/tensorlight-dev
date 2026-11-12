@@ -137,7 +137,7 @@ export default function ComputeEstimator() {
 
       <p className="estimator__foot mono">
         * at {Math.round(SCALING.mfu * 100)}% MFU on {gpu.name} ({gpu.compute >= 1000 ? `${(gpu.compute / 1000).toFixed(1)} PFLOPS` : `${gpu.compute} TFLOPS`} dense FP16/BF16). The
-        6·N·D and ~20 tokens/parameter rules of thumb are from the Chinchilla paper; real runs vary.
+        6·N·D is the standard rule of thumb (Kaplan et al., 2020) and ~20 tokens/parameter is Chinchilla’s (2022); real runs vary.
       </p>
     </div>
   )

@@ -42,6 +42,7 @@ const METRICS: Metric[] = [
   },
 ]
 
+const ANY_PROJECTED = ACCELERATORS.some((a) => a.projected)
 const FEATURED = new Set(ACCELERATORS.filter((a) => a.featured).map((a) => a.id))
 
 const W = 960
@@ -115,8 +116,8 @@ export default function Timeline() {
         <Reveal delay={0.1}>
           <p>
             A decade of AI accelerators on a log axis — NVIDIA, AMD, Google TPUs, Intel Gaudi and AWS
-            Trainium. Each generation has stacked on roughly another order of magnitude, so progress
-            traces near-straight lines. Switch the metric, and toggle chips on or off to build your
+            Trainium. Each generation has roughly doubled or tripled the last, about 200× in a decade,
+            so progress traces near-straight lines. Switch the metric, and toggle chips on or off to build your
             own comparison.
           </p>
         </Reveal>
@@ -255,7 +256,13 @@ export default function Timeline() {
             </div>
           )}
           <p className="timeline__foot mono">
-            Peak dense FP16/BF16 throughput; memory &amp; bandwidth per accelerator. <span className="timeline__chip-star">*</span> projected / announced. Transistor counts undisclosed for TPUs, Gaudi &amp; Trainium.
+            Peak dense FP16/BF16 throughput; memory &amp; bandwidth per accelerator.{' '}
+            {ANY_PROJECTED && (
+              <>
+                <span className="timeline__chip-star">*</span> projected / announced.{' '}
+              </>
+            )}
+            Transistor counts undisclosed for TPUs, Gaudi &amp; Trainium.
           </p>
         </div>
       </Reveal>

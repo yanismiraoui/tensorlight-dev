@@ -23,13 +23,13 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'tsv',
     term: 'TSV',
     aliases: ['through-silicon vias', 'through-silicon via', 'TSVs'],
-    def: 'Through-Silicon Via — a vertical copper channel drilled through a chip so stacked dies (e.g. HBM layers) can talk to each other directly.',
+    def: 'Through-Silicon Via — a vertical copper channel etched through a chip so stacked dies (e.g. HBM layers) can talk to each other directly.',
   },
   {
     id: 'cowos',
     term: 'CoWoS',
     aliases: ['Chip-on-Wafer-on-Substrate'],
-    def: "TSMC's Chip-on-Wafer-on-Substrate advanced packaging: the GPU die and its HBM stacks sit on a silicon interposer. Its capacity, not wafers, often gates GPU output.",
+    def: "TSMC's Chip-on-Wafer-on-Substrate advanced packaging: the GPU die and its HBM stacks sit on an interposer: plain silicon in CoWoS-S, or silicon bridges in a larger organic one in CoWoS-L (Blackwell, Rubin). Its capacity, not wafers, often gates GPU output.",
   },
   {
     id: 'interposer',
@@ -57,7 +57,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'nvlink',
     term: 'NVLink',
-    def: "NVIDIA's high-speed GPU-to-GPU interconnect — up to 1.8 TB/s, far faster than PCIe — letting a rack of GPUs behave like one big accelerator.",
+    def: "NVIDIA's high-speed GPU-to-GPU interconnect — 1.8 TB/s per GPU on Blackwell, 3 TB/s on Rubin, far faster than PCIe — letting a rack of GPUs behave like one big accelerator.",
   },
   {
     id: 'infinity-fabric',
@@ -79,7 +79,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'fp8',
     term: 'FP8',
     aliases: ['FP4', 'FP16', 'low precision', 'lower precision'],
-    def: 'Low-precision floating-point formats (8-, 4-bit…). Fewer bits per number roughly doubles throughput each generation, with care taken to preserve accuracy.',
+    def: 'Low-precision floating-point formats (8-, 4-bit…). Each halving of the bits per number roughly doubles throughput, with care taken to preserve accuracy.',
   },
   {
     id: 'chiplet',
@@ -91,7 +91,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'reticle',
     term: 'reticle limit',
     aliases: ['reticle-limited', 'reticle'],
-    def: 'The maximum area (~800 mm²) a lithography scanner can pattern in one shot — the hard ceiling on single-die size that pushes designs to chiplets and dual-die.',
+    def: 'The maximum area (26 × 33 mm, about 858 mm²; half that on High-NA EUV) a lithography scanner can pattern in one shot — the hard ceiling on single-die size that pushes designs to chiplets and dual-die.',
   },
   {
     id: 'cuda',
@@ -158,7 +158,7 @@ export const GLOSSARY: GlossaryEntry[] = [
     id: 'all-reduce',
     term: 'all-reduce',
     aliases: ['AllReduce', 'reduce-scatter', 'all-gather'],
-    def: 'A collective that sums a value (e.g. gradients) across all GPUs and hands the result back to every one. Done as a ring (reduce-scatter then all-gather) so each GPU moves only a fraction of the data.',
+    def: 'A collective that sums a value (e.g. gradients) across all GPUs and hands the result back to every one. Done as a ring (reduce-scatter then all-gather) so each GPU sends about twice the data once, however many GPUs there are.',
   },
   {
     id: 'nccl',
@@ -242,8 +242,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: 'microscaling',
     term: 'microscaling',
-    aliases: ['MXFP', 'NVFP4', 'MXFP8'],
-    def: 'Low-precision formats that attach a shared scale to each small block (e.g. 32 values), taming outliers so FP8/FP4 stay accurate. Standardised by the Open Compute Project (OCP).',
+    aliases: ['MXFP', 'MXFP8', 'MXFP4'],
+    def: 'Low-precision formats that attach a shared scale to each small block (e.g. 32 values), taming outliers so FP8/FP4 stay accurate. Standardised by the Open Compute Project (OCP); NVIDIA’s NVFP4 is a cousin with 16-value blocks and an FP8 scale.',
   },
   {
     id: 'continuous-batching',

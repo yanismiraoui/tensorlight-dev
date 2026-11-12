@@ -90,8 +90,8 @@ export default function ModelsPage() {
             </code>
             <p>
               Latent attention (MLA) caches one small vector per layer; sliding-window layers stop growing at their window; linear-attention and
-              Mamba layers keep a fixed state. That’s why two 30B models can differ 20× in cache size. Groups grow in powers of two up to one
-              8-GPU server, then by whole servers.
+              Mamba layers keep a fixed state. That’s why two 30B models can differ 20× in cache size. Datacenter GPUs group in powers of two up to
+              one 8-GPU server, then by whole servers; desk-side machines go one card at a time.
             </p>
           </Reveal>
           <Reveal delay={0.05} className="howfit__card panel ticks">
@@ -114,7 +114,7 @@ export default function ModelsPage() {
           <Reveal delay={0.1} className="howfit__card panel ticks">
             <h3>Cost: what does a token cost?</h3>
             <p>
-              <Gloss>Hardware prices are street or reported prices for the chip or card, not for a whole server with networking.</Gloss>
+              <Gloss>Hardware prices are street or reported prices per chip or card. Rack-scale GPUs are the rack’s price ÷ 72, which includes its CPUs, switches and cooling; desk-side machines are the whole system.</Gloss>
             </p>
             <code className="howfit__eq mono">
               $/hour = price ÷ (3 years × 8,760 h)

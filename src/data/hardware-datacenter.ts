@@ -289,7 +289,7 @@ export const DATACENTER: Device[] = [
     memGB: 432,
     memType: 'HBM4',
     bwTBs: 23.3,
-    bf16: null,
+    bf16: 5000,
     fp8: 20000,
     fp4: 40000,
     watts: null,
@@ -349,7 +349,7 @@ export const DATACENTER: Device[] = [
     priceKind: 'cloud only',
     rentUSDhr: 4.2,
     cloud: '$4.20 Google Cloud',
-    note: 'The training TPU behind Gemini 1.x, in 3D-torus pods of 8,960 chips.',
+    note: 'Google’s flagship training TPU of 2023–24, in 3D-torus pods of 8,960 chips.',
     sources: [{ label: 'Cloud TPU pricing', href: 'https://cloud.google.com/tpu/pricing' }],
   },
   {

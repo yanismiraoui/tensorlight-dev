@@ -22,7 +22,7 @@ const TOUR: Beat[] = [
   { gen: 4, explode: 0, ms: 3000 },
 ]
 
-const MAX = { gbs: 2048, gb: 48, ms: 40 }
+const MAX = { gbs: 2500, gb: 48, ms: 40 }
 const fmtBW = (gbs: number) => (gbs >= 1000 ? `${(gbs / 1000).toFixed(2)} TB/s` : `${Math.round(gbs)} GB/s`)
 
 /** One HBM stack per generation, every number worked out from four published inputs. */
@@ -116,7 +116,8 @@ export default function HbmExplorer() {
           ))}
         </dl>
         <p className="hbmx__aside">
-          That last row has barely moved since 2016: capacity grew about as fast as bandwidth. A GPU whose memory is full
+          That last row barely moved from 2016 to 2024: capacity grew about as fast as bandwidth. HBM4 is the first
+          generation to cut it, by doubling the bus before the stacks grew taller. A GPU whose memory is full
           of weights needs about 24 ms to read them once (H100: 80 GB ÷ 3.35 TB/s), so no user gets tokens faster than
           that. That’s the memory wall.
         </p>

@@ -16,8 +16,8 @@ export default function InferencePage() {
   return (
     <>
       <PageIntro eyebrow="Serving" title={<>Training is once. Inference is forever.</>}>
-        A model is trained once but served billions of times, so most GPUs in the world are running
-        inference, not training. The constraints flip: now it’s memory capacity and bandwidth — fitting
+        A model is trained once but served billions of times, so a growing share of the world’s GPUs
+        run inference, not training. The constraints flip: now it’s memory capacity and bandwidth — fitting
         the weights and the growing KV cache, then streaming them fast — that decide how many users one
         GPU can serve and what each token costs.
       </PageIntro>
@@ -75,7 +75,7 @@ export default function InferencePage() {
           <Reveal delay={0.1}>
             <p>
               <Gloss>
-                Generating one token means streaming every weight of the model out of HBM. If one user is waiting,
+                Generating one token means streaming every weight of a dense model out of HBM (a mixture-of-experts model reads only the experts it picks). If one user is waiting,
                 that whole read buys one token. If 64 users are waiting, the same read buys 64 tokens, and each user
                 barely notices. That is why a serving cluster’s economics live on the curve below: moving right gives
                 each user a faster reply, moving up gives the operator more tokens per GPU, and you cannot have both.

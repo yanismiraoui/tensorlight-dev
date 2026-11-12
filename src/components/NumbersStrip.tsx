@@ -35,7 +35,8 @@ export default function NumbersStrip() {
   const f = FORMATS.find((x) => x.id === fmt)!
 
   const room = chip.memGB * chip.usable
-  const readMs = chip.memGB / chip.bwTBs
+  // the biggest model that fits, read once: one token's worth of work for one user
+  const readMs = room / chip.bwTBs
   const passes = 1000 / readMs
   const tflops = chip[f.id]
   // operations the chip can do per byte it reads, against the 2 per parameter one user needs
@@ -98,11 +99,11 @@ export default function NumbersStrip() {
                 {num(chip.bwTBs)} <small>TB/s</small>
               </strong>
               <p>
-                Reading every byte once takes <b>{num(round(readMs))} ms</b>. A model that fills the memory makes one
-                pass per token, so no user gets more than about <b>{num(round(passes))} tokens a second</b>.
+                Reading the biggest model that fits takes <b>{num(round(readMs))} ms</b>, and it has to be read once per
+                token, so no user of that model gets more than about <b>{num(round(passes))} tokens a second</b>.
               </p>
               <span className="numbers__how mono">
-                {num(chip.memGB)} GB ÷ {num(chip.bwTBs)} TB/s = {num(round(readMs))} ms
+                {num(round(room))} GB ÷ {num(chip.bwTBs)} TB/s = {num(round(readMs))} ms
               </span>
             </article>
 

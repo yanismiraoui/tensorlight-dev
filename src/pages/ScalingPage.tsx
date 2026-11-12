@@ -47,8 +47,8 @@ export default function ScalingPage() {
         <TryThis
           items={[
             { k: 'Try this', text: 'Drag the load from IDLE to FULL. Draw climbs to 120 kW and the coolant comes out hotter: almost every watt that goes in leaves as heat the liquid loop has to carry away.' },
-            { k: 'Then this', text: 'Pick NVLink spine. More than 5,000 copper cables run up the back so that any GPU can reach any other at 1.8 TB/s, with no optics in between.' },
-            { k: 'Why it matters', text: 'One GPU reads its own memory at 8 TB/s but talks to its neighbours at 1.8. The rack is built to keep that gap small, because past one chip the wiring is the speed limit.' },
+            { k: 'Then this', text: 'Pick NVLink spine. More than 5,000 copper cables run up the back so that any GPU can reach any other at 1.8 TB/s (900 GB/s each way), with no optics in between.' },
+            { k: 'Why it matters', text: 'One GPU reads its own memory at 8 TB/s but sends to its neighbours at 0.9. The rack is built to keep that gap small, because past one chip the wiring is the speed limit.' },
           ]}
         />
       </section>
@@ -279,7 +279,7 @@ export default function ScalingPage() {
                 run ever hits. Model FLOPs Utilization (MFU) — coined in Google’s PaLM paper — measures
                 the fraction of peak you actually sustain after communication stalls, pipeline bubbles,
                 and memory-bound layers take their cut. A sustained 40–50% is considered good; Meta
-                reported 38–43% MFU training Llama 3.1 across 16,000 H100s. The whole craft of
+                reported 38–43% MFU training Llama 3.1 405B on 8,000 to 16,000 H100s. The whole craft of
                 distributed training is clawing that number upward.
               </Gloss>
             </p>
@@ -303,7 +303,7 @@ export default function ScalingPage() {
       </section>
 
       <Sources
-        note="An overview of standard techniques and rules of thumb in large-model training, current as of June 2026. Figures (MFU, token ratios) are typical published values; specific runs vary."
+        note="An overview of standard techniques and rules of thumb in large-model training, current as of November 2026. Figures (MFU, token ratios) are typical published values; specific runs vary."
         items={[
           { label: 'Hoffmann et al. — Training Compute-Optimal LLMs (Chinchilla, 2022)', href: 'https://arxiv.org/abs/2203.15556' },
           { label: 'Shoeybi et al. — Megatron-LM: tensor-parallel training (2019)', href: 'https://arxiv.org/abs/1909.08053' },

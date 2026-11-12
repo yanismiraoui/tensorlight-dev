@@ -3,7 +3,7 @@
 // references: Megatron-LM (Shoeybi et al. 2019), GPipe (Huang et al. 2018),
 // ZeRO (Rajbhandari et al. 2019), the Switch Transformer (Fedus et al. 2021),
 // Chinchilla scaling laws (Hoffmann et al. 2022), and Google's PaLM (which
-// introduced Model FLOPs Utilization). Current as of June 2026.
+// introduced Model FLOPs Utilization). Current as of November 2026.
 // ---------------------------------------------------------------------------
 
 export interface ParallelDim {
@@ -41,7 +41,7 @@ export const PARALLELISM: ParallelDim[] = [
     communicates: 'An all-reduce inside every layer, so it demands the fastest links (kept within an NVLink domain).',
     when: 'When one layer is too big for one GPU, or to cut latency. Megatron-LM popularised it.',
     blurb:
-      'Slice the matrices themselves. Each GPU computes part of every layer and they sum the pieces back together — twice per transformer block. The chattiest form of parallelism, so it lives inside a node where NVLink is fastest.',
+      'Slice the matrices themselves. Each GPU computes part of every layer and they sum the pieces back together — twice per transformer block going forward, twice more on the way back. The chattiest form of parallelism, so it lives inside a node where NVLink is fastest.',
   },
   {
     id: 'pipeline',
@@ -83,8 +83,8 @@ export const FABRICS: Fabric[] = [
     name: 'Scale-up',
     scope: 'Inside a node / rack',
     tech: 'NVLink + NVSwitch · AMD Infinity Fabric',
-    bw: 'up to ~1.8 TB/s per GPU',
-    role: 'Tightly couples a handful — up to 72 (GB200 NVL72) — GPUs into one shared-memory domain. Carries the chatty tensor-parallel all-reduces.',
+    bw: 'up to ~3 TB/s per GPU (NVLink 6)',
+    role: 'Tightly couples a handful — up to 72 (GB200 and Vera Rubin NVL72) — GPUs into one shared-memory domain. Carries the chatty tensor-parallel all-reduces.',
     accent: '#00e5ff',
   },
   {

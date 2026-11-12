@@ -234,7 +234,7 @@ export const PLAYS: Play[] = [
     payoff: 'SmoothQuant: up to 1.56× faster, 2× less memory',
     payoffNote: 'SmoothQuant (ICML 2023), W8A8 versus FP16 with negligible accuracy loss. FP4 doubles tensor-core throughput again over FP8 on Blackwell.',
     catch:
-      'Needs hardware support: FP8 from Hopper and MI300, FP4 from Blackwell and MI355X. Calibration matters, and some layers usually stay in higher precision.',
+      'Needs hardware support: FP8 from Ada, Hopper and MI300, FP4 from Blackwell and MI355X. Calibration matters, and some layers usually stay in higher precision.',
     where: ['TensorRT-LLM and Model Optimizer', 'vLLM', 'SGLang', 'NVIDIA Transformer Engine'],
     read: [
       { label: 'SmoothQuant (ICML 2023)', href: 'https://proceedings.mlr.press/v202/xiao23c.html' },
