@@ -77,12 +77,12 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/glossary': {
     title: 'AI GPU Glossary — Hardware Terms A to Z | TensorLight',
     description:
-      'Plain-English definitions of AI hardware jargon, A to Z: HBM, CoWoS, NVLink, KV cache, tensor parallelism, MFU and more, each linked to where the guide shows it.',
+      'Plain-English definitions of AI hardware jargon: HBM, CoWoS, NVLink, KV cache, tensor parallelism, MFU and more, each linked to where the guide shows it.',
   },
   '/glossary/streaming-multiprocessor': {
     title: 'Streaming Multiprocessor — GPU Building Block | TensorLight',
     description:
-      'What a Streaming Multiprocessor (SM) is on an NVIDIA GPU: CUDA cores, Tensor Cores, schedulers and on-chip SRAM — and where TensorLight shows SMs tiling a matmul.',
+      'What a Streaming Multiprocessor (SM) is on an NVIDIA GPU: CUDA cores, Tensor Cores, schedulers, on-chip SRAM — and where TensorLight shows SMs tiling a matmul.',
   },
   '/glossary/tensor-core': {
     title: 'Tensor Core — Matrix Multiply Engine | TensorLight',
@@ -97,7 +97,7 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   '/glossary/hbm': {
     title: 'HBM — High-Bandwidth Memory Glossary | TensorLight',
     description:
-      'HBM in one place: stacked DRAM bonded next to the GPU for enormous bandwidth. For generations, makers and the memory wall, continue to TensorLight’s full HBM guide.',
+      'HBM in one place: stacked DRAM bonded next to the GPU for enormous bandwidth. For generations, makers and the memory wall, see TensorLight’s full HBM guide.',
   },
 }
 
