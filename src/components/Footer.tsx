@@ -45,7 +45,7 @@ export default function Footer() {
         </div>
 
         <div className="footer__meta mono">
-          <span>Every page shows when its data was last revised</span>
+          <span>Every guide page shows when its data was last revised</span>
           <span>Vendor figures are the vendors’ own; estimates are marked</span>
           <span>Not investment advice</span>
           <span>© {new Date().getFullYear()}</span>

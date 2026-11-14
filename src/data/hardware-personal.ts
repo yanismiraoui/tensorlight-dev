@@ -33,7 +33,7 @@ export const PERSONAL: Device[] = [
     priceUSD: 6950,
     priceLabel: '$6,950 (was $3,999)',
     priceKind: 'list',
-    note: 'A Grace Blackwell chip with 128 GB of memory shared by CPU and GPU. Plenty of compute and capacity, but 273 GB/s caps decode speed. Two units link over ConnectX-7; partner GB10 boxes such as the ASUS Ascent GX10 cost about $6,000, and a 64 GB version starts at $4,999.',
+    note: 'A Grace Blackwell chip with 128 GB of memory shared by CPU and GPU. Plenty of compute and capacity, but 273 GB/s caps decode speed. Two units link over ConnectX-7; partner GB10 boxes such as the ASUS Ascent GX10 cost about $6,000, and a 64 GB version is expected around $4,999 from partners.',
     sources: [
       { label: 'NVIDIA DGX Spark specifications', href: 'https://www.nvidia.com/en-us/products/workstations/dgx-spark/' },
       { label: 'The Register: DGX Spark 128 GB now $6,950', href: 'https://www.theregister.com/a/5300622' },
@@ -106,10 +106,10 @@ export const PERSONAL: Device[] = [
     fp8: 419,
     fp4: 1676,
     watts: 575,
-    priceUSD: 5599,
-    priceLabel: '$5,599 (MSRP $1,999)',
+    priceUSD: 6480,
+    priceLabel: '$6,480 (MSRP $1,999)',
     priceKind: 'street',
-    note: 'The fastest consumer card for decode at 1.79 TB/s, but 32 GB holds only a ~30B model at 8-bit or ~50B at 4-bit. GDDR7 shortages pushed prices near 3× MSRP.',
+    note: 'The fastest consumer card for decode at 1.79 TB/s, but 32 GB holds only a ~30B model at 8-bit or ~50B at 4-bit. GDDR7 shortages pushed street prices past 3× MSRP.',
     sources: [
       { label: 'NVIDIA RTX Blackwell architecture whitepaper', href: 'https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf' },
       { label: 'GPU Poet: RTX 5090 prices, October 2026', href: 'https://gpupoet.com/gpu/learn/price/october-2026/nvidia-geforce-rtx-5090' },
@@ -196,8 +196,8 @@ export const PERSONAL: Device[] = [
     fp8: null,
     fp4: null,
     watts: 230,
-    priceUSD: 2000,
-    priceLabel: '$2,000 (MSRP $949)',
+    priceUSD: 1840,
+    priceLabel: '≈$1,300–1,850 (MSRP $949)',
     priceKind: 'street',
     note: 'Intel’s 2026 32 GB card, close to the R9700 on paper. The FP16 rate is derived from Intel’s INT8 figure.',
     sources: [

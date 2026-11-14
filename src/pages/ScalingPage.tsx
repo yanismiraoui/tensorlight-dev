@@ -46,7 +46,7 @@ export default function ScalingPage() {
         </Reveal>
         <TryThis
           items={[
-            { k: 'Try this', text: 'Drag the load from IDLE to FULL. Draw climbs to 120 kW and the coolant comes out hotter: almost every watt that goes in leaves as heat the liquid loop has to carry away.' },
+            { k: 'Try this', text: 'Drag the load from IDLE to FULL. Draw climbs to 120 kW and the coolant comes out hotter: every watt that goes in leaves as heat, about 85% of it carried off by the liquid loop.' },
             { k: 'Then this', text: 'Pick NVLink spine. More than 5,000 copper cables run up the back so that any GPU can reach any other at 1.8 TB/s (900 GB/s each way), with no optics in between.' },
             { k: 'Why it matters', text: 'One GPU reads its own memory at 8 TB/s but sends to its neighbours at 0.9. The rack is built to keep that gap small, because past one chip the wiring is the speed limit.' },
           ]}

@@ -95,7 +95,7 @@ export const FAMILIES: Family[] = [
     distinctive: [
       'Trainium3 runs MXFP4 at the same rate as MXFP8, 2.5 PF: the 4-bit format saves memory and bandwidth, not math.',
       'A Trn3 UltraServer holds 20.7 TB of HBM3e across 144 chips, enough for a trillion-parameter model in FP8 with room for KV cache.',
-      'Trainium4 is announced to support NVIDIA’s NVLink Fusion, the first hyperscaler accelerator committed to it.',
+      'Trainium4 is announced to support NVIDIA’s NVLink Fusion, among the first custom accelerators committed to it.',
     ],
     chips: ['inferentia2', 'trainium2', 'trainium3'],
     specNote: 'Trainium2 rents for $2.24 per chip-hour through Capacity Blocks; Trainium3 has no public price yet.',
@@ -108,8 +108,8 @@ export const FAMILIES: Family[] = [
     accent: '#10a37f',
     access: 'OpenAI’s own fleet',
     paragraphs: [
-      'OpenAI announced Jalapeño with Broadcom on 24 June 2026 as the first step of a plan to deploy 10 GW of its own accelerators, and detailed it at Hot Chips in August. It does one thing: serve large language models. OpenAI says it went from design to production in nine months, with its own models helping the engineers.',
-      'The headline is bandwidth per watt. 216 GiB of HBM4 deliver 15.4 TB/s, nearly twice a Blackwell GPU, from a chip rated at 700 W and measured at or below 550 W. The die is cut into 64 core slices, each paired with its own slice of HBM, so most memory traffic never crosses the chip.',
+      'OpenAI announced Jalapeño with Broadcom on 24 June 2026 as the first step of a plan to deploy 10 GW of its own accelerators, and detailed it at Hot Chips in August. It does one thing: serve large language models. OpenAI says it went from design to tape-out in nine months, with volume production due in 2027, with its own models helping the engineers.',
+      'The headline is bandwidth per watt. 216 GiB of HBM4 deliver 15.4 TB/s, nearly twice a Blackwell GPU, from a chip rated at 700 W and measured at or below 550 W. The die is cut into core slices, each paired with its own slice of HBM, so most memory traffic never crosses the chip.',
     ],
     distinctive: [
       'Racks of 128 chips with 600 GB/s each between them, and pods of 2,048 chips on Broadcom Tomahawk 6 switches at 200 GB/s each.',
@@ -148,7 +148,7 @@ export const FAMILIES: Family[] = [
       'Meta’s Training and Inference Accelerator started as a chip for the ranking and recommendation models behind its feeds. MTIA 400, from Meta’s 2026 roadmap, is the first built for generative AI: two compute chiplets, 288 GB of HBM at 9.2 TB/s and 72 chips per rack on a switched backplane.',
     ],
     distinctive: [
-      'The roadmap continues with MTIA 450 at 18.4 TB/s in the first half of 2027, and MTIA 500 at 27.6 TB/s with up to 512 GB at about 1,700 W.',
+      'The roadmap continues with MTIA 450 at 18.4 TB/s in early 2027, and MTIA 500 at 27.6 TB/s with up to 512 GB at about 1,700 W.',
       'Specifications come from press coverage of Meta’s roadmap presentation, not a Meta datasheet.',
     ],
     chips: ['mtia-400'],
@@ -179,7 +179,7 @@ export const FAMILIES: Family[] = [
 ]
 
 export const SILICON_NOTE =
-  'Specifications researched 30 October 2026 from vendor pages, documentation and Hot Chips coverage. Compute is dense peak TFLOPS; vendor figures quoted with sparsity are halved. Datacenter chip and rack prices are not published by any vendor: they are press reports or analyst estimates, and rack-scale GPUs are priced as the rack estimate divided by 72. Rentals are the cheapest public on-demand list price per chip-hour. Desk-side prices are October 2026 retail, after the 2026 memory shortage pushed many to 1.5–3× their launch price.'
+  'Specifications researched 30 October 2026 and re-checked 14 November 2026 from vendor pages, documentation and Hot Chips coverage. Compute is dense peak TFLOPS; vendor figures quoted with sparsity are halved. Datacenter chip and rack prices are not published by any vendor: they are press reports or analyst estimates, and rack-scale GPUs are priced as the rack estimate divided by 72. Rentals are the cheapest public on-demand list price per chip-hour. Desk-side prices are October 2026 retail, after the 2026 memory shortage pushed many to 1.5–3× their launch price.'
 
 export const SILICON_SOURCES: SourceRef[] = [
   { label: 'Google Cloud: TPU 8t and TPU 8i technical deep dive', href: 'https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive' },

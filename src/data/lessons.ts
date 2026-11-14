@@ -45,7 +45,7 @@ export const LESSONS: Record<string, Lesson> = {
     recap: [
       'HBM stacks DRAM dies vertically and talks to the GPU over a bus a thousand or more bits wide.',
       'Generating a token means reading the weights once, so bandwidth sets the ceiling on speed.',
-      'Since 2016 compute grew about 1000× and bandwidth only about 26×. That gap is the memory wall.',
+      'Since 2016 compute grew about 1000× and bandwidth only about 30×. That gap is the memory wall.',
     ],
     check: {
       q: 'The H200 has exactly the H100’s compute (989 TFLOPS) but its memory is faster: 4.8 TB/s instead of 3.35 TB/s. For one user on a model that fits both, what happens to tokens per second?',

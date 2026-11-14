@@ -135,7 +135,7 @@ export default function InferencePage() {
       <ServingPlaybook />
 
       <Sources
-        note="Architecture figures are from the model technical reports; serving-technique gains are the figures each cited paper reports against its own baseline. Playbook reviewed October 2026."
+        note="Architecture figures are from the model technical reports; serving-technique gains are the figures each cited paper reports against its own baseline. Playbook reviewed November 2026."
         items={[
           { label: 'Kwon et al. — Efficient Memory Management with PagedAttention / vLLM (2023)', href: 'https://arxiv.org/abs/2309.06180' },
           { label: 'Leviathan et al. — Fast Inference via Speculative Decoding (2023)', href: 'https://arxiv.org/abs/2211.17192' },

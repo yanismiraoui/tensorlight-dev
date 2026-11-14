@@ -51,7 +51,7 @@ export const MODELS: ModelSpec[] = [
  * of them. A mixture-of-experts reads its shared layers plus every expert that at
  * least one of the b tokens was routed to; with top-k of E experts and routing
  * taken as uniform and independent, an expert sits idle with probability (1 − k/E)^b.
- * Mixtral (top-2 of 8): 13B at batch 1, ~32B at batch 4, all 47B by batch ~16.
+ * Mixtral (top-2 of 8): 13B at batch 1, ~33B at batch 4, all 47B by batch ~16.
  */
 export function paramsRead(m: ModelSpec, b: number): number {
   if (!m.experts || !m.topK || !m.active) return m.params

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { MODELS, paramsRead, type ModelSpec } from '../data/inference'
 import { ACCELERATORS, VENDOR_COLOR, type Accelerator } from '../data/accelerators'
+import { DATACENTER } from '../data/hardware-datacenter'
 import { logScale, linScale, decades, logSlider, fmtCompact, clamp } from '../lib/viz'
 
 // First-order decode model. Each decode step streams the weights it needs once
@@ -18,7 +19,10 @@ const MEM_USABLE = 0.9
 
 const GPU_IDS = ['h100', 'h200', 'b200', 'mi300x']
 const GPUS = GPU_IDS.map((id) => ACCELERATORS.find((a) => a.id === id)).filter(Boolean) as Accelerator[]
-const DEFAULT_PRICE: Record<string, number> = { h100: 2.5, h200: 3.5, b200: 5, mi300x: 2.5 }
+// the cheapest public on-demand rate the /silicon page lists for each GPU
+const DEFAULT_PRICE: Record<string, number> = Object.fromEntries(
+  GPU_IDS.map((id) => [id, DATACENTER.find((d) => d.id === id)?.rentUSDhr ?? 4]),
+)
 
 const PRECS = [
   { id: 'fp16', label: 'BF16', bytes: 2, flopMult: 1 },
@@ -412,7 +416,7 @@ export default function BatchingSim() {
         First-order model: step time = max(bytes read ÷ bandwidth, FLOPs ÷ compute) at {ETA_BW * 100}% of peak bandwidth and {ETA_C * 100}% of
         peak compute. The group is the smallest power-of-two set of GPUs whose memory holds the weights with headroom plus at least one
         full-length conversation. A mixture-of-experts step reads only the experts its batch is routed to (taken as uniform),
-        and the KV cache is stored at the weights’ precision. Prices are illustrative on-demand rates; drag to use your own.
+        and the KV cache is stored at the weights’ precision. Prices default to the cheapest public on-demand rate (October 2026); drag to use your own.
         Ignores prefill, attention FLOPs and communication.
       </p>
     </div>

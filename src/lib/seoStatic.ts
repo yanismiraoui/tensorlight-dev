@@ -211,7 +211,7 @@ export function llmsTxt(): string {
     '',
     `> ${SITE.description}`,
     '',
-    `A free, interactive field guide in ${STOPS.length} stops, meant to be read in order: first the physics of one chip, then the hardware that exists, then the industry around it. Every number on the site is worked out from published specs, and each page says when its data was last revised.`,
+    `A free, interactive field guide in ${STOPS.length} stops, meant to be read in order: first the physics of one chip, then the hardware that exists, then the industry around it. Every number on the site is worked out from published specs, and each guide page says when its data was last revised.`,
     '',
     '## Start here',
     '',

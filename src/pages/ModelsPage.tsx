@@ -90,7 +90,7 @@ export default function ModelsPage() {
             </code>
             <p>
               Latent attention (MLA) caches one small vector per layer; sliding-window layers stop growing at their window; linear-attention and
-              Mamba layers keep a fixed state. That’s why two 30B models can differ 20× in cache size. Datacenter GPUs group in powers of two up to
+              Mamba layers keep a fixed state. That’s why two 30B models can differ 9× in cache size. Datacenter GPUs group in powers of two up to
               one 8-GPU server, then by whole servers; desk-side machines go one card at a time.
             </p>
           </Reveal>

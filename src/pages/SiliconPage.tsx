@@ -35,8 +35,8 @@ export default function SiliconPage() {
   return (
     <>
       <PageIntro eyebrow="Beyond the GPU" title={<>Not every AI chip is a GPU.</>}>
-        Google has trained on its own TPUs since 2017, Amazon sells Trainium by the rack, and in 2026 OpenAI and Microsoft shipped inference
-        chips of their own. At the other end, a 128 GB box now fits on a desk. Here is how they differ, what they’re good for and what they cost.
+        Google has trained on its own TPUs since 2017, Amazon sells Trainium by the rack, and in 2026 Microsoft deployed an inference chip of its own
+        and OpenAI unveiled one. At the other end, a 128 GB box now fits on a desk. Here is how they differ, what they’re good for and what they cost.
       </PageIntro>
 
       {/* why custom */}

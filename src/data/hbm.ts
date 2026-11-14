@@ -64,8 +64,8 @@ export const HBM_GENS: HbmGen[] = [
   {
     name: 'HBM4',
     year: '2026',
-    pin: '8–11 Gbps',
-    perStack: '~2.4 TB/s',
+    pin: '8–13 Gbps',
+    perStack: '~2.4–3.3 TB/s',
     perStackTBs: 2.4,
     maxStack: '36 GB (48 GB sampling)',
     bus: '2048-bit',
@@ -96,20 +96,21 @@ export const HBM_MAKERS = [
 export const HBM_LAYERS: { name: string; note: string }[] = [
   { name: 'DRAM dies × 8–16', note: 'Thinned memory dies stacked vertically — the “Hi” in 8-Hi / 12-Hi / 16-Hi.' },
   { name: 'Through-silicon vias', note: 'Thousands of vertical copper vias (TSVs) carry data straight up through the stack.' },
-  { name: 'Base logic die', note: 'The controller at the bottom. In HBM4 it moves to a foundry logic process; HBM4E lets customers design their own.' },
+  { name: 'Base logic die', note: 'The controller at the bottom. In HBM4 it mostly moves to a foundry logic process; HBM4E lets customers design their own.' },
   { name: 'Microbumps', note: 'A dense array of tiny solder bumps connecting the stack down to the interposer.' },
   { name: 'Silicon interposer', note: 'Routes the 1024-bit (HBM4: 2048-bit) bus the few millimetres to the GPU die.' },
   { name: 'Package substrate', note: 'Carries the whole CoWoS assembly — GPU + stacks — out to the board.' },
 ]
 
 // The "memory wall": compute has outrun bandwidth. Growth from P100 (2016:
-// 21 TFLOPS FP16, 0.73 TB/s, 16 GB) to the 2026 flagships (Rubin: 35 PFLOPS
-// dense NVFP4, 19.2 TB/s, 288 GB; MI455X: 432 GB). Bars are on a log scale
+// 21 TFLOPS FP16, 0.73 TB/s, 16 GB) to the 2026 flagships (Rubin: 17.5 PFLOPS
+// dense FP8, 19.2 TB/s, 288 GB; MI455X: 20 PFLOPS dense FP8, 23.3 TB/s,
+// 432 GB). FP8 gives ~830–950×; counting FP4 would make it ~1,700–1,900×. Bars are on a log scale
 // (1000× fills the track), since on a linear one the bottom two would vanish.
 const logFrac = (x: number) => Math.log10(x) / 3
 export const WALL = [
   { label: 'Peak compute (low precision)', mult: '≈ 1000×', frac: logFrac(1000) },
-  { label: 'Memory bandwidth', mult: '≈ 26×', frac: logFrac(26) },
+  { label: 'Memory bandwidth', mult: '≈ 26–32×', frac: logFrac(29) },
   { label: 'Memory capacity', mult: '≈ 18–27×', frac: logFrac(22) },
 ]
 
@@ -148,7 +149,7 @@ export const HBM_MODEL: HbmModel[] = [
   { name: 'HBM3', pinGbps: 6.4, busBits: 1024, dies: 12, dieGb: 16,
     note: 'Pin speed nearly doubles and stacks grow to 12 dies. H100 SXM reads five stacks at 3.35 TB/s.' },
   { name: 'HBM3E', pinGbps: 9.6, busBits: 1024, dies: 12, dieGb: 24,
-    note: 'Today’s workhorse. B200 carries eight stacks: 192 GB at 8 TB/s.' },
+    note: 'Today’s workhorse. B300 carries eight of these 12-high stacks: 288 GB at about 8 TB/s.' },
   { name: 'HBM4', pinGbps: 9.4, busBits: 2048, dies: 12, dieGb: 24,
     note: 'The bus doubles to 2048 bits. Rubin reads eight of these stacks: 288 GB at 19.2 TB/s, the first big cut in read time since 2016.' },
 ]

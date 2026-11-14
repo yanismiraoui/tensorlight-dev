@@ -269,7 +269,7 @@ export default function Roofline() {
           <span className="viz__stat-v">{dPct < 10 ? dPct.toFixed(1) : Math.round(dPct)}% of peak</span>
           <span className="viz__stat-note">
             {decodeBound
-              ? `Memory-bound. Each weight byte read from HBM is used for only ${batch} multiply-add${batch > 1 ? 's' : ''}; the ${gpu.name} needs about ${Math.round(r)} users in the batch to keep its cores busy.`
+              ? `Memory-bound. Each weight read from HBM is used for only ${batch} multiply-add${batch > 1 ? 's' : ''}; the ${gpu.name} needs about ${Math.round(r)} users in the batch to keep its cores busy.`
               : `Compute-bound. With ${batch} users sharing every weight read, the batch is past the ridge, so the cores, not memory, set the pace.`}
           </span>
         </div>

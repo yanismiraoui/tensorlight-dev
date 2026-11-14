@@ -8,7 +8,7 @@ import TryThis from '../components/TryThis'
 import Roofline, { RidgeBars } from '../components/Roofline'
 import { HBM_GENS, HBM_MAKERS, HBM_FACTS, HBM_LAYERS, WALL } from '../data/hbm'
 
-const MAX_BW = 2.0 // HBM4 per-stack TB/s, used to scale bars
+const MAX_BW = 2.4 // HBM4 per-stack TB/s, used to scale bars
 
 // the prerendered page has no animation, so its bars are drawn at full length
 const SSR = typeof window === 'undefined'
@@ -29,7 +29,7 @@ export default function MemoryPage() {
           items={[
             { k: 'Try this', text: 'Step from HBM2 to HBM4 and count the bright lines. Each one is 64 bits of bus, and the pulses on them speed up with the pin rate. Bandwidth is those two numbers multiplied.' },
             { k: 'Then this', text: 'Drag the slider to APART. The vertical lines are TSVs: holes drilled through every die, so data drops straight down the stack instead of out to an edge.' },
-            { k: 'Why it matters', text: 'Watch “Read every byte once”. It barely moves across a decade, because capacity grew as fast as bandwidth. That fixed toll is paid on every token.' },
+            { k: 'Why it matters', text: 'Watch “Read every byte once”. It barely moved from 2016 to 2024, because capacity grew as fast as bandwidth, and only HBM4 has cut it. That fixed toll is paid on every token.' },
           ]}
         />
         <div className="hbm-hero__facts hbm-hero__facts--row">
@@ -133,7 +133,7 @@ export default function MemoryPage() {
           <Reveal delay={0.1}>
             <p>
               Since 2016, peak low-precision compute has grown roughly <strong>1000×</strong> while
-              memory bandwidth grew only ~26× and capacity ~18–27×. The cores can multiply far faster than
+              memory bandwidth grew only ~26–32× and capacity ~18–27×. The cores can multiply far faster than
               the memory can feed them — so for LLM inference, where every token streams the weights,
               the chip spends much of its time <em>waiting on memory</em>. That gap is the memory wall,
               and it’s why each new generation leans so hard on HBM.
@@ -159,7 +159,7 @@ export default function MemoryPage() {
           ))}
         </div>
         <Reveal>
-          <p className="compare__note mono">* P100 (2016) → 2026 flagships (Rubin, MI455X), bars on a log scale. Compute counts the newest low-precision formats (FP8/FP4), which inflate the multiple — the point is the gap, not the exact figures.</p>
+          <p className="compare__note mono">* P100 (2016) → 2026 flagships (Rubin, MI455X), bars on a log scale. Compute is dense FP8; counting FP4 would roughly double it. The point is the gap, not the exact figures.</p>
         </Reveal>
         <Reveal delay={0.05}>
           <p className="ridge__lede">

@@ -72,8 +72,9 @@ export const KV_PRECS = [
   { id: 'fp8', label: 'FP8', bytes: 1 },
 ]
 
-// Calibrated loosely against public single-user runs, e.g. gpt-oss-120b at about
-// 50.6 tok/s on DGX Spark in llama.cpp, where this estimate gives about 54.
+// Calibrated loosely against public single-user runs, e.g. gpt-oss-120b on DGX Spark
+// in llama.cpp (benches/dgx-spark, b7941): about 59 tok/s at empty context and 53 at
+// 8K, where this estimate gives about 54.
 export const ETA_BW = 0.65
 export const ETA_C = 0.5
 /** prefill runs long matmuls but also attention, which this model doesn't count */
@@ -164,8 +165,10 @@ export interface Inputs {
 function pass(m: LlmSpec, wBytes: number, kvUser: number, d: DeviceSpec, dn: number, stages: number, b: number, tf: number) {
   // first-order: every weight is treated as routed, so a step at batch b touches the share of the
   // model that b independent picks of activeB/totalB would cover (shared layers make it a little more)
+  // stored-only weights (an n-gram embedding table, say) are looked up a row at a time, never streamed
+  const streamed = wBytes * (m.totalB / (m.storedB ?? m.totalB))
   const a = Math.min(1, m.activeB / m.totalB)
-  const touched = wBytes * (1 - Math.pow(1 - a, b))
+  const touched = streamed * (1 - Math.pow(1 - a, b))
   // a user reads the KV cache it attends to: full layers up to ctx, windowed ones up to the window
   const tMem = (touched + b * kvUser) / (dn * d.bwTBs * 1e12 * ETA_BW)
   const tCmp = (2 * m.activeB * 1e9 * b) / (dn * tf * 1e12 * ETA_C)

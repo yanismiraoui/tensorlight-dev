@@ -83,7 +83,7 @@ export const FABRICS: Fabric[] = [
     name: 'Scale-up',
     scope: 'Inside a node / rack',
     tech: 'NVLink + NVSwitch · AMD Infinity Fabric',
-    bw: 'up to ~3 TB/s per GPU (NVLink 6)',
+    bw: 'up to ~3–3.6 TB/s per GPU (NVLink 6, UALink)',
     role: 'Tightly couples a handful — up to 72 (GB200 and Vera Rubin NVL72) — GPUs into one shared-memory domain. Carries the chatty tensor-parallel all-reduces.',
     accent: '#00e5ff',
   },

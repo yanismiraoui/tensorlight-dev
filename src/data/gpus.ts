@@ -42,7 +42,7 @@ export const MAX = {
   memory: 432, // GB
   bandwidth: 23.3, // TB/s
   fp16: 5, // PFLOPS dense
-  transistors: 320, // billion
+  transistors: 336, // billion
   interconnect: 3.6, // TB/s
   power: 2000, // W
 }
@@ -165,7 +165,7 @@ export const GPUS: Gpu[] = [
     vendor: 'NVIDIA',
     tag: 'Grace Blackwell · per-GPU',
     arch: 'Blackwell',
-    die: '2× B200 (dual-die)',
+    die: 'B200 (2 dies)',
     process: 'TSMC 4NP',
     year: '2024',
     accent: '#76ff03',
@@ -176,7 +176,7 @@ export const GPUS: Gpu[] = [
       power: '~1200 W',
     },
     blurb:
-      'Blackwell fuses two reticle-limited dies into one 208-billion-transistor GPU. A GB200 superchip pairs a 72-core Grace CPU with two B200s over 900 GB/s NVLink-C2C, and FP4 unlocks ~20 PFLOPS per GPU for inference. Figures below are per GPU, dense unless marked.',
+      'Blackwell fuses two reticle-limited dies into one 208-billion-transistor GPU. A GB200 superchip pairs a 72-core Grace CPU with two B200s over 900 GB/s NVLink-C2C, and FP4 unlocks 10 PFLOPS dense (20 sparse) per GPU for inference. Figures below are per GPU, dense unless marked.',
     specs: [
       { label: 'Architecture', value: 'Blackwell (2× die)' },
       { label: 'Transistors', value: '208 B', bar: 208 / MAX.transistors },
@@ -184,7 +184,7 @@ export const GPUS: Gpu[] = [
       { label: 'Bandwidth', value: '8 TB/s', bar: 8 / MAX.bandwidth },
       { label: 'FP16 Tensor', value: '2,500 TFLOPS', bar: 2.5 / MAX.fp16 },
       { label: 'FP8 Tensor', value: '5,000 TFLOPS' },
-      { label: 'FP4 Tensor', value: '~20 PFLOPS (sparse)' },
+      { label: 'FP4 Tensor', value: '10 PF dense (20 sparse)' },
       { label: 'CUDA cores', value: '~16,896 ×2 dies' },
       { label: 'Tensor cores', value: '5th gen + TE-2' },
       { label: 'Interconnect', value: 'NVLink 5 · 1.8 TB/s', bar: 1.8 / MAX.interconnect },
@@ -205,7 +205,7 @@ export const GPUS: Gpu[] = [
       memory: '288 GB HBM4',
       bandwidth: '19.2 TB/s',
       compute: '17.5 PF FP8',
-      power: '~1800 W (est.)',
+      power: '~1.8–2.3 kW (est.)',
     },
     blurb:
       'NVIDIA’s post-Blackwell platform: the Rubin GPU (HBM4, dual-die) paired with a new Arm "Vera" CPU as the Vera Rubin superchip, on NVLink 6. Shipping in Vera Rubin NVL72 racks since 2026; NVIDIA hasn’t published a TDP, so that figure is an estimate.',
@@ -220,7 +220,7 @@ export const GPUS: Gpu[] = [
       { label: 'CUDA cores', value: 'next-gen SM' },
       { label: 'Tensor cores', value: 'new Transformer Engine' },
       { label: 'Interconnect', value: 'NVLink 6 · 3 TB/s', bar: 3 / MAX.interconnect },
-      { label: 'TDP', value: '~1800 W (est.)', bar: 1800 / MAX.power },
+      { label: 'TDP', value: '~1.8–2.3 kW (est.)', bar: 2050 / MAX.power },
     ],
   },
   {
@@ -346,7 +346,7 @@ export const GPUS: Gpu[] = [
       { label: 'FP8 Matrix', value: '20 PFLOPS' },
       { label: 'FP4', value: '40 PFLOPS' },
       { label: 'Stream procs', value: '—' },
-      { label: 'Compute units', value: 'CDNA 5' },
+      { label: 'Compute units', value: '256 WGPs' },
       { label: 'Interconnect', value: 'UALink over Ethernet · 3.6 TB/s', bar: 3.6 / MAX.interconnect },
       { label: 'TDP', value: '~2 kW (est.)', bar: 2000 / MAX.power },
     ],
@@ -394,7 +394,7 @@ export const PARTS: Part[] = [
     deep: [
       'A GPU die is partitioned into Streaming Multiprocessors (SMs) on NVIDIA, or Compute Units (CUs) on AMD. Each SM bundles CUDA cores, Tensor Cores, register files, warp schedulers, and a slice of fast on-chip SRAM (shared memory / L1).',
       'Execution follows the SIMT model — Single Instruction, Multiple Threads. Threads are grouped into warps (32) or wavefronts (64) that march in lockstep, so one instruction fetch drives dozens of lanes. This is why GPUs sip control-logic overhead and spend their transistor budget on arithmetic.',
-      'Reticle limits cap a single die at ~850 mm² (26 × 33 mm). Blackwell broke past this by fusing two reticle-sized dies into one GPU over a 10 TB/s die-to-die link, and AMD’s CDNA 3 spreads compute across eight stacked chiplets.',
+      'Reticle limits cap a single die at ~858 mm² (26 × 33 mm). Blackwell broke past this by fusing two reticle-sized dies into one GPU over a 10 TB/s die-to-die link, and AMD’s CDNA 3 spreads compute across eight stacked chiplets.',
     ],
     facts: [
       { k: 'Org. unit', v: 'SM / CU' },
