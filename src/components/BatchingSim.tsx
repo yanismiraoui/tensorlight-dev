@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
-import { MODELS, type ModelSpec } from '../data/inference'
+import { MODELS, paramsRead, type ModelSpec } from '../data/inference'
 import { ACCELERATORS, VENDOR_COLOR, type Accelerator } from '../data/accelerators'
 import { logScale, linScale, decades, logSlider, fmtCompact, clamp } from '../lib/viz'
 
-// First-order decode model. Each decode step streams every weight once plus
-// every active sequence's KV cache, and does 2 FLOPs per active parameter per
-// sequence. Step time is whichever of the two takes longer:
-//   t(B) = max( (W + B·ctx·kv) / (BW·ηbw),  2·A·B / (C·ηc) )
+// First-order decode model. Each decode step streams the weights it needs once
+// (all of them for a dense model; for a mixture-of-experts, the shared layers
+// plus the experts its batch is routed to, see paramsRead) plus every active
+// sequence's KV cache, and does 2 FLOPs per active parameter per sequence. Step
+// time is whichever of the two takes longer:
+//   t(B) = max( (W(B) + B·ctx·kv) / (BW·ηbw),  2·A·B / (C·ηc) )
 // Per-user speed is 1/t, total throughput is B/t. Efficiencies are typical
 // achieved fractions of peak, not vendor numbers.
 
@@ -28,6 +30,8 @@ const PRECS = [
 const MAX_GROUP = 64
 
 interface Setup {
+  model: ModelSpec
+  bytesPerParam: number
   n: number // GPUs in the group
   nWeights: number // GPUs the weights alone would need
   weightsB: number // bytes
@@ -52,6 +56,8 @@ function setup(model: ModelSpec, gpu: Accelerator, prec: (typeof PRECS)[number],
   while (n < MAX_GROUP && capacity(n, gpu) - weightsB < ctx * kvTok) n *= 2
   const bmax = Math.floor((capacity(n, gpu) - weightsB) / (ctx * kvTok))
   return {
+    model,
+    bytesPerParam: prec.bytes,
     n,
     nWeights,
     weightsB,
@@ -64,10 +70,12 @@ function setup(model: ModelSpec, gpu: Accelerator, prec: (typeof PRECS)[number],
 }
 
 function step(s: Setup, b: number, ctx: number) {
-  const tMem = (s.weightsB + b * ctx * s.kvTok) / s.bw
+  const read = paramsRead(s.model, b) * 1e9 * s.bytesPerParam
+  const kv = b * ctx * s.kvTok
+  const tMem = (read + kv) / s.bw
   const tCmp = (2 * s.active * b) / s.flops
   const t = Math.max(tMem, tCmp)
-  return { t, user: 1 / t, perGpu: b / t / s.n, memBound: tMem >= tCmp, kvShare: (b * ctx * s.kvTok) / (s.weightsB + b * ctx * s.kvTok) }
+  return { t, user: 1 / t, perGpu: b / t / s.n, memBound: tMem >= tCmp, kvShare: kv / (read + kv) }
 }
 
 function curve(s: Setup, ctx: number) {
@@ -403,8 +411,9 @@ export default function BatchingSim() {
       <p className="estimator__foot mono">
         First-order model: step time = max(bytes read ÷ bandwidth, FLOPs ÷ compute) at {ETA_BW * 100}% of peak bandwidth and {ETA_C * 100}% of
         peak compute. The group is the smallest power-of-two set of GPUs whose memory holds the weights with headroom plus at least one
-        full-length conversation. Prices are
-        illustrative on-demand rates; drag to use your own. Ignores prefill, attention FLOPs and communication.
+        full-length conversation. A mixture-of-experts step reads only the experts its batch is routed to (taken as uniform),
+        and the KV cache is stored at the weights’ precision. Prices are illustrative on-demand rates; drag to use your own.
+        Ignores prefill, attention FLOPs and communication.
       </p>
     </div>
   )

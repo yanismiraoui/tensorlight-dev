@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { MODELS, PRECISIONS, FIT_GPU_IDS } from '../data/inference'
 import { ACCELERATORS, VENDOR_COLOR, type Accelerator } from '../data/accelerators'
 
+// KV caches are kept at BF16 or FP8 in practice, whatever the weights are
+const KV_PRECISIONS = PRECISIONS.filter((p) => p.bytes >= 1)
+
 const FIT_GPUS = FIT_GPU_IDS.map((id) => ACCELERATORS.find((a) => a.id === id)).filter(Boolean) as Accelerator[]
 
 const CTX_MIN = 512 // context tokens; the max is the model's own context window
@@ -18,18 +21,21 @@ const fmtCtx = (t: number) => (t >= 1e6 ? `${(t / 1e6).toFixed(1)}M` : t >= 1000
 export default function MemoryFit() {
   const [modelId, setModelId] = useState('llama70b')
   const [precId, setPrecId] = useState('fp16')
+  // the KV cache has its own precision: 4-bit weights usually still keep a BF16 or FP8 cache
+  const [kvPrecId, setKvPrecId] = useState('fp16')
   const [ctxPick, setCtx] = useState(8192)
   const [batch, setBatch] = useState(8)
   const [gpuId, setGpuId] = useState('h100')
 
   const model = MODELS.find((m) => m.id === modelId) ?? MODELS[1]
   const prec = PRECISIONS.find((p) => p.id === precId) ?? PRECISIONS[0]
+  const kvPrec = KV_PRECISIONS.find((p) => p.id === kvPrecId) ?? KV_PRECISIONS[0]
   const gpu = FIT_GPUS.find((g) => g.id === gpuId) ?? FIT_GPUS[1]
   const C = { min: Math.min(CTX_MIN, model.maxContext), max: model.maxContext }
   const ctx = Math.min(ctxPick, model.maxContext)
 
   const weightsGB = (model.params * 1e9 * prec.bytes) / 1e9
-  const kvPerTokenBytes = 2 * model.layers * model.kvHeads * model.headDim * prec.bytes
+  const kvPerTokenBytes = 2 * model.layers * model.kvHeads * model.headDim * kvPrec.bytes
   const kvGB = (kvPerTokenBytes * ctx * batch) / 1e9
   const totalGB = weightsGB + kvGB
   // memory alone needs this many GPUs...
@@ -62,7 +68,7 @@ export default function MemoryFit() {
       </div>
 
       <div className="estimator__field estimator__field--gpu">
-        <span className="estimator__field-head mono">Precision</span>
+        <span className="estimator__field-head mono">Weights</span>
         <div className="estimator__gpus">
           {PRECISIONS.map((p) => (
             <button
@@ -70,6 +76,22 @@ export default function MemoryFit() {
               className={`estimator__gpu mono ${p.id === precId ? 'estimator__gpu--active' : ''}`}
               onClick={() => setPrecId(p.id)}
               aria-pressed={p.id === precId}
+            >
+              {p.label} · {p.bytes} B
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="estimator__field estimator__field--gpu">
+        <span className="estimator__field-head mono">KV cache</span>
+        <div className="estimator__gpus">
+          {KV_PRECISIONS.map((p) => (
+            <button
+              key={p.id}
+              className={`estimator__gpu mono ${p.id === kvPrecId ? 'estimator__gpu--active' : ''}`}
+              onClick={() => setKvPrecId(p.id)}
+              aria-pressed={p.id === kvPrecId}
             >
               {p.label} · {p.bytes} B
             </button>
@@ -164,7 +186,7 @@ export default function MemoryFit() {
       </div>
 
       <p className="estimator__foot mono">
-        Weights = params × {prec.bytes} B. KV cache = 2 · layers · kv-heads · head-dim · {prec.bytes} B · context · sequences
+        Weights = params × {prec.bytes} B. KV cache = 2 · layers · kv-heads · head-dim · {kvPrec.bytes} B · context · sequences
         ({model.attn}: {model.layers}L · {model.kvHeads} KV-heads · {model.headDim} dim){model.active ? ` · ${model.active}B active of ${model.params}B` : ''}. GPU
         count assumes {USABLE * 100}% of each GPU’s memory is usable; the rest covers activations and runtime overhead.
       </p>
