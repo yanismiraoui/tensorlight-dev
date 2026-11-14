@@ -144,7 +144,7 @@ export default function EcosystemPage() {
         items={[
           { label: 'NVIDIA, AMD, TSMC, SK hynix, Micron & Samsung investor materials and product briefings' },
           { label: 'TrendForce / SemiAnalysis reporting on HBM & CoWoS capacity' },
-          { label: 'Company filings for tickers shown (SEC EDGAR)', href: 'https://www.sec.gov/edgar' },
+          { label: 'Company filings for tickers shown (SEC EDGAR)', href: 'https://www.sec.gov/search-filings' },
         ]}
       />
     </>

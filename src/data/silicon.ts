@@ -189,7 +189,7 @@ export const SILICON_SOURCES: SourceRef[] = [
   { label: 'OpenAI and Broadcom: Jalapeño announcement', href: 'https://openai.com/index/openai-broadcom-jalapeno-inference-chip/' },
   { label: 'Microsoft: Maia 200', href: 'https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/' },
   { label: 'ServeTheHome: Meta MTIA roadmap', href: 'https://www.servethehome.com/meta-outlines-new-mtia-accelerator-roadmap-for-its-next-gen-ai-compute-mix/' },
-  { label: 'The Register: NVIDIA LPX (Groq 3) deep dive', href: 'https://www.theregister.com/2026/03/19/nvidia_lpx_deep_dive/' },
+  { label: 'The Register: NVIDIA LPX (Groq 3) deep dive', href: 'https://www.theregister.com/special-features/2026/03/19/a-closer-look-at-nvidias-groq-powered-lpx-rack-systems/5223364' },
   { label: 'NVIDIA Vera Rubin NVL72 and HGX specifications', href: 'https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/' },
   { label: 'AMD Instinct MI455X and Helios', href: 'https://www.amd.com/en/products/accelerators/instinct/mi400/mi455x.html' },
   { label: 'NVIDIA DGX Spark and DGX Station', href: 'https://www.nvidia.com/en-us/products/workstations/dgx-spark/' },

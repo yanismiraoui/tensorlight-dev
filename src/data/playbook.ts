@@ -238,7 +238,7 @@ export const PLAYS: Play[] = [
     where: ['TensorRT-LLM and Model Optimizer', 'vLLM', 'SGLang', 'NVIDIA Transformer Engine'],
     read: [
       { label: 'SmoothQuant (ICML 2023)', href: 'https://proceedings.mlr.press/v202/xiao23c.html' },
-      { label: 'OCP Microscaling (MX) formats spec', href: 'https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf' },
+      { label: 'OCP Microscaling (MX) formats spec', href: 'https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf/' },
       { label: 'NVIDIA: introducing NVFP4', href: 'https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/' },
     ],
   },
