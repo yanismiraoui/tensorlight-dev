@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Figure } from './Figure'
 import { Link } from 'react-router-dom'
 import { Reveal } from './Reveal'
 import { DEVICES } from '../data/hardware'
@@ -64,93 +65,98 @@ export default function NumbersStrip() {
       </div>
 
       <Reveal>
-        <div className="numbers__box panel ticks">
-          <div className="numbers__pick" role="group" aria-label="Chip">
-            {CHIPS.map((c) => (
-              <button
-                key={c.id}
-                className={`numbers__chip mono ${c.id === chip.id ? 'numbers__chip--on' : ''}`}
-                onClick={() => setId(c.id)}
-                aria-pressed={c.id === chip.id}
-              >
-                {c.name.replace(' (512 GB)', '').replace('GeForce ', '')}
-              </button>
-            ))}
-          </div>
+        <Figure
+          n="0.3"
+          caption="Three spec-sheet numbers turned into what they limit: memory is the biggest model that fits, bandwidth caps tokens per second, and compute ÷ bandwidth says how many users can share each read before the maths becomes the limit."
+        >
+          <div className="numbers__box panel ticks">
+            <div className="numbers__pick" role="group" aria-label="Chip">
+              {CHIPS.map((c) => (
+                <button
+                  key={c.id}
+                  className={`numbers__chip mono ${c.id === chip.id ? 'numbers__chip--on' : ''}`}
+                  onClick={() => setId(c.id)}
+                  aria-pressed={c.id === chip.id}
+                >
+                  {c.name.replace(' (512 GB)', '').replace('GeForce ', '')}
+                </button>
+              ))}
+            </div>
 
-          <div className="numbers__grid">
-            <article className="numbers__card" style={{ ['--c' as string]: 'var(--violet)' }}>
-              <span className="numbers__k mono">Memory · what fits</span>
-              <strong className="numbers__v display">
-                {num(chip.memGB)} <small>GB</small>
-              </strong>
-              <p>
-                Room for a model of about <b>{num(round(room / 2))} billion</b> parameters at 16-bit, or{' '}
-                <b>{num(round(room * 2))} billion</b> squeezed to 4-bit.
-              </p>
-              <span className="numbers__how mono">
-                {num(chip.memGB)} GB × {Math.round(chip.usable * 100)}% usable ÷ 2 bytes each
-              </span>
-            </article>
-
-            <article className="numbers__card numbers__card--key" style={{ ['--c' as string]: 'var(--cyan)' }}>
-              <span className="numbers__k mono">Bandwidth · the speed limit</span>
-              <strong className="numbers__v display">
-                {num(chip.bwTBs)} <small>TB/s</small>
-              </strong>
-              <p>
-                Reading the biggest model that fits takes <b>{num(round(readMs))} ms</b>, and it has to be read once per
-                token, so no user of that model gets more than about <b>{num(round(passes))} tokens a second</b>.
-              </p>
-              <span className="numbers__how mono">
-                {num(round(room))} GB ÷ {num(chip.bwTBs)} TB/s = {num(round(readMs))} ms
-              </span>
-            </article>
-
-            <article className="numbers__card" style={{ ['--c' as string]: 'var(--magenta)' }}>
-              <span className="numbers__k mono">Compute · what’s left over</span>
-              <strong className="numbers__v display">
-                {tflops ? num(tflops) : '—'} <small>TFLOPS</small>
-              </strong>
-              <div className="numbers__fmt" role="group" aria-label="Number format">
-                {FORMATS.map((x) => (
-                  <button
-                    key={x.id}
-                    className={`numbers__fmt-btn mono ${x.id === fmt ? 'numbers__fmt-btn--on' : ''}`}
-                    onClick={() => setFmt(x.id)}
-                    aria-pressed={x.id === fmt}
-                  >
-                    {x.label}
-                  </button>
-                ))}
-              </div>
-              {users && perByte ? (
-                <>
-                  <p>
-                    That is <b>{num(round(perByte))} operations</b> for every byte it can read. One user needs{' '}
-                    {num(need)}, so the arithmetic for roughly <b>{num(round(users))} users</b> fits in the time of one
-                    pass.
-                  </p>
-                  <span className="numbers__how mono">
-                    {num(tflops!)} TFLOPS ÷ {num(chip.bwTBs)} TB/s ÷ {num(need)} per byte
-                  </span>
-                </>
-              ) : (
+            <div className="numbers__grid">
+              <article className="numbers__card" style={{ ['--c' as string]: 'var(--violet)' }}>
+                <span className="numbers__k mono">Memory · what fits</span>
+                <strong className="numbers__v display">
+                  {num(chip.memGB)} <small>GB</small>
+                </strong>
                 <p>
-                  {chip.vendor} publishes no {f.label} figure for this chip, so there’s nothing honest to compute here.
-                  Try another format.
+                  Room for a model of about <b>{num(round(room / 2))} billion</b> parameters at 16-bit, or{' '}
+                  <b>{num(round(room * 2))} billion</b> squeezed to 4-bit.
                 </p>
-              )}
-            </article>
-          </div>
+                <span className="numbers__how mono">
+                  {num(chip.memGB)} GB × {Math.round(chip.usable * 100)}% usable ÷ 2 bytes each
+                </span>
+              </article>
 
-          <p className="numbers__moral">
-            <span className="numbers__moral-k mono">The pattern</span>
-            On every chip the middle number runs out first. Compute sits idle waiting for bytes, which is why servers
-            batch many users into one pass, and why <Link to="/memory">memory</Link> gets its own stop. These are
-            first-order ceilings; <Link to="/models">the estimator</Link> does the full sum.
-          </p>
-        </div>
+              <article className="numbers__card numbers__card--key" style={{ ['--c' as string]: 'var(--cyan)' }}>
+                <span className="numbers__k mono">Bandwidth · the speed limit</span>
+                <strong className="numbers__v display">
+                  {num(chip.bwTBs)} <small>TB/s</small>
+                </strong>
+                <p>
+                  Reading the biggest model that fits takes <b>{num(round(readMs))} ms</b>, and it has to be read once per
+                  token, so no user of that model gets more than about <b>{num(round(passes))} tokens a second</b>.
+                </p>
+                <span className="numbers__how mono">
+                  {num(round(room))} GB ÷ {num(chip.bwTBs)} TB/s = {num(round(readMs))} ms
+                </span>
+              </article>
+
+              <article className="numbers__card" style={{ ['--c' as string]: 'var(--magenta)' }}>
+                <span className="numbers__k mono">Compute · what’s left over</span>
+                <strong className="numbers__v display">
+                  {tflops ? num(tflops) : '—'} <small>TFLOPS</small>
+                </strong>
+                <div className="numbers__fmt" role="group" aria-label="Number format">
+                  {FORMATS.map((x) => (
+                    <button
+                      key={x.id}
+                      className={`numbers__fmt-btn mono ${x.id === fmt ? 'numbers__fmt-btn--on' : ''}`}
+                      onClick={() => setFmt(x.id)}
+                      aria-pressed={x.id === fmt}
+                    >
+                      {x.label}
+                    </button>
+                  ))}
+                </div>
+                {users && perByte ? (
+                  <>
+                    <p>
+                      That is <b>{num(round(perByte))} operations</b> for every byte it can read. One user needs{' '}
+                      {num(need)}, so the arithmetic for roughly <b>{num(round(users))} users</b> fits in the time of one
+                      pass.
+                    </p>
+                    <span className="numbers__how mono">
+                      {num(tflops!)} TFLOPS ÷ {num(chip.bwTBs)} TB/s ÷ {num(need)} per byte
+                    </span>
+                  </>
+                ) : (
+                  <p>
+                    {chip.vendor} publishes no {f.label} figure for this chip, so there’s nothing honest to compute here.
+                    Try another format.
+                  </p>
+                )}
+              </article>
+            </div>
+
+            <p className="numbers__moral">
+              <span className="numbers__moral-k mono">The pattern</span>
+              On every chip the middle number runs out first. Compute sits idle waiting for bytes, which is why servers
+              batch many users into one pass, and why <Link to="/memory">memory</Link> gets its own stop. These are
+              first-order ceilings; <Link to="/models">the estimator</Link> does the full sum.
+            </p>
+          </div>
+        </Figure>
       </Reveal>
 
       <dl className="units">

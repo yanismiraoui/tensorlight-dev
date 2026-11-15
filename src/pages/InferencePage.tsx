@@ -5,6 +5,7 @@ import MemoryFit from '../components/MemoryFit'
 import BatchingSim from '../components/BatchingSim'
 import Sources from '../components/Sources'
 import ServingPlaybook from '../components/ServingPlaybook'
+import { Figure, Derivation, Step } from '../components/Figure'
 
 const METRICS = [
   { k: 'TTFT', name: 'Time to first token', note: 'How long until the first word appears — set by the compute-bound prefill of your whole prompt.', accent: 'var(--cyan)' },
@@ -85,8 +86,23 @@ export default function InferencePage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <BatchingSim />
+          <Figure
+            n="3.1"
+            caption="One point per batch size. Batch 1 sits bottom right: the fastest answer for one user, the least work per GPU. Adding users climbs almost straight up at first, because they share every weight read, then bends left once KV-cache reads or compute take over."
+          >
+            <BatchingSim />
+          </Figure>
         </Reveal>
+        <Derivation>
+          <Step eq="one user, one token: time ≈ weight bytes ÷ usable bandwidth">Every weight is read once per decode step, whoever asked for it.</Step>
+          <Step eq="Llama 3.1 70B in FP8 on one H100: 70 GB ÷ (3.35 TB/s × 0.8) ≈ 26 ms → about 38 tokens/s">
+            The 0.8 is the share of peak bandwidth a well-tuned kernel reaches.
+          </Step>
+          <Step eq="b users: the same weight read serves b tokens → throughput rises almost b-fold">
+            Until each user’s own KV-cache bytes, or the 2 FLOPs per parameter per user, catch up with the weight read. Here that takes a
+            second GPU first: 70 GB of weights leave almost no room for anyone’s cache on one 80 GB H100.
+          </Step>
+        </Derivation>
         <div className="notice">
           <div className="notice__item" style={{ ['--c' as string]: 'var(--magenta)' }}>
             <span className="notice__k mono">Try this</span>
@@ -127,8 +143,20 @@ export default function InferencePage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <MemoryFit />
+          <Figure
+            n="3.2"
+            caption="The weights and every user’s KV cache, drawn against the GPUs’ memory. Raise the context or the number of conversations: past a point the cache, not the model, decides how many GPUs you need."
+          >
+            <MemoryFit />
+          </Figure>
         </Reveal>
+        <Derivation>
+          <Step eq="KV per token = 2 (K and V) × layers × KV heads × head dim × bytes">Every layer keeps a key and a value vector per KV head for every token in the conversation.</Step>
+          <Step eq="Llama 3.1 70B, BF16: 2 × 80 × 8 × 128 × 2 B = 327,680 B ≈ 0.33 MB per token">
+            Grouped-query attention keeps 8 KV heads instead of 64; plain multi-head attention would need 8× more.
+          </Step>
+          <Step eq="8 conversations × 8,192 tokens × 0.33 MB ≈ 21.5 GB">About 60% of the model’s 4-bit weights (35 GB), from just eight conversations.</Step>
+        </Derivation>
       </section>
 
       {/* techniques */}

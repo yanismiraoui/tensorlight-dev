@@ -8,6 +8,7 @@ import RingAllReduce from '../components/RingAllReduce'
 import RackExplorer from '../components/RackExplorer'
 import TryThis from '../components/TryThis'
 import Sources from '../components/Sources'
+import { Figure, Derivation, Step, Fn } from '../components/Figure'
 import { PARALLELISM, FABRICS } from '../data/scaling'
 
 export default function ScalingPage() {
@@ -42,7 +43,12 @@ export default function ScalingPage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <RackExplorer />
+          <Figure
+            n="4.1"
+            caption="The GB200 NVL72: 72 GPUs that software treats as one. Pick a layer to light it up, then push the load and watch power, compute, NVLink traffic and coolant temperature rise together."
+          >
+            <RackExplorer />
+          </Figure>
         </Reveal>
         <TryThis
           items={[
@@ -76,8 +82,18 @@ export default function ScalingPage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <ComputeEstimator />
+          <Figure
+            n="4.2"
+            caption="Training compute is about 6 × parameters × training tokens, divided by what the cluster actually sustains. Change the model, the data or the cluster and watch the run time move."
+          >
+            <ComputeEstimator />
+          </Figure>
         </Reveal>
+        <Derivation>
+          <Step eq="FLOPs ≈ 6 × N × D">2 FLOPs per parameter per token forward, about 4 backward.</Step>
+          <Step eq="70B parameters × 1.4T tokens × 6 ≈ 5.9 × 10²³ FLOPs">Chinchilla’s ratio: about 20 training tokens per parameter.</Step>
+          <Step eq="1,000 H100s × 989 TFLOPS × 40% MFU ≈ 4.0 × 10¹⁷ FLOP/s → 5.9 × 10²³ ÷ 4.0 × 10¹⁷ ≈ 1.5 × 10⁶ s ≈ 17 days" />
+        </Derivation>
       </section>
 
       {/* parallelism */}
@@ -161,7 +177,12 @@ export default function ScalingPage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <ParallelismPlanner />
+          <Figure
+            n="4.3"
+            caption="Split one model across GPUs four ways at once. Each split shrinks the memory every GPU must hold and adds its own kind of traffic, which decides where in the cluster it can run."
+          >
+            <ParallelismPlanner />
+          </Figure>
         </Reveal>
         <div className="notice">
           <div className="notice__item" style={{ ['--c' as string]: 'var(--magenta)' }}>
@@ -199,7 +220,12 @@ export default function ScalingPage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <PipelineBubble />
+          <Figure
+            n="4.4"
+            caption="A pipeline schedule, time running left to right. The empty slots are the bubble: (stages − 1) ÷ (micro-batches + stages − 1) of the time. More micro-batches shrink it toward zero."
+          >
+            <PipelineBubble />
+          </Figure>
         </Reveal>
         <TryThis
           items={[
@@ -234,7 +260,12 @@ export default function ScalingPage() {
         </div>
 
         <Reveal delay={0.12}>
-          <RingAllReduce />
+          <Figure
+            n="4.5"
+            caption="A ring all-reduce in two phases, reduce-scatter then all-gather. Each GPU sends 2(N − 1)/N of the data in total, so its traffic barely grows as the ring gets longer; only the number of steps does."
+          >
+            <RingAllReduce />
+          </Figure>
         </Reveal>
         <TryThis
           items={[
@@ -282,6 +313,7 @@ export default function ScalingPage() {
                 reported 38–43% MFU training Llama 3.1 405B on 8,000 to 16,000 H100s. The whole craft of
                 distributed training is clawing that number upward.
               </Gloss>
+              <Fn n={1} />
             </p>
           </Reveal>
         </div>
@@ -303,6 +335,12 @@ export default function ScalingPage() {
       </section>
 
       <Sources
+        notes={[
+          {
+            text: 'Llama 3 paper, Table 4: 43% MFU on 8,192 H100s, 41% on 16,384, and 38% on 16,384 with context parallelism for long sequences.',
+            href: 'https://arxiv.org/abs/2407.21783',
+          },
+        ]}
         note="An overview of standard techniques and rules of thumb in large-model training, current as of November 2026. Figures (MFU, token ratios) are typical published values; specific runs vary."
         items={[
           { label: 'Hoffmann et al. — Training Compute-Optimal LLMs (Chinchilla, 2022)', href: 'https://arxiv.org/abs/2203.15556' },

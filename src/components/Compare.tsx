@@ -1,4 +1,5 @@
 import { GPUS, COMPARE_ROWS } from '../data/gpus'
+import { Figure } from './Figure'
 import { Reveal } from './Reveal'
 import { inWords, capital } from '../lib/words'
 
@@ -22,37 +23,42 @@ export default function Compare() {
       </div>
 
       <Reveal>
-        <div className="compare-wrap panel ticks">
-          <table className="compare">
-            <thead>
-              <tr>
-                <th className="compare__corner mono">METRIC</th>
-                {GPUS.map((g) => (
-                  <th key={g.id} className="compare__head">
-                    <span className="display compare__head-name" style={{ color: g.accent }}>
-                      {g.name}
-                    </span>
-                    <span className="mono compare__head-vendor">{g.vendor}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE_ROWS.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row" className="compare__metric mono">
-                    {row.label}
-                  </th>
+        <Figure
+          n="5.2"
+          caption="Nine accelerators side by side, dense figures unless marked. Read the memory row across: AMD has put more memory on each GPU than its NVIDIA contemporary in every generation here."
+        >
+          <div className="compare-wrap panel ticks">
+            <table className="compare">
+              <thead>
+                <tr>
+                  <th className="compare__corner mono">METRIC</th>
                   {GPUS.map((g) => (
-                    <td key={g.id} className="compare__cell">
-                      {g.specs[row.key]?.value ?? '—'}
-                    </td>
+                    <th key={g.id} className="compare__head">
+                      <span className="display compare__head-name" style={{ color: g.accent }}>
+                        {g.name}
+                      </span>
+                      <span className="mono compare__head-vendor">{g.vendor}</span>
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {COMPARE_ROWS.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row" className="compare__metric mono">
+                      {row.label}
+                    </th>
+                    {GPUS.map((g) => (
+                      <td key={g.id} className="compare__cell">
+                        {g.specs[row.key]?.value ?? '—'}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Figure>
       </Reveal>
 
       <Reveal delay={0.1}>

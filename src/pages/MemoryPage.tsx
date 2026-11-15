@@ -6,6 +6,8 @@ import { Gloss } from '../components/Gloss'
 import HbmExplorer from '../components/HbmExplorer'
 import TryThis from '../components/TryThis'
 import Roofline, { RidgeBars } from '../components/Roofline'
+import BusWidth from '../components/BusWidth'
+import { Figure, Derivation, Step, Fn } from '../components/Figure'
 import { HBM_GENS, HBM_MAKERS, HBM_FACTS, HBM_LAYERS, WALL } from '../data/hbm'
 
 const MAX_BW = 2.4 // HBM4 per-stack TB/s, used to scale bars
@@ -24,7 +26,12 @@ export default function MemoryPage() {
 
       {/* hero: 3D stack + facts */}
       <section className="section">
-        <HbmExplorer />
+        <Figure
+          n="2.1"
+          caption="One HBM stack per generation, rebuilt from four published numbers: bus width, pin speed, die count and die density. Watch the last row. Reading a full stack once took about 30 ms from 2016 to 2024; HBM4 is the first generation to halve it."
+        >
+          <HbmExplorer />
+        </Figure>
         <TryThis
           items={[
             { k: 'Try this', text: 'Step from HBM2 to HBM4 and count the bright lines. Each one is 64 bits of bus, and the pulses on them speed up with the pin rate. Bandwidth is those two numbers multiplied.' },
@@ -54,7 +61,7 @@ export default function MemoryPage() {
           <Reveal delay={0.1}>
             <p>
               A planar DRAM chip can only be so wide. HBM goes vertical: thin the dies, stack them, and
-              drill thousands of copper vias straight through — then sit the tower on a silicon
+              etch thousands of copper vias straight through — then sit the tower on a silicon
               interposer millimetres from the GPU.
             </p>
           </Reveal>
@@ -70,6 +77,41 @@ export default function MemoryPage() {
         </div>
       </section>
 
+      {/* why wide */}
+      <section className="section">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">Wide, not fast</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2>Bandwidth is wires times speed.</h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p>
+              Every memory bus delivers its bus width times its pin speed. Graphics memory runs each wire about three times faster than HBM,
+              but an HBM stack has 16 to 32 times as many wires as a CPU’s memory channel, and a GPU carries several stacks. Only wires a few
+              millimetres long, routed through the package, can be that dense, and the slower pins spend less energy on every bit.
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={0.12}>
+          <Figure
+            n="2.2"
+            caption="Four memory buses at one scale, one line per 64 bits, each pulse moving at its bus’s pin rate. GDDR7’s pulses are the fastest, but an HBM stack is mostly width, and a Rubin GPU carries eight HBM4 stacks."
+          >
+            <BusWidth />
+          </Figure>
+        </Reveal>
+        <Derivation>
+          <Step eq="bandwidth = bus bits × pin rate (Gb/s) ÷ 8 bits per byte">One transfer per pin per clock edge; dividing by 8 turns bits into bytes.</Step>
+          <Step eq="DDR5-6400 channel: 64 × 6.4 ÷ 8 = 51.2 GB/s">A server CPU with 12 channels reaches about 0.6 TB/s.</Step>
+          <Step eq="GDDR7, RTX 5090: 512 × 28 ÷ 8 = 1,792 GB/s">The fastest pins here, on a bus only 512 bits wide for the whole card.</Step>
+          <Step eq="HBM4 stack: 2,048 × 9.4 ÷ 8 = 2,406 GB/s → Rubin: 8 stacks × 2.4 TB/s = 19.2 TB/s">
+            Slower pins, but a bus four times wider than the whole RTX 5090’s, and eight of them.
+          </Step>
+        </Derivation>
+      </section>
+
       {/* generations */}
       <section className="section">
         <div className="section-head">
@@ -83,7 +125,7 @@ export default function MemoryPage() {
             <p>
               Each generation pushes per-pin speed and stack height. The leap that matters most for AI:
               HBM3E nearly quintupled per-stack bandwidth over HBM2, and HBM4 doubles the interface
-              width itself.
+              width itself.<Fn n={1} />
             </p>
           </Reveal>
         </div>
@@ -140,6 +182,10 @@ export default function MemoryPage() {
             </p>
           </Reveal>
         </div>
+        <Figure
+          n="2.3"
+          caption="Growth since the P100 (2016) to the 2026 flagships, on a log scale. Compute is dense FP8; counting FP4 would roughly double it. The point is the gap, not the exact multiples."
+        >
         <div className="wall">
           {WALL.map((w, i) => (
             <Reveal key={w.label} delay={0.06 * i} className="wall-row">
@@ -158,9 +204,14 @@ export default function MemoryPage() {
             </Reveal>
           ))}
         </div>
-        <Reveal>
-          <p className="compare__note mono">* P100 (2016) → 2026 flagships (Rubin, MI455X), bars on a log scale. Compute is dense FP8; counting FP4 would roughly double it. The point is the gap, not the exact figures.</p>
-        </Reveal>
+        </Figure>
+        <Derivation>
+          <Step eq="compute: 17.5 PFLOPS (Rubin, FP8) ÷ 21 TFLOPS (P100, FP16) ≈ 830×   ·   MI455X: 20 PFLOPS ÷ 21 ≈ 950×" />
+          <Step eq="bandwidth: 19.2 TB/s ÷ 0.73 TB/s ≈ 26×   ·   MI455X: 23.3 ÷ 0.73 ≈ 32×" />
+          <Step eq="capacity: 288 GB ÷ 16 GB = 18×   ·   MI455X: 432 ÷ 16 = 27×">
+            Compute grew about thirty times faster than the bandwidth that feeds it.
+          </Step>
+        </Derivation>
         <Reveal delay={0.05}>
           <p className="ridge__lede">
             <Gloss>
@@ -169,7 +220,19 @@ export default function MemoryPage() {
               memory, become the limit. A P100 needed about 29. An H100 needs about 295.
             </Gloss>
           </p>
-          <RidgeBars />
+          <Figure
+            n="2.4"
+            caption="Peak FLOPs divided by memory bandwidth: how many operations a kernel must do per byte it reads before the chip stops waiting on memory. Each generation raises the bar."
+          >
+            <RidgeBars />
+          </Figure>
+          <Derivation>
+            <Step eq="ridge = peak FLOP/s ÷ bandwidth (B/s)" />
+            <Step eq="P100: 21.2 TFLOPS ÷ 0.73 TB/s ≈ 29 FLOPs per byte" />
+            <Step eq="H100: 989 TFLOPS ÷ 3.35 TB/s ≈ 295 FLOPs per byte">
+              Decoding one token for one user does about 1 FLOP per weight byte in BF16, nearly 300 times below the H100’s ridge.
+            </Step>
+          </Derivation>
         </Reveal>
       </section>
 
@@ -184,7 +247,7 @@ export default function MemoryPage() {
           </Reveal>
           <Reveal delay={0.1}>
             <p>
-              HBM is built at volume by just three companies — which is exactly why it’s one of the AI build-out’s
+              HBM is built at volume by just three companies<Fn n={2} /> — which is exactly why it’s one of the AI build-out’s
               tightest supply constraints.
             </p>
           </Reveal>
@@ -225,7 +288,12 @@ export default function MemoryPage() {
         </div>
 
         <Reveal delay={0.12}>
-          <Roofline />
+          <Figure
+            n="2.5"
+            caption="The roofline for the chip you pick. Decode with one user sits far left on the slope, waiting on memory; adding users moves the dot right for free until it meets the roof. Prefill starts past the ridge."
+          >
+            <Roofline />
+          </Figure>
         </Reveal>
 
         <div className="notice">
@@ -278,6 +346,16 @@ export default function MemoryPage() {
       </section>
 
       <Sources
+        notes={[
+          {
+            text: 'JEDEC’s HBM4 standard (JESD270-4, April 2025) doubles the interface to 2,048 bits at up to 8 Gb/s; shipping parts run faster, with Samsung’s first HBM4 at 11.7 Gb/s.',
+            href: 'https://www.businesswire.com/news/home/20250416843598/en/',
+          },
+          {
+            text: 'SK hynix, Samsung and Micron. China’s CXMT has started small-scale HBM production, but not at volume. In Q2 2026 SK hynix held about half of HBM supply, Samsung a third and Micron the rest.',
+            href: 'https://counterpointresearch.com/insights/global-dram-and-hbm-market-share',
+          },
+        ]}
         note="HBM generation figures are per-stack peak numbers from the JEDEC specifications and maker datasheets; real-world bandwidth depends on the number of stacks per GPU. Current as of November 2026."
         items={[
           { label: 'JEDEC HBM3 / HBM3E / HBM4 standards', href: 'https://www.jedec.org/standards-documents/docs/jesd238a' },

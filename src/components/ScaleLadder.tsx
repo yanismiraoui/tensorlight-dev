@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Figure } from './Figure'
 import { Reveal } from './Reveal'
 import { DEVICES } from '../data/hardware'
 import { RACK_PEAK } from '../data/rack'
@@ -112,53 +113,58 @@ export default function ScaleLadder() {
       </div>
 
       <Reveal>
-        <div className="ladder__box panel ticks">
-          <ol className="ladder__rungs">
-            {RUNGS.map((r, i) => (
-              <li key={r.name} className="ladder__rung" style={{ ['--c' as string]: r.c }}>
-                <div className="ladder__id">
-                  <span className="ladder__n mono">{String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <strong className="ladder__name display">{r.name}</strong>
-                    <span className="ladder__what">{r.what}</span>
+        <Figure
+          n="0.4"
+          caption="From one multiply-add to a 100,000-GPU cluster, power on a logarithmic axis. Notice how the thing that runs out first changes at every rung."
+        >
+          <div className="ladder__box panel ticks">
+            <ol className="ladder__rungs">
+              {RUNGS.map((r, i) => (
+                <li key={r.name} className="ladder__rung" style={{ ['--c' as string]: r.c }}>
+                  <div className="ladder__id">
+                    <span className="ladder__n mono">{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <strong className="ladder__name display">{r.name}</strong>
+                      <span className="ladder__what">{r.what}</span>
+                    </div>
                   </div>
-                </div>
-                <div className="ladder__power">
-                  <span className="ladder__w mono">{r.w ? power(r.w) : r.count}</span>
-                  <span className="ladder__eq mono">{r.w ? `≈ ${homes(r.w)}` : 'whole-chip power, at peak'}</span>
-                </div>
-                <div className="ladder__axis" aria-hidden>
-                  {r.w ? (
-                    <>
-                      <span className="ladder__fill" style={{ width: `${at(r.w)}%` }} />
-                      <span className="ladder__dot" style={{ left: `${at(r.w)}%` }} />
-                    </>
-                  ) : (
-                    <span className="ladder__off mono">far below the axis</span>
-                  )}
-                </div>
-                <p className="ladder__limit">
-                  <span className="mono">Runs out first</span>
-                  {r.limit}{' '}
-                  <Link to={r.to} className="ladder__go mono">
-                    {r.go} →
-                  </Link>
-                </p>
-              </li>
-            ))}
-          </ol>
-          <div className="ladder__scale mono" aria-hidden>
-            {TICKS.map((t) => (
-              <span key={t}>{t}</span>
-            ))}
+                  <div className="ladder__power">
+                    <span className="ladder__w mono">{r.w ? power(r.w) : r.count}</span>
+                    <span className="ladder__eq mono">{r.w ? `≈ ${homes(r.w)}` : 'whole-chip power, at peak'}</span>
+                  </div>
+                  <div className="ladder__axis" aria-hidden>
+                    {r.w ? (
+                      <>
+                        <span className="ladder__fill" style={{ width: `${at(r.w)}%` }} />
+                        <span className="ladder__dot" style={{ left: `${at(r.w)}%` }} />
+                      </>
+                    ) : (
+                      <span className="ladder__off mono">far below the axis</span>
+                    )}
+                  </div>
+                  <p className="ladder__limit">
+                    <span className="mono">Runs out first</span>
+                    {r.limit}{' '}
+                    <Link to={r.to} className="ladder__go mono">
+                      {r.go} →
+                    </Link>
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <div className="ladder__scale mono" aria-hidden>
+              {TICKS.map((t) => (
+                <span key={t}>{t}</span>
+              ))}
+            </div>
+            <p className="ladder__note">
+              The power axis is logarithmic: each tick is ten times the one before. GPU and server figures are for the
+              H100 and NVIDIA’s eight-GPU DGX; the rack is NVIDIA’s figure of about 120 kW for a GB200 NVL72. The multiply-add is the H100’s 700 W divided by its peak BF16 rate, so it includes the memory and wiring, not just the arithmetic. The cluster is our arithmetic
+              ({RACKS.toLocaleString('en-US')} racks × {RACK_PEAK.kw} kW) and counts the computers only, before cooling
+              and power-conversion losses. A US home averages about 1.2 kW.
+            </p>
           </div>
-          <p className="ladder__note">
-            The power axis is logarithmic: each tick is ten times the one before. GPU and server figures are for the
-            H100 and NVIDIA’s eight-GPU DGX; the rack is NVIDIA’s figure of about 120 kW for a GB200 NVL72. The multiply-add is the H100’s 700 W divided by its peak BF16 rate, so it includes the memory and wiring, not just the arithmetic. The cluster is our arithmetic
-            ({RACKS.toLocaleString('en-US')} racks × {RACK_PEAK.kw} kW) and counts the computers only, before cooling
-            and power-conversion losses. A US home averages about 1.2 kW.
-          </p>
-        </div>
+        </Figure>
       </Reveal>
     </section>
   )

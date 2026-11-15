@@ -28,7 +28,23 @@ export default function PageMap() {
   const { pathname } = useLocation()
   const sections = useSections(pathname)
   const [active, setActive] = useState('')
+  const [open, setOpen] = useState(false)
   const bar = useRef<HTMLSpanElement>(null)
+  const toggle = useRef<HTMLButtonElement>(null)
+
+  // the drawer closes on Escape and on a new page, and hands focus back to its button
+  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        toggle.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
   // headings can arrive late (a lazy panel, a tab switch), so look again a few times, then slowly
   useLayoutEffect(() => {
@@ -77,6 +93,43 @@ export default function PageMap() {
       <span className="read-progress" aria-hidden>
         <span ref={bar} />
       </span>
+      {sections.length >= 2 && (
+        <>
+          <button
+            ref={toggle}
+            className={`toc-fab ${open ? 'toc-fab--open' : ''}`}
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls="toc-drawer"
+            aria-label={open ? 'Close the contents' : 'Contents of this page'}
+          >
+            <span aria-hidden className="toc-fab__icon" />
+          </button>
+          {open && <button className="toc-scrim" aria-label="Close the contents" tabIndex={-1} onClick={() => setOpen(false)} />}
+          <nav id="toc-drawer" className={`toc-drawer panel ${open ? 'toc-drawer--open' : ''}`} aria-label="Contents of this page" hidden={!open}>
+            <span className="toc-drawer__k mono">On this page</span>
+            <ol className="toc-drawer__list">
+              {sections.map((s, i) => (
+                <li key={s.id}>
+                  <a
+                    href={`#${s.id}`}
+                    className={`toc-drawer__a ${s.id === active ? 'toc-drawer__a--on' : ''}`}
+                    aria-current={s.id === active ? 'location' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setOpen(false)
+                      jumpTo(s.id)
+                    }}
+                  >
+                    <span className="toc-drawer__n mono">{String(i + 1).padStart(2, '0')}</span>
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </>
+      )}
       {sections.length >= 3 && (
         <nav className="rail" aria-label="On this page">
           {sections.map((s) => (

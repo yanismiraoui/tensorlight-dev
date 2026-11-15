@@ -98,3 +98,46 @@
   .fit__facts { grid-template-columns: 1fr; }
 }
 .fit .seg__btn--on { border-color: var(--cyan); color: #fff; box-shadow: inset 0 -2px 0 var(--cyan); }
+
+/* ---- architecture vs the bill ------------------------------------------------ */
+.archbill { padding: 1.4rem 1.4rem 1.1rem; }
+.archbill__controls { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem 1.5rem; margin-bottom: 1.2rem; }
+.archbill__head {
+  display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem); gap: 1rem;
+  padding: 0 0 0.45rem; border-bottom: 1px solid var(--panel-line);
+  font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint);
+}
+.archbill__rows { list-style: none; margin: 0; padding: 0; }
+.archbill__row {
+  display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem); gap: 1rem; align-items: center;
+  padding: 0.75rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.archbill__name strong { display: block; font-family: var(--font-display); font-size: 0.98rem; font-weight: 600; }
+.archbill__tags { display: block; margin-top: 0.15rem; font-size: 0.66rem; line-height: 1.45; color: var(--ink-faint); }
+.archbill__bar { position: relative; display: flex; align-items: center; min-height: 26px; }
+.archbill__w, .archbill__kv { display: block; height: 14px; min-width: 2px; transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.archbill__w { background: var(--cyan); box-shadow: 0 0 10px rgba(0, 229, 255, 0.45); border-radius: 3px 0 0 3px; }
+.archbill__kv { background: var(--magenta); box-shadow: 0 0 10px rgba(255, 45, 155, 0.45); border-radius: 0 3px 3px 0; margin-left: 2px; }
+.archbill__val { margin-left: 0.6rem; font-size: 0.7rem; color: var(--ink-dim); white-space: nowrap; }
+.archbill__out strong { display: block; font-size: 1rem; color: var(--ink); }
+.archbill__no { color: var(--amber) !important; }
+.archbill__n { display: block; margin-top: 0.1rem; font-size: 0.66rem; color: var(--ink-faint); }
+.archbill__key { margin-top: 0.9rem; font-size: 0.66rem; letter-spacing: 0.06em; color: var(--ink-faint); line-height: 1.7; }
+.archbill__sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 0.25rem 0 0.5rem; }
+.archbill__sw--w { background: var(--cyan); margin-left: 0; }
+.archbill__sw--kv { background: var(--magenta); }
+.archknobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.archknobs__card { padding: 1.2rem 1.3rem; }
+.archknobs__card h3 { font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 0.45rem; }
+.archknobs__card p { font-size: 0.9rem; color: var(--ink-dim); line-height: 1.65; }
+.archknobs__on { display: block; margin-bottom: 0.4rem; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c, var(--cyan)); }
+@media (max-width: 860px) {
+  .archbill__controls { grid-template-columns: minmax(0, 1fr); }
+  .archbill__head { display: none; }
+  .archbill__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name out' 'bar bar'; gap: 0.4rem 0.8rem; }
+  .archbill__name { grid-area: name; }
+  .archbill__out { grid-area: out; text-align: right; }
+  .archbill__bar { grid-area: bar; }
+  .archknobs { grid-template-columns: minmax(0, 1fr); }
+}
+.archbill .estimator__gpu--active { border-color: var(--cyan); color: #fff; box-shadow: 0 0 10px rgba(0, 229, 255, 0.35); }

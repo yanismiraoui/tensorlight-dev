@@ -4,6 +4,8 @@ import PageIntro from '../components/PageIntro'
 import { Reveal } from '../components/Reveal'
 import { Gloss } from '../components/Gloss'
 import ModelFit, { FIT_DEFAULTS } from '../components/ModelFit'
+import ArchBill from '../components/ArchBill'
+import { Figure } from '../components/Figure'
 import { useUrlParams } from '../lib/urlState'
 import Sources from '../components/Sources'
 import { LLMS } from '../data/llms'
@@ -64,7 +66,12 @@ export default function ModelsPage() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <ModelFit q={q} set={setQ} />
+          <Figure
+            n="7.1"
+            caption="Every chip on the site ranked for the model you pick: how many it takes to hold the weights and every user’s cache, how fast each answer streams, and what a million tokens costs. Change the precision, the context or the number of users and watch the ranking reorder."
+          >
+            <ModelFit q={q} set={setQ} />
+          </Figure>
         </Reveal>
       </section>
 
@@ -138,6 +145,74 @@ export default function ModelsPage() {
               serving playbook
             </Link>{' '}
             for what each technique changes.
+          </p>
+        </Reveal>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <Reveal>
+            <span className="eyebrow">Architecture × hardware</span>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <h2>
+              The architecture writes the <span className="neon" style={{ color: 'var(--magenta)' }}>bill</span>.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p>
+              Two models with similar scores can need very different hardware. Four choices in a model’s config decide it: how many parameters
+              it stores, how many each token uses, how its attention remembers the conversation, and the precision of every number. Each one
+              lands on a different line of the spec sheet.
+            </p>
+          </Reveal>
+        </div>
+        <Reveal delay={0.12}>
+          <ArchBill />
+        </Reveal>
+        <div className="archknobs">
+          <Reveal className="archknobs__card panel ticks">
+            <span className="archknobs__on mono" style={{ ['--c' as string]: 'var(--cyan)' }}>Stored parameters → memory capacity</span>
+            <h3>Everything has to be loaded.</h3>
+            <p>
+              Every parameter sits in memory whether a token uses it or not. DeepSeek V3.2 activates 37B parameters per token but stores 671B: about
+              690 GB at FP8, more than a whole 8-GPU H100 server holds. Capacity, not speed, is often what forces a second server.
+            </p>
+          </Reveal>
+          <Reveal delay={0.05} className="archknobs__card panel ticks">
+            <span className="archknobs__on mono" style={{ ['--c' as string]: 'var(--cyan)' }}>Active parameters → bandwidth and compute</span>
+            <h3>Each token reads only what it uses.</h3>
+            <p>
+              Decoding reads the active weights once per step, and every token costs 2 FLOPs per active parameter. gpt-oss-120b reads 5.1B per
+              token, so a DGX Spark’s 128 GB of slower memory runs it about as fast as a dense 5B model. The catch: a large batch wakes up most of
+              the experts, so busy servers end up reading nearly the whole model every step.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1} className="archknobs__card panel ticks">
+            <span className="archknobs__on mono" style={{ ['--c' as string]: 'var(--magenta)' }}>Attention design → KV cache</span>
+            <h3>Memory of the conversation.</h3>
+            <p>
+              Full attention keeps a key and a value for every head in every layer; grouped-query attention shares them across heads, often 8×
+              smaller; latent attention keeps one compressed vector per layer; sliding-window layers stop growing at their window; linear and
+              Mamba layers keep a fixed state. At 128K tokens Seed-OSS-36B keeps about 17 GB per user at FP8, DeepSeek V4 Flash under half a
+              gigabyte. That decides how many conversations share a GPU, and how long ones slow down.
+            </p>
+          </Reveal>
+          <Reveal delay={0.15} className="archknobs__card panel ticks">
+            <span className="archknobs__on mono" style={{ ['--c' as string]: 'var(--lime)' }}>Precision → everything, if the chip speaks it</span>
+            <h3>Fewer bits, fewer bytes.</h3>
+            <p>
+              FP8 halves every byte against BF16 and 4-bit halves it again, shrinking both what must fit and what each token reads. Fast maths in
+              those formats needs hardware support: FP8 from Ada, Hopper and MI300, FP4 from Blackwell and MI355X. On older chips 4-bit weights
+              still save memory and bandwidth, but are expanded to 16 bits for the maths, so prefill gets no faster.
+            </p>
+          </Reveal>
+        </div>
+        <Reveal>
+          <p className="compare__note mono">
+            So the right chip depends on the model: big mixtures-of-experts want capacity (MI355X and MI455X at 288 and 432 GB, or a 72-GPU rack);
+            long conversations want capacity for the cache and bandwidth to read it; desk-side machines with lots of slower unified memory suit
+            models with few active parameters.
           </p>
         </Reveal>
       </section>

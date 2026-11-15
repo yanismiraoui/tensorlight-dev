@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Figure } from './Figure'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useReducedMotion } from '../lib/useReducedMotion'
 import { View, PerspectiveCamera, OrbitControls } from '@react-three/drei'
@@ -130,112 +131,117 @@ export default function Anatomy() {
         </Reveal>
       </div>
 
-      <div className="anatomy__stage" {...tour.bind}>
-        {/* 3D exploded view (sticky on desktop) */}
-        <div className="anatomy__view-wrap panel ticks">
-          <View className="anatomy__view tour-drag">
-            <PerspectiveCamera makeDefault position={[3.0, 2.3, 5.0]} fov={40} />
-            <Stage accent="#a855ff" sparkles={false} />
-            <GpuModel accent="#a855ff" exploded={explode} spin={reduce || focus ? 0 : 0.18} focus={focus} />
-            <OrbitControls
-              makeDefault
-              target={[0, 0.3, 0]}
-              enableZoom={false}
-              enablePan={false}
-              autoRotate={!reduce && explode < 0.05}
-              autoRotateSpeed={0.6}
-              minPolarAngle={Math.PI / 5}
-              maxPolarAngle={Math.PI / 1.8}
-            />
-          </View>
+      <Figure
+        n="1.1"
+        caption="An accelerator package taken apart layer by layer. Pick a part to light it up and follow a number from the HBM stacks, across the interposer, into the compute die and back out as heat."
+      >
+        <div className="anatomy__stage" {...tour.bind}>
+          {/* 3D exploded view (sticky on desktop) */}
+          <div className="anatomy__view-wrap panel ticks">
+            <View className="anatomy__view tour-drag">
+              <PerspectiveCamera makeDefault position={[3.0, 2.3, 5.0]} fov={40} />
+              <Stage accent="#a855ff" sparkles={false} />
+              <GpuModel accent="#a855ff" exploded={explode} spin={reduce || focus ? 0 : 0.18} focus={focus} />
+              <OrbitControls
+                makeDefault
+                target={[0, 0.3, 0]}
+                enableZoom={false}
+                enablePan={false}
+                autoRotate={!reduce && explode < 0.05}
+                autoRotateSpeed={0.6}
+                minPolarAngle={Math.PI / 5}
+                maxPolarAngle={Math.PI / 1.8}
+              />
+            </View>
 
-          <div className="anatomy__slider">
-            <span className="mono">ASSEMBLED</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={explode}
-              onChange={(e) => setExplode(parseFloat(e.target.value))}
-              aria-label="Teardown amount"
-            />
-            <span className="mono">EXPLODED</span>
-          </div>
-          {lit && (
-            <div className="anatomy__badge" aria-hidden>
-              <span className="mono">{String(PARTS.indexOf(lit) + 1).padStart(2, '0')} · {lit.name}</span>
-              <p>{lit.short}</p>
+            <div className="anatomy__slider">
+              <span className="mono">ASSEMBLED</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={explode}
+                onChange={(e) => setExplode(parseFloat(e.target.value))}
+                aria-label="Teardown amount"
+              />
+              <span className="mono">EXPLODED</span>
             </div>
-          )}
-          <TourHint tour={tour} idle="drag to rotate · pull the slider to explode" className="tour-hint--inline anatomy__hint" />
-        </div>
-
-        {/* parts list */}
-        <div className="anatomy__parts">
-          <div className="journey panel ticks">
-            <ol className="journey__steps" aria-label="Stages of the trip">
-              {JOURNEY.map((j, i) => (
-                <li key={j.part}>
-                  <button
-                    className={`journey__step mono ${i === step ? 'journey__step--on' : ''} ${i < step ? 'journey__step--done' : ''}`}
-                    onClick={() => go(i)}
-                    aria-current={i === step ? 'step' : undefined}
-                    aria-label={`Stage ${i + 1}: ${j.k}`}
-                  >
-                    {i + 1}
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <div className="journey__body" aria-live="polite">
-              <span className="journey__k mono">
-                Stage {step + 1} of {JOURNEY.length} · {PARTS.find((p) => p.id === here.part)?.name}
-              </span>
-              <h3 className="journey__t display">{here.k}</h3>
-              <p className="journey__d">{here.d}</p>
-              <Link to={here.to} className="journey__more mono">
-                {here.go} →
-              </Link>
-            </div>
-            <div className="journey__nav">
-              <button className="btn journey__btn" onClick={() => go(step - 1)} disabled={step === 0}>
-                ← Back
-              </button>
-              <button className="btn btn--solid journey__btn" onClick={() => go(held === null ? step : step + 1)}>
-                {held === null ? 'Start the trip' : step === JOURNEY.length - 1 ? 'Start again ↺' : 'Next stage →'}
-              </button>
-            </div>
+            {lit && (
+              <div className="anatomy__badge" aria-hidden>
+                <span className="mono">{String(PARTS.indexOf(lit) + 1).padStart(2, '0')} · {lit.name}</span>
+                <p>{lit.short}</p>
+              </div>
+            )}
+            <TourHint tour={tour} idle="drag to rotate · pull the slider to explode" className="tour-hint--inline anatomy__hint" />
           </div>
 
-          <Reveal>
-            <h2 className="anatomy__h">Every layer, one at a time.</h2>
-            <p className="anatomy__lead">
-              Open any part for what it does, why it matters, and where it’s headed.
-            </p>
-          </Reveal>
-          <div className="anatomy__list">
-            {PARTS.map((p, i) => (
-              <button
-                key={p.id}
-                className={`part-row mono ${focus === p.id ? 'part-row--active' : ''}`}
-                onClick={() => setOpen(p)}
-                onMouseEnter={() => !tour.on && setFocus(p.id)}
-                onMouseLeave={() => !tour.on && setFocus(held)}
-                onFocus={() => setFocus(p.id)}
-                onBlur={() => setFocus(held)}
-              >
-                <span className="part-row__idx">{String(i + 1).padStart(2, '0')}</span>
-                <span className="part-row__name">{p.name}</span>
-                <span className="part-row__short">{p.short}</span>
-                <span className="part-row__go" aria-hidden>
-                  →
+          {/* parts list */}
+          <div className="anatomy__parts">
+            <div className="journey panel ticks">
+              <ol className="journey__steps" aria-label="Stages of the trip">
+                {JOURNEY.map((j, i) => (
+                  <li key={j.part}>
+                    <button
+                      className={`journey__step mono ${i === step ? 'journey__step--on' : ''} ${i < step ? 'journey__step--done' : ''}`}
+                      onClick={() => go(i)}
+                      aria-current={i === step ? 'step' : undefined}
+                      aria-label={`Stage ${i + 1}: ${j.k}`}
+                    >
+                      {i + 1}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <div className="journey__body" aria-live="polite">
+                <span className="journey__k mono">
+                  Stage {step + 1} of {JOURNEY.length} · {PARTS.find((p) => p.id === here.part)?.name}
                 </span>
-              </button>
-            ))}
+                <h3 className="journey__t display">{here.k}</h3>
+                <p className="journey__d">{here.d}</p>
+                <Link to={here.to} className="journey__more mono">
+                  {here.go} →
+                </Link>
+              </div>
+              <div className="journey__nav">
+                <button className="btn journey__btn" onClick={() => go(step - 1)} disabled={step === 0}>
+                  ← Back
+                </button>
+                <button className="btn btn--solid journey__btn" onClick={() => go(held === null ? step : step + 1)}>
+                  {held === null ? 'Start the trip' : step === JOURNEY.length - 1 ? 'Start again ↺' : 'Next stage →'}
+                </button>
+              </div>
+            </div>
+
+            <Reveal>
+              <h2 className="anatomy__h">Every layer, one at a time.</h2>
+              <p className="anatomy__lead">
+                Open any part for what it does, why it matters, and where it’s headed.
+              </p>
+            </Reveal>
+            <div className="anatomy__list">
+              {PARTS.map((p, i) => (
+                <button
+                  key={p.id}
+                  className={`part-row mono ${focus === p.id ? 'part-row--active' : ''}`}
+                  onClick={() => setOpen(p)}
+                  onMouseEnter={() => !tour.on && setFocus(p.id)}
+                  onMouseLeave={() => !tour.on && setFocus(held)}
+                  onFocus={() => setFocus(p.id)}
+                  onBlur={() => setFocus(held)}
+                >
+                  <span className="part-row__idx">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="part-row__name">{p.name}</span>
+                  <span className="part-row__short">{p.short}</span>
+                  <span className="part-row__go" aria-hidden>
+                    →
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </Figure>
 
       <div className="notice">
         <div className="notice__item" style={{ ['--c' as string]: 'var(--magenta)' }}>

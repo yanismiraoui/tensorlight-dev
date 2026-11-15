@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Figure } from './Figure'
 import { Reveal } from './Reveal'
 
 export default function WhatIsGpu() {
@@ -23,45 +24,50 @@ export default function WhatIsGpu() {
         </Reveal>
       </div>
 
-      <div className="cpu-gpu">
-        <Reveal className="cpu-gpu__card" delay={0.05}>
-          <div className="panel ticks cpu-gpu__inner">
-            <header className="cpu-gpu__title">
-              <span className="chip">CPU</span>
-              <span className="mono cpu-gpu__count">8–288 cores</span>
-            </header>
-            <div className="core-grid core-grid--cpu" aria-hidden>
-              {Array.from({ length: 8 }).map((_, i) => (
-                <span key={i} className="core core--big" style={{ animationDelay: `${i * 0.12}s` }} />
-              ))}
+      <Figure
+        n="0.1"
+        caption="A CPU spends its silicon on a few big cores that race through branchy, one-after-another work. A GPU spends it on thousands of small ones that all run the same instruction on different data, which is exactly the shape of a matrix multiply."
+      >
+        <div className="cpu-gpu">
+          <Reveal className="cpu-gpu__card" delay={0.05}>
+            <div className="panel ticks cpu-gpu__inner">
+              <header className="cpu-gpu__title">
+                <span className="chip">CPU</span>
+                <span className="mono cpu-gpu__count">8–288 cores</span>
+              </header>
+              <div className="core-grid core-grid--cpu" aria-hidden>
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <span key={i} className="core core--big" style={{ animationDelay: `${i * 0.12}s` }} />
+                ))}
+              </div>
+              <p className="cpu-gpu__desc">
+                Few, fast, flexible. Brilliant at branchy, sequential logic — running an OS, a database,
+                your browser. Latency-optimized.
+              </p>
             </div>
-            <p className="cpu-gpu__desc">
-              Few, fast, flexible. Brilliant at branchy, sequential logic — running an OS, a database,
-              your browser. Latency-optimized.
-            </p>
-          </div>
-        </Reveal>
+          </Reveal>
 
-        <Reveal className="cpu-gpu__card" delay={0.15}>
-          <div className="panel ticks cpu-gpu__inner cpu-gpu__inner--gpu">
-            <header className="cpu-gpu__title">
-              <span className="chip" style={{ color: 'var(--magenta)', borderColor: 'var(--magenta)' }}>
-                GPU
-              </span>
-              <span className="mono cpu-gpu__count">10,000+ cores</span>
-            </header>
-            <div className="core-grid core-grid--gpu" aria-hidden>
-              {Array.from({ length: 144 }).map((_, i) => (
-                <span key={i} className="core core--small" style={{ animationDelay: `${(i % 24) * 0.03}s` }} />
-              ))}
+          <Reveal className="cpu-gpu__card" delay={0.15}>
+            <div className="panel ticks cpu-gpu__inner cpu-gpu__inner--gpu">
+              <header className="cpu-gpu__title">
+                <span className="chip" style={{ color: 'var(--magenta)', borderColor: 'var(--magenta)' }}>
+                  GPU
+                </span>
+                <span className="mono cpu-gpu__count">10,000+ cores</span>
+              </header>
+              <div className="core-grid core-grid--gpu" aria-hidden>
+                {Array.from({ length: 144 }).map((_, i) => (
+                  <span key={i} className="core core--small" style={{ animationDelay: `${(i % 24) * 0.03}s` }} />
+                ))}
+              </div>
+              <p className="cpu-gpu__desc">
+                Thousands, simpler, in lockstep. Built to run one instruction across mountains of data —
+                matrix math, pixels, tokens. Throughput-optimized.
+              </p>
             </div>
-            <p className="cpu-gpu__desc">
-              Thousands, simpler, in lockstep. Built to run one instruction across mountains of data —
-              matrix math, pixels, tokens. Throughput-optimized.
-            </p>
-          </div>
-        </Reveal>
-      </div>
+          </Reveal>
+        </div>
+      </Figure>
 
       <div className="why-grid">
         {[

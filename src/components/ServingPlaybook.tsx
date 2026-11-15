@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { Figure } from './Figure'
 import { Reveal } from './Reveal'
 import { Gloss } from './Gloss'
 import { PLAYS, PLAY_GROUPS, PLAYBOOK_FURTHER_READING, type Play, type PlayGroupId } from '../data/playbook'
@@ -214,52 +215,57 @@ export default function ServingPlaybook() {
         </div>
       </Reveal>
 
-      <div className="pb__layout">
-        <ol className="pb__list">
-          {shown.map((p) => {
-            const g = GROUP[p.group]
-            const heading = filter === 'all' && p.group !== lastGroup ? g : null
-            lastGroup = p.group
-            const active = p.id === current.id
-            const expanded = narrow && active && open
-            return (
-              <li key={p.id} className="pb__li">
-                {heading && (
-                  <span className="mono pb__ghead" style={{ ['--c' as string]: g.accent }}>
-                    {g.label} <span className="pb__ghead-attacks">· {g.attacks}</span>
-                  </span>
-                )}
-                <button
-                  className={`pb-item ${active && (!narrow || open) ? 'pb-item--on' : ''}`}
-                  style={{ ['--c' as string]: g.accent }}
-                  onClick={() => pick(p.id)}
-                  aria-controls={detailId}
-                  {...(narrow ? { 'aria-expanded': expanded } : { 'aria-pressed': active })}
-                >
-                  <span className="pb-item__top">
-                    <span className="pb-item__name display">{p.name}</span>
-                    <span className="mono pb-item__tag">{p.tag}</span>
-                  </span>
-                  <span className="pb-item__summary">{p.summary}</span>
-                  <span className="mono pb-item__payoff">◆ {p.payoff}</span>
-                  {narrow && <span className="mono pb-item__toggle" aria-hidden>{expanded ? '−' : '+'}</span>}
-                </button>
-                {expanded && (
-                  <div className="panel pb__inline">
-                    <Detail play={p} id={detailId} />
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ol>
+      <Figure
+        n="3.3"
+        caption="Every serving technique, grouped by the bottleneck it attacks. The gains are what each paper reports against its own baseline; they don’t simply multiply together."
+      >
+        <div className="pb__layout">
+          <ol className="pb__list">
+            {shown.map((p) => {
+              const g = GROUP[p.group]
+              const heading = filter === 'all' && p.group !== lastGroup ? g : null
+              lastGroup = p.group
+              const active = p.id === current.id
+              const expanded = narrow && active && open
+              return (
+                <li key={p.id} className="pb__li">
+                  {heading && (
+                    <span className="mono pb__ghead" style={{ ['--c' as string]: g.accent }}>
+                      {g.label} <span className="pb__ghead-attacks">· {g.attacks}</span>
+                    </span>
+                  )}
+                  <button
+                    className={`pb-item ${active && (!narrow || open) ? 'pb-item--on' : ''}`}
+                    style={{ ['--c' as string]: g.accent }}
+                    onClick={() => pick(p.id)}
+                    aria-controls={detailId}
+                    {...(narrow ? { 'aria-expanded': expanded } : { 'aria-pressed': active })}
+                  >
+                    <span className="pb-item__top">
+                      <span className="pb-item__name display">{p.name}</span>
+                      <span className="mono pb-item__tag">{p.tag}</span>
+                    </span>
+                    <span className="pb-item__summary">{p.summary}</span>
+                    <span className="mono pb-item__payoff">◆ {p.payoff}</span>
+                    {narrow && <span className="mono pb-item__toggle" aria-hidden>{expanded ? '−' : '+'}</span>}
+                  </button>
+                  {expanded && (
+                    <div className="panel pb__inline">
+                      <Detail play={p} id={detailId} />
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
 
-        {!narrow && (
-          <aside className="pb__panel panel ticks" aria-live="polite">
-            <Detail play={current} id={detailId} withHead key={current.id} />
-          </aside>
-        )}
-      </div>
+          {!narrow && (
+            <aside className="pb__panel panel ticks" aria-live="polite">
+              <Detail play={current} id={detailId} withHead key={current.id} />
+            </aside>
+          )}
+        </div>
+      </Figure>
 
       <Further />
     </section>
