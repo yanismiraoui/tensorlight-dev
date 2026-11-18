@@ -231,7 +231,11 @@ export default function ModelsPage() {
               <a href="https://www.benchleader.com" className="eco-link" target="_blank" rel="noopener noreferrer">
                 benchleader.com
               </a>
-              , with architecture read from each model’s Hugging Face config. Select a name to load it into the calculator.
+              , with architecture read from each model’s Hugging Face config. Select a name to load it into the calculator. Model not on the list? Paste any Hugging Face model id into{' '}
+              <a href="https://huggingface.co/spaces/yanismiraoui/tensorlight" className="eco-link" target="_blank" rel="noopener noreferrer">
+                Will it fit?
+              </a>
+              , our Hugging Face Space. It reads that model’s config straight from the Hub and ranks 13 chips with the same estimate.
             </p>
           </Reveal>
         </div>
