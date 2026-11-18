@@ -24,6 +24,10 @@ import GlossaryTermPage from './pages/GlossaryTermPage'
 import { assignIds, sectionLabel, type PageSection } from './lib/sections'
 
 export { headTags, sitemapXml, llmsTxt, ogCard, ROUTES, ogFile } from './lib/seoStatic'
+// for scripts/hf-space-data.mjs: the Hugging Face Space uses the same chips and model as /models
+export { DEVICES } from './data/hardware'
+export { LLMS } from './data/llms'
+export { ETA_BW, ETA_C, LAYER_S, LAYER_SYNC_S, STAGE_HOP_S } from './lib/llmfit'
 
 // mirrors the client layout in App.tsx, minus what needs a browser
 function Layout() {

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Will it fit? · TensorLight</title>
+    <meta name="description" content="Paste any Hugging Face model id and see which GPUs can run it, how many you need and how fast it streams. By TensorLight." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Sora:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <a class="brand" href="https://tensorlight.dev" target="_blank" rel="noopener">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff" /><stop offset="1" stop-color="#ff2d9b" /></linearGradient></defs><rect x="18" y="18" width="28" height="28" rx="4" fill="none" stroke="url(#g)" stroke-width="3" /><rect x="27" y="27" width="10" height="10" fill="url(#g)" /><g stroke="url(#g)" stroke-width="3" stroke-linecap="round"><path d="M24 18V10M32 18V10M40 18V10M24 54v-8M32 54v-8M40 54v-8M18 24h-8M18 32h-8M18 40h-8M54 24h-8M54 32h-8M54 40h-8" /></g></svg>
+          TENSORLIGHT
+        </a>
+        <h1>Will it <span class="neon">fit</span>?</h1>
+        <p class="lede">Paste any model from the Hub. Its config says how much memory it needs and how many bytes each token reads; the chip’s spec sheet says the rest.</p>
+      </header>
+
+      <form class="ask" id="ask" autocomplete="off">
+        <label class="sr" for="model">Hugging Face model id</label>
+        <input id="model" name="model" spellcheck="false" placeholder="org/model, e.g. openai/gpt-oss-120b" />
+        <button type="submit">Check</button>
+      </form>
+      <div class="examples" id="examples" aria-label="Examples"></div>
+
+      <section class="controls" aria-label="Settings">
+        <div class="ctl">
+          <span class="k">Weights</span>
+          <div class="seg" id="prec"></div>
+        </div>
+        <div class="ctl">
+          <span class="k">KV cache</span>
+          <div class="seg" id="kv"></div>
+        </div>
+        <label class="ctl">
+          <span class="k">Context <b id="ctxv"></b></span>
+          <input type="range" id="ctx" min="0" max="1000" value="500" />
+        </label>
+        <label class="ctl">
+          <span class="k">Users at once <b id="usersv"></b></span>
+          <input type="range" id="users" min="0" max="1000" value="0" />
+        </label>
+      </section>
+
+      <p class="status" id="status" role="status"></p>
+
+      <section class="model" id="model-card" hidden></section>
+      <section class="results" id="results" hidden></section>
+      <details class="maths" id="maths" hidden>
+        <summary>Show the maths</summary>
+        <div id="maths-body"></div>
+      </details>
+
+      <footer class="foot">
+        First-order estimates: decode time is bytes read ÷ memory bandwidth or FLOPs ÷ compute, whichever is longer, plus a fixed cost per layer, at
+        65% of peak bandwidth and 50% of peak compute. Real engines vary by framework and batch shape. Same model as
+        <a href="https://tensorlight.dev/models" target="_blank" rel="noopener">tensorlight.dev/models</a>, where every number is explained ·
+        <a href="https://tensorlight.dev" target="_blank" rel="noopener">TensorLight</a>, an interactive guide to AI hardware.
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
