@@ -12,6 +12,14 @@ interface RevealProps {
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 const DURATION = 0.8
 
+/** How far the page will scroll to reach the URL's hash target (0 with no hash or no target). */
+function landingOffset(): number {
+  const id = decodeURIComponent(window.location.hash.slice(1))
+  const target = id ? document.getElementById(id) : null
+  if (!target) return 0
+  return target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
+}
+
 /**
  * Scroll-triggered fade-up. The markup is a plain, visible div: the hidden
  * state is applied by script, only to elements still below the fold, so the
@@ -27,7 +35,11 @@ export function Reveal({ children, delay = 0, y = 28, className, style }: Reveal
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const r = el.getBoundingClientRect()
-    const onScreen = r.top < window.innerHeight && r.bottom > 0
+    // A link with a hash (/models?m=…#fit) lands on its target, which the router scrolls to only
+    // after this runs. Judge "on screen" against where the reader will land, or the target
+    // they came for starts hidden and fades in after the jump.
+    const shift = isBooting() ? landingOffset() : 0
+    const onScreen = r.top - shift < window.innerHeight && r.bottom - shift > 0
     // on first load, what the reader can already see stays put
     if (isBooting() && onScreen) return
 
