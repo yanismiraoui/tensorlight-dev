@@ -7,7 +7,7 @@ import PageOutro from './components/PageOutro'
 import PageMap from './components/PageMap'
 import Seo from './components/Seo'
 import CanvasBoundary from './components/CanvasBoundary'
-import { PAGES, GlossaryTerm, NotFoundPage, preloadPath, preloadNext } from './routes'
+import { PAGES, GlossaryTerm, ModelDetail, NotFoundPage, preloadPath, preloadNext } from './routes'
 import { useCanvasWanted } from './lib/canvasGate'
 import { endBoot } from './lib/boot'
 
@@ -148,6 +148,7 @@ export default function App() {
             path === '/' ? <Route key={path} index element={<Page />} /> : <Route key={path} path={path.slice(1)} element={<Page />} />,
           )}
           <Route path="glossary/:slug" element={<GlossaryTerm />} />
+          <Route path="models/:id" element={<ModelDetail />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

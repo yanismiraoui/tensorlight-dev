@@ -35,6 +35,7 @@ const PAGE_SRC = {
   '/glossary': ['src/pages/GlossaryIndexPage.tsx'],
 }
 const TERM_SRC = ['src/pages/GlossaryTermPage.tsx']
+const MODEL_SRC = ['src/pages/ModelPage.tsx']
 
 const manifestDir = join(DIST, '.vite')
 const manifestFile = join(manifestDir, 'manifest.json')
@@ -53,7 +54,7 @@ const inEntry = chunksOf('index.html')
 function preloads(route) {
   if (!manifest) return ''
   const keys = new Set()
-  for (const src of PAGE_SRC[route] ?? TERM_SRC) for (const k of chunksOf(src)) if (!inEntry.has(k)) keys.add(k)
+  for (const src of PAGE_SRC[route] ?? (route.startsWith('/models/') ? MODEL_SRC : TERM_SRC)) for (const k of chunksOf(src)) if (!inEntry.has(k)) keys.add(k)
   return [...keys].map((k) => `<link rel="modulepreload" crossorigin href="/${manifest[k].file}">`).join('\n    ')
 }
 

@@ -21,6 +21,7 @@ import EcosystemPage from './pages/EcosystemPage'
 import MarketsPage from './pages/MarketsPage'
 import GlossaryIndexPage from './pages/GlossaryIndexPage'
 import GlossaryTermPage from './pages/GlossaryTermPage'
+import ModelPage from './pages/ModelPage'
 import { assignIds, sectionLabel, type PageSection } from './lib/sections'
 
 export { headTags, sitemapXml, llmsTxt, ogCard, ROUTES, ogFile } from './lib/seoStatic'
@@ -65,6 +66,7 @@ function page(path: string): string {
           <Route path="markets" element={<MarketsPage />} />
           <Route path="glossary" element={<GlossaryIndexPage />} />
           <Route path="glossary/:slug" element={<GlossaryTermPage />} />
+          <Route path="models/:id" element={<ModelPage />} />
         </Route>
       </Routes>
     </StaticRouter>,

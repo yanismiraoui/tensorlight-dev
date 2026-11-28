@@ -5,6 +5,8 @@
 
 import { LESSONS } from './data/lessons'
 import { guideStep } from './lib/guide'
+import { LLMS } from './data/llms'
+import { modelMeta, modelPath, modelForPath } from './lib/modelPages'
 
 export const SITE = {
   name: 'TensorLight',
@@ -99,6 +101,8 @@ export const PAGE_SEO: Record<string, PageMeta> = {
     description:
       'HBM in one place: stacked DRAM bonded next to the GPU for enormous bandwidth. For generations, makers and the memory wall, see TensorLight’s full HBM guide.',
   },
+  // one page per model in the catalog (lib/modelPages.ts)
+  ...Object.fromEntries(LLMS.map((m) => [modelPath(m.id), modelMeta(m)])),
 }
 
 export const NOT_FOUND_META: PageMeta = {
@@ -143,7 +147,8 @@ const NEWEST = Object.values(LESSONS)
  * (home, glossary) take the newest of all, since they summarise every page.
  */
 export const lastRevised = (path: string): string | undefined => {
-  const own = LESSONS[path]?.updated
+  // a model's page changes when the catalog does
+  const own = LESSONS[modelForPath(path) ? '/models' : path]?.updated
   return (own && isoMonth(own)) || NEWEST
 }
 

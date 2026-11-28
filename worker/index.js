@@ -99,6 +99,27 @@ function canonicalRedirect(url) {
   return Response.redirect(to.toString(), 301)
 }
 
+const MODEL_ID = /^[a-z0-9][a-z0-9.-]{0,80}$/
+
+/**
+ * Each model has its own page now: /models?m=<id> (the calculator's old
+ * shareable link, which benchleader.com and others still use) moves there
+ * permanently, with the other settings and any #fragment kept. An id without
+ * a page stays on /models as before.
+ */
+async function modelRedirect(url, env) {
+  if (url.pathname !== '/models') return null
+  const id = url.searchParams.get('m')
+  if (!id || !MODEL_ID.test(id)) return null
+  const page = new URL(`/models/${id}`, url)
+  const probe = await env.ASSETS.fetch(new Request(page, { method: 'HEAD' }))
+  if (probe.status !== 200) return null
+  const rest = new URLSearchParams(url.searchParams)
+  rest.delete('m')
+  page.search = rest.toString()
+  return Response.redirect(page.toString(), 301)
+}
+
 /** preview and workers.dev copies of the site stay out of search results */
 function noindexOffHost(url, response) {
   if (url.hostname === HOST) return response
@@ -118,6 +139,8 @@ export default {
     if (pathname.startsWith('/api/')) return json({ error: 'not found' }, 404)
     const redirect = canonicalRedirect(url)
     if (redirect) return redirect
+    const moved = await modelRedirect(url, env)
+    if (moved) return moved
     return noindexOffHost(url, withAnalytics(request, await env.ASSETS.fetch(request), env))
   },
 }

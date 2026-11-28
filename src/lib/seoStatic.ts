@@ -20,6 +20,8 @@ import { GLOSSARY } from '../data/glossary'
 import { GLOSSARY_PAGES, GLOSSARY_PAGE_BY_SLUG, glossaryDefFor } from '../data/glossaryPages'
 import { LESSONS } from '../data/lessons'
 import { GUIDE, GUIDE_GROUPS, STOPS, guideStep, type GuideGroup } from './guide'
+import { LLMS } from '../data/llms'
+import { modelForPath, modelPath, sizeLine } from './modelPages'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 // JSON inside <script> must not be able to close the tag
@@ -41,12 +43,15 @@ function crumbName(path: string): string {
   if (path === '/glossary') return 'Glossary'
   const term = termPage(path)
   if (term) return term.headline
+  const model = modelForPath(path)
+  if (model) return model.name
   return guideStep(path)?.label ?? shortTitle(path)
 }
 
 function breadcrumbs(path: string) {
   const trail = [{ name: SITE.name, item: SITE.url + '/' }]
   if (path.startsWith('/glossary/')) trail.push({ name: 'Glossary', item: canonicalUrl('/glossary') })
+  if (modelForPath(path)) trail.push({ name: crumbName('/models'), item: canonicalUrl('/models') })
   trail.push({ name: crumbName(path), item: canonicalUrl(path) })
   return {
     '@type': 'BreadcrumbList',
@@ -132,6 +137,7 @@ export function jsonLd(path: string) {
     publisher: { '@id': ID.author },
     isPartOf: { '@id': ID.site },
     ...(guideStep(path)?.group && { articleSection: guideStep(path)!.group }),
+    ...(modelForPath(path) && { articleSection: guideStep('/models')?.group }),
     // the page's three takeaways, as a summary
     ...(lesson && { abstract: lesson.recap.join(' ') }),
     ...(term && { about: { '@id': `${url}#term` } }),
@@ -221,6 +227,8 @@ export function llmsTxt(): string {
     out.push('', `## ${g}`, '')
     for (const s of GUIDE.filter((x) => x.group === g)) out.push(line(s.path, s.label))
   }
+  out.push('', '## Models', '', 'One page per open-weights model: memory needed, which chips hold it, speed and cost.', '')
+  for (const m of LLMS) out.push(line(modelPath(m.id), m.name))
   out.push('', '## Reference', '', line('/glossary', 'Glossary'))
   for (const p of GLOSSARY_PAGES) out.push(line(`/glossary/${p.slug}`, p.headline))
   return out.join('\n') + '\n'
@@ -255,6 +263,17 @@ export function ogCard(path: string): OgCard {
     }
   if (term)
     return { file: ogFile(path), eyebrow: 'Glossary', sub: clip(glossaryDefFor(term), 150), accent: '#ff2d9b', stops }
+  const model = modelForPath(path)
+  if (model) {
+    const at = STOPS.findIndex((s) => s.path === '/models')
+    return {
+      file: ogFile(path),
+      eyebrow: `Models × Hardware · ${model.developer}`,
+      sub: `${sizeLine(model)}. How much memory it needs, which chips hold it, how fast it runs and what that costs.`,
+      accent: accentOf(guideStep('/models')?.group ?? null),
+      stops: stops.map((s, j) => ({ ...s, on: j === at })),
+    }
+  }
   if (path === '/glossary')
     return {
       file: ogFile(path),

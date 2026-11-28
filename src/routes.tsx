@@ -18,13 +18,14 @@ export const PAGES: Record<string, LazyPage> = {
   '/glossary': lazyPage(() => import('./pages/GlossaryIndexPage')),
 }
 export const GlossaryTerm = lazyPage(() => import('./pages/GlossaryTermPage'))
+export const ModelDetail = lazyPage(() => import('./pages/ModelPage'))
 export const NotFoundPage = lazyPage(() => import('./pages/NotFound'))
 
 const clean = (pathname: string) => pathname.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
 
 function pageFor(pathname: string): LazyPage {
   const p = clean(pathname)
-  return PAGES[p] ?? (p.startsWith('/glossary/') ? GlossaryTerm : NotFoundPage)
+  return PAGES[p] ?? (p.startsWith('/glossary/') ? GlossaryTerm : p.startsWith('/models/') ? ModelDetail : NotFoundPage)
 }
 
 /** fetch the chunk for a path: on boot for the current page, and when a link shows intent */

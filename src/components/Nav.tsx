@@ -32,7 +32,8 @@ export default function Nav() {
   const typed = useRef('')
   const sheet = useRef<HTMLDivElement>(null)
   const sections = useSections(pathname)
-  const here = guideStep(pathname)?.label ?? (pathname.startsWith('/glossary') ? 'Glossary' : '')
+  const here =
+    guideStep(pathname)?.label ?? (pathname.startsWith('/glossary') ? 'Glossary' : pathname.startsWith('/models/') ? (guideStep('/models')?.label ?? '') : '')
 
   useEffect(() => setMac(isMac()), [])
 

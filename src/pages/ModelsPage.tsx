@@ -11,6 +11,7 @@ import Sources from '../components/Sources'
 import { LLMS } from '../data/llms'
 import { kvBytesPerUser } from '../lib/llmfit'
 import { fmtCompact } from '../lib/viz'
+import { modelPath } from '../lib/modelPages'
 import '../styles/models.css'
 
 const fmtB = (b: number) => (b >= 1000 ? `${(b / 1000).toFixed(b % 1000 ? 1 : 0)}T` : `${b}B`)
@@ -31,11 +32,6 @@ export default function ModelsPage() {
   // the prerendered page lists every model; in the browser, the best-rated few come first
   const [allModels, setAllModels] = useState(typeof window === 'undefined')
   const listed = allModels ? LLMS : LLMS.filter((m) => BEST.has(m.id))
-
-  const pick = (id: string) => {
-    setQ({ m: id })
-    document.getElementById('fit')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
 
   return (
     <>
@@ -231,7 +227,7 @@ export default function ModelsPage() {
               <a href="https://www.benchleader.com" className="eco-link" target="_blank" rel="noopener noreferrer">
                 benchleader.com
               </a>
-              , with architecture read from each model’s Hugging Face config. Select a name to load it into the calculator. Model not on the list? Paste any Hugging Face model id into{' '}
+              , with architecture read from each model’s Hugging Face config. Select a name for that model’s own page: the short answers, and the calculator set to it. Model not on the list? Paste any Hugging Face model id into{' '}
               <a href="https://huggingface.co/spaces/yanismiraoui/tensorlight" className="eco-link" target="_blank" rel="noopener noreferrer">
                 Will it fit?
               </a>
@@ -268,9 +264,9 @@ export default function ModelsPage() {
                 {listed.map((m) => (
                   <tr key={m.id}>
                     <th scope="row">
-                      <button className="catalog__name" onClick={() => pick(m.id)}>
+                      <Link to={modelPath(m.id)} className="catalog__name">
                         {m.name}
-                      </button>
+                      </Link>
                       <span className="catalog__dev">
                         {m.developer} · {m.released.slice(0, 7)}
                       </span>

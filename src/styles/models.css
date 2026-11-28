@@ -66,7 +66,7 @@
 .catalog thead th { font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); font-weight: 400; white-space: nowrap; }
 .catalog td { color: var(--ink-dim); }
 .catalog .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.catalog__name { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
+.catalog__name { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; text-align: left; text-decoration: none; }
 .catalog__name:hover { color: var(--cyan); }
 @media (max-width: 620px) {
   .catalog__name { padding: 0.55rem 0; margin: -0.55rem 0; }
@@ -141,3 +141,17 @@
   .archknobs { grid-template-columns: minmax(0, 1fr); }
 }
 .archbill .estimator__gpu--active { border-color: var(--cyan); color: #fff; box-shadow: 0 0 10px rgba(0, 229, 255, 0.35); }
+
+/* /models/<id>: links to the models nearest in size */
+.model-near { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+.model-near__link { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 1rem; color: var(--ink); text-decoration: none; transition: border-color 0.2s, color 0.2s; }
+.model-near__link:hover { border-color: var(--cyan); color: var(--cyan); }
+.model-near__link:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.model-near__name { font-family: var(--font-display); font-size: 1rem; }
+.model-near__dev { font-size: 0.68rem; color: var(--ink-faint); }
+@media (max-width: 900px) {
+  .model-near { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .model-near { grid-template-columns: minmax(0, 1fr); }
+}
