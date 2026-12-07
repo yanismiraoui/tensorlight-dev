@@ -7,6 +7,8 @@ import { GLOSSARY_PAGES } from '../data/glossaryPages'
 import { PLAYS, PLAY_GROUPS } from '../data/playbook'
 import { GPUS } from '../data/gpus'
 import { DEVICES } from '../data/hardware'
+import { hardwarePath } from '../lib/hardwarePages'
+import { modelPath } from '../lib/modelPages'
 import { LLMS } from '../data/llms'
 
 type Group = 'Pages' | 'On this page' | 'Sections' | 'Glossary' | 'Techniques' | 'Chips' | 'Models'
@@ -57,15 +59,15 @@ const STATIC: Hit[] = [
   ...DEVICES.filter((d) => !LINEUP_IDS.has(d.id)).map((d): Hit => ({
     group: 'Chips',
     label: d.name.startsWith(d.vendor) ? d.name : `${d.vendor} ${d.name}`,
-    hint: `${d.family} · ${d.memGB} GB · ${d.priceLabel}`,
-    to: '/silicon',
+    hint: `${d.family} · ${d.memGB} GB · what it runs`,
+    to: hardwarePath(d.id),
     text: `${d.segment} ${d.memType}`,
   })),
   ...LLMS.map((m): Hit => ({
     group: 'Models',
     label: m.name,
     hint: `${m.developer} · ${m.totalB} B parameters · does it fit?`,
-    to: `/models?m=${m.id}#fit`,
+    to: modelPath(m.id),
     text: m.repo,
   })),
 ]

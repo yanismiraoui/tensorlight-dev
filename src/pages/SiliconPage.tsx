@@ -8,6 +8,7 @@ import { DEVICES, SEGMENT_COLOR, type Device } from '../data/hardware'
 import { FAMILIES, WHY_CUSTOM, SILICON_SOURCES, SILICON_NOTE } from '../data/silicon'
 import { LLMS } from '../data/llms'
 import { estimate, WEIGHT_PRECS } from '../lib/llmfit'
+import { hardwarePath } from '../lib/hardwarePages'
 import '../styles/silicon.css'
 
 const fmtMem = (gb: number) => (gb >= 1000 ? `${(gb / 1000).toFixed(1)} TB` : `${gb} GB`)
@@ -150,7 +151,9 @@ export default function SiliconPage() {
                         return (
                           <tr key={id}>
                             <th scope="row">
-                              {d.name}
+                              <Link to={hardwarePath(d.id)} className="dev-link">
+                                {d.name}
+                              </Link>
                               <span className="fam__yr mono">
                                 {d.year}
                                 {d.status !== 'shipping' ? ` · ${d.status}` : ''}
@@ -225,7 +228,11 @@ export default function SiliconPage() {
                   <span className="mono desk__vendor">
                     {d.vendor} · {d.family}
                   </span>
-                  <h3 className="desk__name">{d.name}</h3>
+                  <h3 className="desk__name">
+                    <Link to={hardwarePath(d.id)} className="dev-link">
+                      {d.name}
+                    </Link>
+                  </h3>
                 </div>
                 <dl className="desk__specs">
                   <div>
@@ -310,7 +317,9 @@ export default function SiliconPage() {
                     <th scope="row">
                       <span className="fit__dev">
                         <span className="fit__dot" style={{ background: SEGMENT_COLOR[d.segment] }} />
-                        {d.name}
+                        <Link to={hardwarePath(d.id)} className="dev-link">
+                          {d.name}
+                        </Link>
                       </span>
                       <span className="fit__sub mono">
                         {d.vendor} · {d.year}

@@ -7,6 +7,8 @@ import { LESSONS } from './data/lessons'
 import { guideStep } from './lib/guide'
 import { LLMS } from './data/llms'
 import { modelMeta, modelPath, modelForPath } from './lib/modelPages'
+import { DEVICES } from './data/hardware'
+import { hardwareMeta, hardwarePath, deviceForPath } from './lib/hardwarePages'
 
 export const SITE = {
   name: 'TensorLight',
@@ -103,6 +105,8 @@ export const PAGE_SEO: Record<string, PageMeta> = {
   },
   // one page per model in the catalog (lib/modelPages.ts)
   ...Object.fromEntries(LLMS.map((m) => [modelPath(m.id), modelMeta(m)])),
+  // and one per chip or machine (lib/hardwarePages.ts)
+  ...Object.fromEntries(DEVICES.map((d) => [hardwarePath(d.id), hardwareMeta(d)])),
 }
 
 export const NOT_FOUND_META: PageMeta = {
@@ -147,8 +151,8 @@ const NEWEST = Object.values(LESSONS)
  * (home, glossary) take the newest of all, since they summarise every page.
  */
 export const lastRevised = (path: string): string | undefined => {
-  // a model's page changes when the catalog does
-  const own = LESSONS[modelForPath(path) ? '/models' : path]?.updated
+  // a model's or a chip's page changes when the catalog does
+  const own = LESSONS[modelForPath(path) ? '/models' : deviceForPath(path) ? '/silicon' : path]?.updated
   return (own && isoMonth(own)) || NEWEST
 }
 

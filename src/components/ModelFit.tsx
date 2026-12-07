@@ -4,6 +4,8 @@ import { DEVICES, SEGMENT_COLOR, type Device } from '../data/hardware'
 import { estimate, kvBytesPerUser, WEIGHT_PRECS, KV_PRECS, ETA_BW, ETA_C, type Estimate } from '../lib/llmfit'
 import { logScale, logSlider, logTicks, fmtCompact, clamp, placeLabels } from '../lib/viz'
 import { numParam } from '../lib/urlState'
+import { Link } from 'react-router-dom'
+import { hardwarePath } from '../lib/hardwarePages'
 import '../styles/models.css'
 
 // Pick a model, a precision, a context and a number of users; every device in
@@ -492,7 +494,9 @@ export default function ModelFit({ q, set }: { q: FitQuery; set: (patch: Partial
                   <th scope="row">
                     <span className="fit__dev">
                       <span className="fit__dot" style={{ background: SEGMENT_COLOR[dev.segment] }} />
-                      {dev.name}
+                      <Link to={hardwarePath(dev.id)} className="dev-link">
+                        {dev.name}
+                      </Link>
                     </span>
                     <span className="fit__sub mono">
                       {dev.memGB} GB · {dev.bwTBs >= 1 ? `${+dev.bwTBs.toPrecision(3)} TB/s` : `${Math.round(dev.bwTBs * 1000)} GB/s`}
@@ -547,7 +551,9 @@ export default function ModelFit({ q, set }: { q: FitQuery; set: (patch: Partial
                 <th scope="row">
                   <span className="fit__dev">
                     <span className="fit__dot" style={{ background: SEGMENT_COLOR[dev.segment] }} />
-                    {dev.name}
+                    <Link to={hardwarePath(dev.id)} className="dev-link">
+                      {dev.name}
+                    </Link>
                   </span>
                 </th>
                 <td colSpan={7} className="fit__why">

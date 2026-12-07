@@ -22,6 +22,8 @@ import { LESSONS } from '../data/lessons'
 import { GUIDE, GUIDE_GROUPS, STOPS, guideStep, type GuideGroup } from './guide'
 import { LLMS } from '../data/llms'
 import { modelForPath, modelPath, sizeLine } from './modelPages'
+import { DEVICES } from '../data/hardware'
+import { deviceForPath, hardwarePath, fullName, fmtBW } from './hardwarePages'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 // JSON inside <script> must not be able to close the tag
@@ -45,6 +47,8 @@ function crumbName(path: string): string {
   if (term) return term.headline
   const model = modelForPath(path)
   if (model) return model.name
+  const device = deviceForPath(path)
+  if (device) return fullName(device)
   return guideStep(path)?.label ?? shortTitle(path)
 }
 
@@ -52,6 +56,7 @@ function breadcrumbs(path: string) {
   const trail = [{ name: SITE.name, item: SITE.url + '/' }]
   if (path.startsWith('/glossary/')) trail.push({ name: 'Glossary', item: canonicalUrl('/glossary') })
   if (modelForPath(path)) trail.push({ name: crumbName('/models'), item: canonicalUrl('/models') })
+  if (deviceForPath(path)) trail.push({ name: crumbName('/silicon'), item: canonicalUrl('/silicon') })
   trail.push({ name: crumbName(path), item: canonicalUrl(path) })
   return {
     '@type': 'BreadcrumbList',
@@ -138,6 +143,7 @@ export function jsonLd(path: string) {
     isPartOf: { '@id': ID.site },
     ...(guideStep(path)?.group && { articleSection: guideStep(path)!.group }),
     ...(modelForPath(path) && { articleSection: guideStep('/models')?.group }),
+    ...(deviceForPath(path) && { articleSection: guideStep('/silicon')?.group }),
     // the page's three takeaways, as a summary
     ...(lesson && { abstract: lesson.recap.join(' ') }),
     ...(term && { about: { '@id': `${url}#term` } }),
@@ -229,6 +235,8 @@ export function llmsTxt(): string {
   }
   out.push('', '## Models', '', 'One page per open-weights model: memory needed, which chips hold it, speed and cost.', '')
   for (const m of LLMS) out.push(line(modelPath(m.id), m.name))
+  out.push('', '## Hardware', '', 'One page per chip or desk-side machine: which open-weights models it runs, how fast and at what cost.', '')
+  for (const d of DEVICES) out.push(line(hardwarePath(d.id), fullName(d)))
   out.push('', '## Reference', '', line('/glossary', 'Glossary'))
   for (const p of GLOSSARY_PAGES) out.push(line(`/glossary/${p.slug}`, p.headline))
   return out.join('\n') + '\n'
@@ -271,6 +279,17 @@ export function ogCard(path: string): OgCard {
       eyebrow: `Models × Hardware · ${model.developer}`,
       sub: `${sizeLine(model)}. How much memory it needs, which chips hold it, how fast it runs and what that costs.`,
       accent: accentOf(guideStep('/models')?.group ?? null),
+      stops: stops.map((s, j) => ({ ...s, on: j === at })),
+    }
+  }
+  const device = deviceForPath(path)
+  if (device) {
+    const at = STOPS.findIndex((s) => s.path === '/silicon')
+    return {
+      file: ogFile(path),
+      eyebrow: `Hardware · ${device.vendor} · ${device.family}`,
+      sub: `${device.memGB} GB at ${fmtBW(device.bwTBs)}. Which open-weights models fit on one, how fast they run and what a token costs.`,
+      accent: accentOf(guideStep('/silicon')?.group ?? null),
       stops: stops.map((s, j) => ({ ...s, on: j === at })),
     }
   }

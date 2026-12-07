@@ -1968,3 +1968,8 @@ main {
 @media (max-width: 620px) {
   .scene-label .part-label { font-size: 0.5rem; padding: 0.2rem 0.45rem; }
 }
+
+/* a chip's name that links to its own page (/hardware/<id>): reads as the name, lights up on hover */
+.dev-link { color: inherit; text-decoration: none; }
+.dev-link:hover { color: var(--cyan); }
+.dev-link:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
