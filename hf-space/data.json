@@ -1,6 +1,6 @@
 {
  "source": "https://tensorlight.dev/models",
- "generated": "2026-11-15",
+ "generated": "2026-12-07",
  "constants": {
   "ETA_BW": 0.65,
   "ETA_C": 0.5,
@@ -194,6 +194,7 @@
  ],
  "known": {
   "moonshotai/kimi-k3": {
+   "page": "kimi-k3",
    "activeB": 104,
    "kvPerToken": 13824,
    "kvWindowed": 0,
@@ -202,6 +203,7 @@
    "exact": true
   },
   "moonshotai/kimi-k3.1-pro": {
+   "page": "kimi-k3-1-pro",
    "activeB": 104,
    "kvPerToken": 16896,
    "kvWindowed": 0,
@@ -210,6 +212,7 @@
    "exact": true
   },
   "qwen/qwen3.8-2.4t-a95b": {
+   "page": "qwen3-8-2-4t-a95b",
    "activeB": 95,
    "kvPerToken": 47104,
    "kvWindowed": 0,
@@ -218,6 +221,7 @@
    "exact": true
   },
   "deepseek-ai/deepseek-v4-pro": {
+   "page": "deepseek-v4-pro",
    "activeB": 49,
    "kvPerToken": 4924,
    "kvWindowed": 31232,
@@ -226,6 +230,7 @@
    "exact": false
   },
   "xiaomimimo/mimo-v2.6-pro-rl": {
+   "page": "mimo-v2-6-pro",
    "activeB": 42,
    "kvPerToken": 25600,
    "kvWindowed": 153600,
@@ -234,6 +239,7 @@
    "exact": true
   },
   "moonshotai/kimi-k2.6": {
+   "page": "kimi-k2-6",
    "activeB": 32,
    "kvPerToken": 35136,
    "kvWindowed": 0,
@@ -242,6 +248,7 @@
    "exact": true
   },
   "mistralai/mistral-large-4-1t-a52b": {
+   "page": "mistral-large-4",
    "activeB": 52,
    "kvPerToken": 41920,
    "kvWindowed": 0,
@@ -250,6 +257,7 @@
    "exact": true
   },
   "thinkingmachines/inkling": {
+   "page": "inkling",
    "activeB": 41,
    "kvPerToken": 22528,
    "kvWindowed": 225280,
@@ -258,6 +266,7 @@
    "exact": true
   },
   "zai-org/glm-5.3": {
+   "page": "glm-5-3",
    "activeB": 40,
    "kvPerToken": 47616,
    "kvWindowed": 0,
@@ -266,6 +275,7 @@
    "exact": true
   },
   "zai-org/glm-5": {
+   "page": "glm-5",
    "activeB": 40,
    "kvPerToken": 54912,
    "kvWindowed": 0,
@@ -274,6 +284,7 @@
    "exact": true
   },
   "deepseek-ai/deepseek-v3.2": {
+   "page": "deepseek-v3-2",
    "activeB": 37,
    "kvPerToken": 42944,
    "kvWindowed": 0,
@@ -282,6 +293,7 @@
    "exact": true
   },
   "deepseek-ai/deepseek-v4.1-flash-1017": {
+   "page": "deepseek-v4-1-flash-1017",
    "activeB": 16,
    "kvPerToken": 1600,
    "kvWindowed": 20480,
@@ -290,6 +302,7 @@
    "exact": false
   },
   "nvidia/nvidia-nemotron-3-ultra-550b-a55b-bf16": {
+   "page": "nemotron-3-ultra-550b-a55b",
    "activeB": 55,
    "kvPerToken": 6144,
    "kvWindowed": 0,
@@ -298,6 +311,7 @@
    "exact": true
   },
   "reflection/beam-1.0-501b-a23b": {
+   "page": "beam-1-0-501b-a23b",
    "activeB": 23,
    "kvPerToken": 18432,
    "kvWindowed": 88064,
@@ -306,6 +320,7 @@
    "exact": true
   },
   "minimaxai/minimax-m3": {
+   "page": "minimax-m3",
    "activeB": 23,
    "kvPerToken": 61440,
    "kvWindowed": 0,
@@ -314,6 +329,7 @@
    "exact": false
   },
   "minimaxai/minimax-m3.1-flash": {
+   "page": "minimax-m3-1-flash",
    "activeB": 23,
    "kvPerToken": 61440,
    "kvWindowed": 0,
@@ -322,6 +338,7 @@
    "exact": false
   },
   "qwen/qwen3.5-397b-a17b": {
+   "page": "qwen3-5-397b-a17b",
    "activeB": 17,
    "kvPerToken": 15360,
    "kvWindowed": 0,
@@ -330,6 +347,7 @@
    "exact": true
   },
   "zai-org/glm-5.3-flash": {
+   "page": "glm-5-3-flash",
    "activeB": 18,
    "kvPerToken": 7040,
    "kvWindowed": 0,
@@ -338,6 +356,7 @@
    "exact": true
   },
   "xiaomimimo/mimo-v2.6-flash-rl": {
+   "page": "mimo-v2-6-flash",
    "activeB": 15,
    "kvPerToken": 11520,
    "kvWindowed": 99840,
@@ -346,6 +365,7 @@
    "exact": true
   },
   "tencent/hy3": {
+   "page": "hy3",
    "activeB": 21,
    "kvPerToken": 163840,
    "kvWindowed": 0,
@@ -354,6 +374,7 @@
    "exact": true
   },
   "deepseek-ai/deepseek-v4-flash": {
+   "page": "deepseek-v4-flash",
    "activeB": 13,
    "kvPerToken": 3440,
    "kvWindowed": 22016,
@@ -362,6 +383,7 @@
    "exact": false
   },
   "stepfun-ai/step-3.7-flash": {
+   "page": "step-3-7-flash",
    "activeB": 11,
    "kvPerToken": 24576,
    "kvWindowed": 67584,
@@ -370,6 +392,7 @@
    "exact": true
   },
   "qwen/qwen3.8-flash-next": {
+   "page": "qwen3-8-flash-next",
    "activeB": 6,
    "kvPerToken": 12288,
    "kvWindowed": 0,
@@ -378,6 +401,7 @@
    "exact": false
   },
   "inclusionai/ling-3.0-flash": {
+   "page": "ling-3-0-flash",
    "activeB": 5.1,
    "kvPerToken": 4032,
    "kvWindowed": 0,
@@ -386,6 +410,7 @@
    "exact": false
   },
   "qwen/qwen3.5-122b-a10b": {
+   "page": "qwen3-5-122b-a10b",
    "activeB": 10,
    "kvPerToken": 12288,
    "kvWindowed": 0,
@@ -394,6 +419,7 @@
    "exact": true
   },
   "nvidia/nvidia-nemotron-3-super-120b-a12b-fp8": {
+   "page": "nemotron-3-super-120b-a12b",
    "activeB": 12,
    "kvPerToken": 4096,
    "kvWindowed": 0,
@@ -402,6 +428,7 @@
    "exact": true
   },
   "openai/gpt-oss-120b": {
+   "page": "gpt-oss-120b",
    "activeB": 5.1,
    "kvPerToken": 18432,
    "kvWindowed": 18432,
@@ -410,6 +437,7 @@
    "exact": true
   },
   "zai-org/glm-4.5-air": {
+   "page": "glm-4-5-air",
    "activeB": 12,
    "kvPerToken": 94208,
    "kvWindowed": 0,
@@ -418,6 +446,7 @@
    "exact": true
   },
   "bytedance-seed/seed-oss-36b-instruct": {
+   "page": "seed-oss-36b",
    "activeB": 36,
    "kvPerToken": 131072,
    "kvWindowed": 0,
@@ -426,6 +455,7 @@
    "exact": true
   },
   "qwen/qwen3.6-35b-a3b": {
+   "page": "qwen3-6-35b-a3b",
    "activeB": 3,
    "kvPerToken": 10240,
    "kvWindowed": 0,
@@ -434,6 +464,7 @@
    "exact": true
   },
   "google/gemma-4-31b-it": {
+   "page": "gemma-4-31b",
    "activeB": 31,
    "kvPerToken": 20480,
    "kvWindowed": 409600,
@@ -442,6 +473,7 @@
    "exact": true
   },
   "zai-org/glm-4.7-flash": {
+   "page": "glm-4-7-flash",
    "activeB": 3,
    "kvPerToken": 27072,
    "kvWindowed": 0,
@@ -450,6 +482,7 @@
    "exact": true
   },
   "nvidia/nvidia-nemotron-3-nano-30b-a3b-bf16": {
+   "page": "nemotron-3-nano-30b-a3b",
    "activeB": 3.5,
    "kvPerToken": 3072,
    "kvWindowed": 0,
@@ -458,6 +491,7 @@
    "exact": true
   },
   "meta-models/muse-glimmer-30b": {
+   "page": "muse-glimmer",
    "activeB": 29.6,
    "kvPerToken": 6656,
    "kvWindowed": 19968,
@@ -466,6 +500,7 @@
    "exact": true
   },
   "qwen/qwen3.8-27b": {
+   "page": "qwen3-8-27b",
    "activeB": 27,
    "kvPerToken": 32768,
    "kvWindowed": 0,
@@ -474,6 +509,7 @@
    "exact": true
   },
   "google/gemma-4-26b-a4b-it": {
+   "page": "gemma-4-26b-a4b",
    "activeB": 3.8,
    "kvPerToken": 5120,
    "kvWindowed": 102400,
@@ -482,6 +518,7 @@
    "exact": true
   },
   "openai/gpt-oss-20b": {
+   "page": "gpt-oss-20b",
    "activeB": 3.6,
    "kvPerToken": 12288,
    "kvWindowed": 12288,
@@ -490,6 +527,7 @@
    "exact": true
   },
   "qwen/qwen3.5-9b": {
+   "page": "qwen3-5-9b",
    "activeB": 9,
    "kvPerToken": 16384,
    "kvWindowed": 0,
@@ -498,6 +536,7 @@
    "exact": true
   },
   "qwen/qwen3.5-4b": {
+   "page": "qwen3-5-4b",
    "activeB": 4,
    "kvPerToken": 16384,
    "kvWindowed": 0,

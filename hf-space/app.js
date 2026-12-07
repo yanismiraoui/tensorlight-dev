@@ -2,6 +2,8 @@
 // and runs TensorLight's first-order estimator (tensorlight.dev/models) on it.
 // No dependencies; everything happens in the browser.
 
+// TensorLight: each checked model and each chip has its own page there
+const SITE = 'https://tensorlight.dev'
 const HUB = 'https://huggingface.co'
 const EXAMPLES = ['openai/gpt-oss-120b', 'Qwen/Qwen3.5-122B-A10B', 'google/gemma-4-31B-it', 'deepseek-ai/DeepSeek-V3.2', 'moonshotai/Kimi-K2.6', 'openai/gpt-oss-20b']
 const PRECS = [
@@ -207,7 +209,7 @@ function parseModel(id, cfg, total, ckptBytes, dtypes) {
     }
     return {
       id, total, active, moe, layers: L, attn: known.attention, kvPerToken: known.kvPerToken, kvWindowed: known.kvWindowed,
-      window: known.window, exact, checked, notes: [],
+      window: known.window, exact, checked, notes: [], page: known.page,
       maxContext: c.max_position_embeddings ?? cfg.max_position_embeddings ?? 131072, ckptBytes, dtypes: Object.keys(dtypes).join(' + '),
     }
   }
@@ -305,7 +307,7 @@ function render() {
   $('model-card').innerHTML = `
     <div class="mc-head">
       <a class="mc-name" href="${HUB}/${esc(m.id)}" target="_blank" rel="noopener">${esc(m.id)} ↗</a>
-      ${m.checked ? '<span class="tag tag--ok">checked by TensorLight</span>' : ''}
+      ${m.page ? `<a class="tag tag--ok tag--link" href="${SITE}/models/${esc(m.page)}" target="_blank" rel="noopener">checked by TensorLight · full answers ↗</a>` : m.checked ? '<span class="tag tag--ok">checked by TensorLight</span>' : ''}
       ${m.exact ? '' : '<span class="tag tag--warn">approximate layout</span>'}
     </div>
     <dl class="mc-facts">
@@ -326,13 +328,13 @@ function render() {
       .map(({ d, e }) =>
         e.fits
           ? `<div class="r-row">
-               <span class="r-chip">${esc(d.name)}<small>${d.memGB} GB · ${d.bwTBs} TB/s</small></span>
+               <span class="r-chip"><a href="${SITE}/hardware/${esc(d.id)}" target="_blank" rel="noopener" title="Everything the ${esc(d.name)} runs, on TensorLight">${esc(d.name)}</a><small>${d.memGB} GB · ${d.bwTBs} TB/s</small></span>
                <span class="r-n">${e.n}×</span>
                <span class="r-speed"><b>${fmtRate(e.perUser)}</b> tok/s<i style="width:${Math.max(2, (e.perUser / top) * 100)}%"></i></span>
                <span class="r-all">${fmtRate(e.throughput)} tok/s<small>${e.memBound ? 'memory-bound' : 'compute-bound'}</small></span>
              </div>`
           : `<div class="r-row r-row--no">
-               <span class="r-chip">${esc(d.name)}<small>${d.memGB} GB · ${d.bwTBs} TB/s</small></span>
+               <span class="r-chip"><a href="${SITE}/hardware/${esc(d.id)}" target="_blank" rel="noopener" title="Everything the ${esc(d.name)} runs, on TensorLight">${esc(d.name)}</a><small>${d.memGB} GB · ${d.bwTBs} TB/s</small></span>
                <span class="r-n">—</span>
                <span class="r-speed">won’t fit</span>
                <span class="r-all"><small>needs ${fmtGB(e.need)}</small></span>

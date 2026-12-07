@@ -16,11 +16,11 @@ const devices = IDS.map((id) => {
   return Object.fromEntries(KEYS.map((k) => [k, d[k] ?? null]))
 })
 // the models TensorLight has already checked by hand: their active parameters and KV layout win over
-// what the Space can infer from a config
+// what the Space can infer from a config, and `page` is the id of their own page (tensorlight.dev/models/<id>)
 const known = Object.fromEntries(
   ssr.LLMS.map((m) => [
     m.repo.toLowerCase(),
-    { activeB: m.activeB, kvPerToken: m.kvPerToken, kvWindowed: m.kvWindowed, window: m.window, attention: m.attention, exact: m.kvExact },
+    { page: m.id, activeB: m.activeB, kvPerToken: m.kvPerToken, kvWindowed: m.kvWindowed, window: m.window, attention: m.attention, exact: m.kvExact },
   ]),
 )
 const data = {
