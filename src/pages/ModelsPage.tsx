@@ -295,7 +295,7 @@ export default function ModelsPage() {
       </section>
 
       <Sources
-        note="Model list, release dates and quality index from benchleader.com (refreshed 14 November 2026). Parameter counts are from each model card; checkpoint sizes, layer layouts and context windows from the Hugging Face repositories, checked 30 October and 14 November 2026. Throughput and cost figures are first-order estimates, not measurements: real engines differ by framework, batch shape and kernel support. KV-cache sizes marked estimated are our reading of a new architecture’s config (DeepSeek V4 and V4.1 compressed attention, MiniMax M3 sparse attention, Ling 3.0, Qwen3.8 Flash Next)."
+        note="Model list, release dates and quality index from benchleader.com (refreshed 14 November 2026; Qwen4 35B A3B and Inkling 2 Mini added 7 December, their scores still provisional). Parameter counts are from each model card; checkpoint sizes, layer layouts and context windows from the Hugging Face repositories, checked 30 October and 14 November 2026. Throughput and cost figures are first-order estimates, not measurements: real engines differ by framework, batch shape and kernel support. KV-cache sizes marked estimated are our reading of a new architecture’s config (DeepSeek V4 and V4.1 compressed attention, MiniMax M3 sparse attention, Ling 3.0, Qwen3.8 Flash Next, and Inkling 2 Mini, whose looped middle layers we assume keep a cache for each pass)."
         items={[
           { label: 'benchleader.com — open-weights model rankings', href: 'https://www.benchleader.com' },
           { label: 'Hugging Face model repositories (config.json, model cards)', href: 'https://huggingface.co/models' },

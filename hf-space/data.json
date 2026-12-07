@@ -454,6 +454,15 @@
    "attention": "GQA on all 64 layers (8 KV heads)",
    "exact": true
   },
+  "qwen/qwen4-35b-a3b": {
+   "page": "qwen4-35b-a3b",
+   "activeB": 3,
+   "kvPerToken": 11520,
+   "kvWindowed": 0,
+   "window": 0,
+   "attention": "10 sparse-attention + 30 linear (Gated DeltaNet) layers",
+   "exact": true
+  },
   "qwen/qwen3.6-35b-a3b": {
    "page": "qwen3-6-35b-a3b",
    "activeB": 3,
@@ -507,6 +516,15 @@
    "window": 0,
    "attention": "16 attention + 48 linear (Gated DeltaNet) layers",
    "exact": true
+  },
+  "thinkingmachines/inkling-2-mini": {
+   "page": "inkling-2-mini",
+   "activeB": 5.4,
+   "kvPerToken": 16384,
+   "kvWindowed": 81920,
+   "window": 1024,
+   "attention": "48 layer passes (middle 12 looped 3×): 8 global + 40 sliding-window (1,024)",
+   "exact": false
   },
   "google/gemma-4-26b-a4b-it": {
    "page": "gemma-4-26b-a4b",

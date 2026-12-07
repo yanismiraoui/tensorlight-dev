@@ -144,11 +144,15 @@ function Page({ m }: { m: LlmSpec }) {
   }
 
   const moe = m.activeB < m.totalB
+  // parameters the headline leaves out (n-gram embedding tables, MTP heads): counted only when they are a real share
+  const extra = m.storedB && m.storedB > m.totalB * 1.1 ? m.storedB - m.totalB : 0
   return (
     <>
       <PageIntro eyebrow={`Models × Hardware · ${m.developer}`} title={<>What it takes to run {m.name}.</>}>
-        {m.name} is a {moe ? 'mixture-of-experts' : 'dense'} model from {m.developer}, released in {fmtMonth(m.released)}. It stores{' '}
-        {fmtB(m.totalB)} parameters{moe ? `, uses ${fmtB(m.activeB)} of them for each token` : ''}, ships as a {fmtGB(m.ckptGB)} checkpoint
+        {m.name} is a {moe ? 'mixture-of-experts' : 'dense'} model from {m.developer}, released in {fmtMonth(m.released)}. It has{' '}
+        {fmtB(m.totalB)} parameters
+        {extra >= 1 ? ` (${fmtB(m.storedB!)} stored in all, counting parts the headline figure leaves out, such as embedding tables)` : ''}
+        {moe ? `, uses ${fmtB(m.activeB)} of them for each token` : ''}, ships as a {fmtGB(m.ckptGB)} checkpoint
         ({m.native}) and reads up to {fmtCtx(m.maxContext)} tokens of context. Here is how much memory it needs, which chips hold it, how fast it
         streams and what that hardware costs.
       </PageIntro>
