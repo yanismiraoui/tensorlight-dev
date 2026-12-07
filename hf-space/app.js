@@ -62,10 +62,13 @@ async function getJSON(url, tries = 2) {
   return r.json()
 }
 
-async function readModel(id) {
+/** the original a quantized copy was made from: unsloth/Qwen4-35B-A3B-GGUF -> Qwen/Qwen4-35B-A3B */
+const quantizedFrom = (info) => (info.tags ?? []).find((t) => t.startsWith('base_model:quantized:'))?.slice('base_model:quantized:'.length) ?? null
+
+async function readModel(id, via = null) {
   let info
   try {
-    info = await getJSON(`${HUB}/api/models/${id}?expand[]=safetensors&expand[]=gated`)
+    info = await getJSON(`${HUB}/api/models/${id}?expand[]=safetensors&expand[]=gated&expand[]=tags`)
   } catch (e) {
     throw new Error(
       e.status === 404 || e.status === 401
@@ -75,6 +78,15 @@ async function readModel(id) {
           : `The Hub didn’t answer (${e.message}). Check your connection and try again.`,
     )
   }
+  // a GGUF, MLX or other quantized copy has no config or safetensors of its own: read the model it was made from
+  if (!info.safetensors?.total && !via) {
+    const base = quantizedFrom(info)
+    if (base && base.toLowerCase() !== id.toLowerCase()) {
+      const m = await readModel(base, id)
+      m.notes.unshift(`${id} is a quantized copy, so this reads its original, ${base}. Pick the precision that matches the copy (4-bit for a Q4 GGUF).`)
+      return m
+    }
+  }
   let cfg
   try {
     cfg = await getJSON(`${HUB}/${id}/resolve/main/config.json`)
@@ -83,7 +95,7 @@ async function readModel(id) {
     throw new Error(`${id} has no readable config.json.`)
   }
   const total = info.safetensors?.total
-  if (!total) throw new Error(`${id} has no safetensors weights index, so its size isn’t known.`)
+  if (!total) throw new Error(`${id} has no safetensors weights, so its size isn’t known. For a GGUF or MLX copy, try the original model.`)
   let ckptBytes = null
   try {
     const tree = await getJSON(`${HUB}/api/models/${id}/tree/main?recursive=true`)
@@ -197,6 +209,14 @@ function parseModel(id, cfg, total, ckptBytes, dtypes) {
     active = +named[1] * 1e9
     moe = moe ?? { E: null, k: null }
   }
+  // a repo can store more than the size in its name: Qwen4-35B-A3B also ships 20B of n-gram embeddings and 2B of MTP heads
+  const sized = /(?:^|[-_.])(\d+(?:\.\d+)?)B(?:$|[-_.])/i.exec(id.split('/')[1] ?? '')
+  if (sized && total > +sized[1] * 1e9 * 1.25) {
+    notes.push(
+      `Stores ${fmtB(total)} parameters, more than the ${sized[1]}B in its name. The rest is usually embedding tables, multi-token-prediction heads or a vision encoder; all of it has to sit in memory unless your engine offloads it.`,
+    )
+  }
+
   // the models TensorLight has checked by hand: their published active size and cache layout
   const known = DATA.known?.[id.toLowerCase()]
   let checked = false
@@ -381,11 +401,65 @@ async function check(id) {
   }
 }
 
+// ---------- finding models on the Hub ----------
+const LLM_TASKS = new Set(['text-generation', 'image-text-to-text', 'any-to-any'])
+const DAY = 864e5
+// vision-language models built for one job (OCR, SVG drawing, safety filtering) rather than chat
+const NOT_CHAT = /ocr|svg|guard|embed|rerank/i
+/** an original release, not a fine-tune, merge or quantized copy of one */
+const original = (m) => !(m.tags ?? []).some((t) => t.startsWith('base_model:'))
+
+/** the language models people are downloading this week: original releases from the last four months with a following */
+async function trending() {
+  const list = await getJSON(`${HUB}/api/models?filter=safetensors&sort=trendingScore&limit=200&expand[]=tags&expand[]=pipeline_tag&expand[]=likes&expand[]=createdAt`)
+  return list
+    .filter((m) => original(m) && LLM_TASKS.has(m.pipeline_tag) && !NOT_CHAT.test(m.id) && (m.likes ?? 0) >= 300 && Date.now() - Date.parse(m.createdAt) < 120 * DAY)
+    .slice(0, 8)
+    .map((m) => m.id)
+}
+
+function chips(ids, label) {
+  $('examples').innerHTML =
+    `<span class="ex-k">${label}</span>` + ids.map((x) => `<button type="button" data-id="${esc(x)}">${esc(x.split('/')[1])}</button>`).join('')
+}
+
+// suggestions while typing: weights in safetensors (what this page can read), originals before their copies
+let suggestTimer = 0
+let suggestFor = ''
+function suggest(q) {
+  clearTimeout(suggestTimer)
+  q = q.trim().replace(/^https?:\/\/huggingface\.co\//, '')
+  if (q.length < 2 || q === suggestFor) return
+  suggestTimer = setTimeout(async () => {
+    suggestFor = q
+    try {
+      const list = await getJSON(`${HUB}/api/models?search=${encodeURIComponent(q)}&filter=safetensors&sort=downloads&limit=30&expand[]=tags&expand[]=pipeline_tag`, 1)
+      const ids = list
+        .filter((m) => !m.pipeline_tag || LLM_TASKS.has(m.pipeline_tag))
+        .sort((a, b) => original(b) - original(a))
+        .slice(0, 10)
+        .map((m) => m.id)
+      if (suggestFor === q) $('hub-models').innerHTML = ids.map((x) => `<option value="${esc(x)}"></option>`).join('')
+    } catch {
+      // no suggestions; typing the full id still works
+    }
+  }, 250)
+}
+
 async function main() {
   DATA = await (await fetch('data.json')).json()
   segButtons($('prec'), PRECS, 'prec')
   segButtons($('kv'), KVS, 'kv')
-  $('examples').innerHTML = EXAMPLES.map((x) => `<button type="button" data-id="${x}">${x.split('/')[1]}</button>`).join('')
+  chips(EXAMPLES, 'Try')
+  trending()
+    .then((ids) => ids.length >= 3 && chips(ids, 'Trending on the Hub'))
+    .catch(() => {})
+  $('model').oninput = (e) => {
+    const v = e.target.value.trim()
+    // picking a suggestion fills in a full id: check it straight away
+    if ([...$('hub-models').options].some((o) => o.value === v)) return check(v)
+    suggest(v)
+  }
   $('examples').onclick = (e) => {
     const b = e.target.closest('button')
     if (b) check(b.dataset.id)

@@ -18,12 +18,13 @@
           TENSORLIGHT
         </a>
         <h1>Will it <span class="neon">fit</span>?</h1>
-        <p class="lede">Paste any model from the Hub. Its config says how much memory it needs and how many bytes each token reads; the chip’s spec sheet says the rest.</p>
+        <p class="lede">Search or paste any model from the Hub. Its config says how much memory it needs and how many bytes each token reads; the chip’s spec sheet says the rest.</p>
       </header>
 
       <form class="ask" id="ask" autocomplete="off">
         <label class="sr" for="model">Hugging Face model id</label>
-        <input id="model" name="model" spellcheck="false" placeholder="org/model, e.g. openai/gpt-oss-120b" />
+        <input id="model" name="model" spellcheck="false" list="hub-models" placeholder="Search the Hub, e.g. qwen4, or paste org/model" />
+        <datalist id="hub-models"></datalist>
         <button type="submit">Check</button>
       </form>
       <div class="examples" id="examples" aria-label="Examples"></div>
