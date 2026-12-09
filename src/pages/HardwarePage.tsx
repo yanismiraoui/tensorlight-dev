@@ -106,12 +106,19 @@ function answers(d: Device, rows: Row[]) {
   }
 
   return [
-    { q: `Which LLMs fit on one ${name}?`, a: fit },
-    { q: `How fast does the ${name} run them?`, a: speed },
-    { q: `What about the biggest models?`, a: [big] },
-    { q: `What does a token cost on it?`, a: [cost] },
+    { q: `Which LLMs fit in the ${name}’s ${d.memGB} GB?`, a: fit },
+    { q: `How many tokens per second does the ${name} get?`, a: speed },
+    { q: `Can the ${name} run the biggest models?`, a: [big] },
+    { q: `What does a token cost on the ${name}?`, a: [cost] },
   ].map((x) => ({ q: x.q, a: x.a.filter(Boolean).join(' ') }))
 }
+
+/** every catalog model on this device, as released and at 4-bit, in table order */
+const rowsFor = (d: Device): Row[] =>
+  LLMS.map((m) => ({ m, nat: run(d, m, PREC('native')), q4: run(d, m, PREC('q4')) })).sort((a, b) => tier(a) - tier(b) || byIndex(a, b))
+
+/** the page's short answers, also its FAQ structured data (lib/seoStatic.ts) */
+export const deviceAnswers = (d: Device) => answers(d, rowsFor(d))
 
 /** the six devices in the same segment nearest in memory */
 const neighbours = (d: Device) =>
@@ -129,7 +136,7 @@ export default function HardwarePage() {
 
 function Page({ d }: { d: Device }) {
   const rows = useMemo(
-    () => LLMS.map((m) => ({ m, nat: run(d, m, PREC('native')), q4: run(d, m, PREC('q4')) })).sort((a, b) => tier(a) - tier(b) || byIndex(a, b)),
+    () => rowsFor(d),
     [d],
   )
   const said = useMemo(() => answers(d, rows), [d, rows])
@@ -139,7 +146,7 @@ function Page({ d }: { d: Device }) {
 
   return (
     <>
-      <PageIntro eyebrow={`Hardware · ${d.vendor} · ${d.family}`} title={<>What runs on the {fullName(d)}.</>}>
+      <PageIntro eyebrow={`Hardware · ${d.vendor} · ${d.family}`} title={<>Which LLMs run on the {fullName(d)}, and how fast.</>}>
         The {fullName(d)} is a {d.year} {familyWord(d.family)}
         {status} with {d.memGB} GB of {d.memType} and {fmtBW(d.bwTBs)} of memory bandwidth{price}. {d.note}
       </PageIntro>

@@ -24,6 +24,8 @@ import { LLMS } from '../data/llms'
 import { modelForPath, modelPath, sizeLine } from './modelPages'
 import { DEVICES } from '../data/hardware'
 import { deviceForPath, hardwarePath, fullName, fmtBW } from './hardwarePages'
+import { answers as modelAnswers } from '../pages/ModelPage'
+import { deviceAnswers } from '../pages/HardwarePage'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 // JSON inside <script> must not be able to close the tag
@@ -150,6 +152,17 @@ export function jsonLd(path: string) {
     ...(path === '/glossary' && { mainEntity: { '@id': ID.terms } }),
   })
   graph.push(breadcrumbs(path))
+  // a model's or a chip's four short answers, as the questions people search
+  const model = modelForPath(path)
+  const device = deviceForPath(path)
+  const faq = model ? modelAnswers(model) : device ? deviceAnswers(device) : null
+  if (faq) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
+    })
+  }
   if (path === '/glossary') graph.push(termSet(true))
   if (term) {
     graph.push({

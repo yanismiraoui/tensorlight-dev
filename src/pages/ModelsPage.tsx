@@ -35,7 +35,7 @@ export default function ModelsPage() {
 
   return (
     <>
-      <PageIntro eyebrow="Models × Hardware" title={<>What runs where, and how fast.</>}>
+      <PageIntro eyebrow="Models × Hardware" title={<>Which GPU runs which LLM, and how fast.</>}>
         Pick an open-weights model and see which chips can hold it, how many you need, how fast each user’s answer streams, how many users it
         serves at once and what the hardware costs, from a desk-side DGX Spark to a rack of Blackwells. Every number is a first-order estimate
         built from the model’s real architecture.

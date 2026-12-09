@@ -41,7 +41,8 @@ function setups(m: LlmSpec, p: WeightPrec, ctx: number): Setup[] {
 }
 
 /** the four short answers, as sentences */
-function answers(m: LlmSpec) {
+/** the page's short answers, also its FAQ structured data (lib/seoStatic.ts) */
+export function answers(m: LlmSpec) {
   const ctx = Math.min(CTX, m.maxContext)
   const ctxWord = `${fmtCtx(ctx)} tokens`
   const native = setups(m, PREC('native'), ctx)
@@ -53,7 +54,7 @@ function answers(m: LlmSpec) {
     .map((id) => ({ p: PREC(id), gb: weightBytes(m, PREC(id)) / 1e9 }))
     .filter((x) => x.gb < nativeGB * 0.9)
   const memory = [
-    `As released (${m.native}), the weights take ${fmtGB(nativeGB)}.`,
+    `To run ${m.name} as released (${m.native}) you need about ${fmtGB(nativeGB)} of GPU memory (VRAM) for the weights.`,
     smaller.length > 0 && `Quantized, they shrink to ${smaller.map((x) => `${fmtGB(x.gb)} at ${x.p.label}`).join(' and ')}.`,
     `On top of that, every user needs a KV cache: ${fmtGB(kvBytesPerUser(m, ctx, 1) / 1e9)} at ${ctxWord} of context with an FP8 cache${
       m.maxContext > ctx ? `, ${fmtGB(kvBytesPerUser(m, m.maxContext, 1) / 1e9)} at the full ${fmtCtx(m.maxContext)}` : ''
@@ -106,9 +107,9 @@ function answers(m: LlmSpec) {
     : ['Nothing on our list holds it as released, so there is no speed to quote.']
 
   return [
-    { q: `How much memory does ${m.name} need?`, a: memory },
-    { q: `Can ${m.name} run on one GPU?`, a: [one] },
-    { q: `Can I run ${m.name} at home?`, a: [home] },
+    { q: `How much VRAM does ${m.name} need?`, a: memory },
+    { q: `Can ${m.name} run on a single GPU?`, a: [one] },
+    { q: `Can you run ${m.name} locally?`, a: [home] },
     { q: `How fast does ${m.name} run, and what does it cost?`, a: speed },
   ].map((x) => ({ q: x.q, a: x.a.filter(Boolean).join(' ') }))
 }
@@ -148,7 +149,7 @@ function Page({ m }: { m: LlmSpec }) {
   const extra = m.storedB && m.storedB > m.totalB * 1.1 ? m.storedB - m.totalB : 0
   return (
     <>
-      <PageIntro eyebrow={`Models × Hardware · ${m.developer}`} title={<>What it takes to run {m.name}.</>}>
+      <PageIntro eyebrow={`Models × Hardware · ${m.developer}`} title={<>How much VRAM {m.name} needs, and what runs it.</>}>
         {m.name} is a {moe ? 'mixture-of-experts' : 'dense'} model from {m.developer}, released in {fmtMonth(m.released)}. It has{' '}
         {fmtB(m.totalB)} parameters
         {extra >= 1 ? ` (${fmtB(m.storedB!)} stored in all, counting parts the headline figure leaves out, such as embedding tables)` : ''}

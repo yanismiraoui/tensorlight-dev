@@ -64,9 +64,9 @@ export const PAGE_SEO: Record<string, PageMeta> = {
       'Google TPU, AWS Trainium, OpenAI Jalapeño, Microsoft Maia and desk-side AI boxes like DGX Spark, compared: memory, bandwidth, compute and what each costs.',
   },
   '/models': {
-    title: 'Which LLM Fits on Which GPU? Speed & Cost | TensorLight',
+    title: 'LLM VRAM Calculator: Which GPU Runs Which Model | TensorLight',
     description:
-      'Pick an open-weights model and quantization to see which GPUs, TPUs or desk-side machines can run it, how many you need, tokens per second and cost.',
+      'Free LLM VRAM calculator: pick an open-weights model and a quantization to see how much GPU memory it needs, which GPUs, TPUs or Macs run it, how many, tokens per second and cost.',
   },
   '/ecosystem': {
     title: 'The AI Silicon Ecosystem — Trends & Bottlenecks | TensorLight',
