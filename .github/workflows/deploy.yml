@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ${{ fromJSON(vars.RUNS_ON || '"boat"') }}
+    runs-on: ${{ fromJSON(vars.RUNS_ON || '"ubuntu-latest"') }}
     # the shared Hetzner box runs one CI job at a time across repos (a
     # job-started hook waits up to 40 min for a turn), so leave room to queue
     timeout-minutes: 60
