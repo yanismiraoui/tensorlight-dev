@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   ping:
-    runs-on: ${{ fromJSON(vars.RUNS_ON || '"boat"') }}
+    runs-on: ${{ fromJSON(vars.RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
