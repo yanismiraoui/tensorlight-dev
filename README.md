@@ -1,77 +1,74 @@
-# SILICON — The Anatomy of the AI GPU
+# TensorLight
 
-An interactive, 3D field guide to the datacenter GPUs that train modern AI. Spin a
-procedurally-built GPU, pull it apart layer by layer, and compare the NVIDIA and AMD
-lineup — A100 → H100 → H200 → GB200 and MI300X / MI325X.
+**[tensorlight.dev](https://tensorlight.dev)** is an interactive guide to the chips behind AI, and a
+calculator for which GPU runs which open-weights model.
 
-Retro-futuristic / synthwave aesthetic: neon, scanlines, glow, and a perspective grid horizon.
+- **The guide**, in nine stops: take a datacenter GPU apart in 3D (tensor cores, HBM, the
+  interposer, NVLink), then follow it into inference, training at scale, the NVIDIA and AMD
+  lineup, custom silicon (TPU, Trainium, Maia...), the industry and its stocks.
+- **The calculator** ([/models](https://tensorlight.dev/models)): pick a model, a precision,
+  a context length and a number of users, and every chip on the site is ranked by how many it
+  takes, tokens per second per user, total throughput and cost per million tokens.
+- **A page per model** (41, e.g. [/models/gpt-oss-120b](https://tensorlight.dev/models/gpt-oss-120b))
+  with how much VRAM it needs and what runs it, and **a page per chip or machine** (38, e.g.
+  [/hardware/dgx-spark](https://tensorlight.dev/hardware/dgx-spark)) with every model it runs.
+- **[Will it fit?](https://huggingface.co/spaces/yanismiraoui/tensorlight)**, a Hugging Face
+  Space (`hf-space/`) that runs the same estimate on any model on the Hub, read from its
+  `config.json`.
+
+Free, no account, no tracking beyond Cloudflare's cookieless page counts.
+
+## How the estimate works
+
+`src/lib/llmfit.ts` is a first-order model, small enough to read in one sitting:
+
+- **Memory:** weights (the checkpoint as released, or parameters × bits) plus each user's
+  KV cache, worked out from the model's real attention layout: grouped-query, latent (MLA),
+  sliding-window, sparse-indexer and linear-attention layers all store different amounts.
+- **Speed:** each decode step reads the weights a batch touches (for mixture-of-experts, the
+  share a batch of *b* tokens wakes up) plus every user's cache, against memory bandwidth, or
+  does 2 FLOPs per active parameter against compute, whichever is slower, plus a fixed cost per
+  layer. Calibrated loosely against public llama.cpp runs.
+- **Cost:** hardware price paid off over three years plus power, or the cheapest cloud rental.
+
+It leaves out prefill time, speculative decoding and quantization's effect on quality; the
+site says so where it matters. Model architectures are in `src/data/llms.ts`, read from each
+model's Hugging Face config and card; chip specs and prices, with sources, in
+`src/data/hardware-*.ts`. Corrections with measured numbers are welcome as issues.
 
 ## Stack
 
-- **React 18 + Vite + TypeScript**, routed with **react-router** (BrowserRouter, clean URLs)
-- **react-three-fiber + drei** for WebGL/Three.js
-- **framer-motion** for scroll reveals and UI transitions
-- Live stock data fetched client-side (no backend, no API key)
-
-## Pages
-
-- **/** Overview — hero, CPU-vs-GPU, an interactive 3D model showcase, and an explore hub
-- **/anatomy** — exploded 3D teardown with a slider and per-component deep-dive drawers
-- **/memory** — HBM deep dive: a 3D stack, HBM2 → HBM4 generations, and who makes it
-- **/lineup** — NVIDIA & AMD models with 3D views, specs, and a comparison matrix
-- **/ecosystem** — the value chain (design, memory, interconnect, foundry, IP), trends, bottlenecks
-- **/markets** — live 5-year stock trends of the companies across the stack
-
-### Why it's fast
-
-- **One** shared WebGL context for the schematic 3D. Every procedural panel is a drei
-  `<View>` that scissors a region of a single shared `<Canvas>` — no per-section canvases.
-  (The model showcase on the overview uses its own small canvas so the dark card can sit
-  on a lighter backing.)
-- Every GPU is **procedural geometry** — no model downloads, no images.
-- No post-processing or HDR environment fetches; the neon look comes from emissive
-  materials + CSS (grid, scanlines, vignette).
-- DPR capped, lights baked into a shared rig, three/r3f split into cacheable chunks.
-
-## Live stock data
-
-`src/lib/stocks.ts` fetches 5-year price history from Yahoo Finance through a free public
-CORS proxy, caches it in `localStorage` for an hour, and falls back to a bundled snapshot in
-`src/data/stocks.ts` when the network blocks it. The displayed % is the multi-year trend, so
-it always matches the sparkline. No API key, no backend.
+- React 18, TypeScript and Vite; react-router with clean URLs
+- three.js through react-three-fiber and drei, with one shared WebGL canvas for the 3D views
+- Every route prerendered to static HTML at build time (`src/entry-server.tsx`,
+  `scripts/prerender.mjs`), so pages read in full without JavaScript and search engines get
+  real content; titles, descriptions and structured data come from `src/seo.ts`
+- Served by Cloudflare Workers static assets; `worker/index.js` adds the analytics beacon,
+  canonical and legacy-link redirects, and a small cached proxy for stock prices
+  (`/api/quote`)
 
 ## Develop
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build to dist/
-npm run preview  # serve the build
+npm run dev          # http://localhost:5173
+npm run build        # type-check, build, prerender every route to dist/
+npm run preview:cf   # serve dist/ through the Worker locally (wrangler dev)
 ```
 
-## Search and sharing
-
-Every page's title, description, canonical URL, share card and structured
-data come from one place, `src/seo.ts`. The build (`scripts/prerender.mjs`)
-writes them into each page's static HTML along with its rendered content, and
-generates `sitemap.xml`, `llms.txt` and a noindexed `404.html`;
-`src/components/Seo.tsx` keeps the head in step during in-app navigation.
-
-Share cards live in `public/og/` and are drawn from page data with a local
-Chrome. Redraw them after adding a page or changing a page's headline or
-thesis (the build fails if a page has no card):
+Share cards in `public/og/` are drawn with a local Chrome; redraw them after adding a page or
+changing its headline (the build fails if a page has none):
 
 ```bash
 npx vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/og-images.mjs
 ```
 
-## Visual regression helpers
+`node scripts/hf-space-data.mjs` (after the same SSR build) refreshes the Space's chip list and
+checked models from the site's data.
 
-`shot.mjs` and `interact.mjs` drive headless Chrome (via `puppeteer-core`) to screenshot
-each section and exercise the controls. Run the dev server, then `node shot.mjs`.
+Pushes to `main` deploy through `.github/workflows/deploy.yml`, which needs a
+`CLOUDFLARE_API_TOKEN` secret and skips itself without one.
 
-## A note on the numbers
+## License
 
-Specs in `src/data/gpus.ts` are vendor **peak** marketing figures, for relative comparison
-only — not procurement. Tensor throughput is quoted **dense** unless marked sparse; GB200
-figures are per B200 GPU.
+[MIT](LICENSE)
